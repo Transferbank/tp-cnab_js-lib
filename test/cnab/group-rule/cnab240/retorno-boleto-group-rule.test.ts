@@ -14,14 +14,14 @@ describe('Cnab240RetornoBoletoGroupRule', (): void => {
     ['batch header', retornoLine('1'), false],
     ['batch trailer', retornoLine('5'), false],
     ['file trailer', retornoLine('9'), false]
-  ])('given a %s line when checking group start then returns %s', (_: string, rawLine: string, expectedGroupStart: boolean): void => {
+  ])('given a %s line when checking boleto start then returns %s', (_: string, rawLine: string, expectedBoletoStart: boolean): void => {
     // Given
     const groupRule = new Cnab240RetornoBoletoGroupRule()
 
     // When
-    const isGroupStart = groupRule.check(rawLine)
+    const isBoletoStart = groupRule.isBoletoStart(rawLine)
 
     // Then
-    expect(isGroupStart).toBe(expectedGroupStart)
+    expect(isBoletoStart).toBe(expectedBoletoStart)
   })
 })
