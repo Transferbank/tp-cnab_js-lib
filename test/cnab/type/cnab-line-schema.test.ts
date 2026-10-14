@@ -4,7 +4,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
 import { CnabInvalidLineSizeError } from '@cnab/type/cnab-validation-error'
-import { Cnab240BoletoGroupRule } from '@cnab/group-rule/cnab240/boleto-group-rule'
+import { Cnab240RemessaBoletoGroupRule } from '@cnab/group-rule/cnab240/remessa-boleto-group-rule'
 
 function cnab240Line(recordType: string, segment: string, label: string): string {
   return `0010001${recordType}00001${segment}${label}`.padEnd(240, ' ')
@@ -14,7 +14,7 @@ function cnab240SchemaStub(): CnabLineSchema {
   return CnabLineSchema.create({
     bank: CnabBank.BANCODOBRASIL,
     fmt: CnabFormat.CNAB240,
-    boletoGroupRule: new Cnab240BoletoGroupRule(),
+    boletoGroupRule: new Cnab240RemessaBoletoGroupRule(),
     fieldType: CnabFieldType.BOLETO,
     fields: []
   })
