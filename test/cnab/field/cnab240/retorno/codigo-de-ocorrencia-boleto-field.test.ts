@@ -33,7 +33,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
 
   it.each([
     ['blank', '  '],
-    ['non numeric', 'A6']
+    ['invalid character', '6#']
   ])('given a segment T line with %s code when validating then returns field error', (_: string, code: string): void => {
     // Given
     const range = getFieldRange(CodigoDeOcorrenciaBoletoField)
