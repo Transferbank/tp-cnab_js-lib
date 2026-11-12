@@ -4,10 +4,12 @@ import { cnab400RetornoLineStub, getFieldRange, replaceLineRange } from '@test/t
 import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab400/retorno/codigo-de-ocorrencia-boleto-field'
 
 describe('CodigoDeOcorrenciaBoletoField', (): void => {
-  it('given a detail record when reading the field then returns código de Ocorrência', (): void => {
+  it.each([
+    ['digits', '06'],
+    ['a letter and a digit', 'P1']
+  ])('given a detail record with a code of %s when reading the field then returns código de Ocorrência', (_: string, code: string): void => {
     // Given
-    const codigoDeLiquidacao = '06'
-    const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), [109, 110], codigoDeLiquidacao)
+    const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), [109, 110], code)
     const field = new CodigoDeOcorrenciaBoletoField(registroDetalhe, 1)
 
     // When
@@ -17,7 +19,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
     // Then
     expect(shouldValidate).toBe(true)
     expect(result).toEqual({ isValid: true, errors: [] })
-    expect(field.value).toBe(codigoDeLiquidacao)
+    expect(field.value).toBe(code)
   })
 
   it.each([
