@@ -153,4 +153,21 @@ describe('cnab-file retorno', (): void => {
     expect(cnab.trailer.fields).toEqual({ sequencial_do_trailer: '000042' })
     expect(cnab.boletos).toEqual(withoutExtras.boletos)
   })
+
+  it.each([
+    ['caixa/cnab400/retorno/caixa_cnab_400.RET', 'juros_pagos', [undefined, 2.31, undefined]],
+    ['caixa/cnab400/retorno/caixa_cnab_400.RET', 'multa_paga', [undefined, 4.61, undefined]],
+    ['sicredi/cnab400/retorno/sicredi_cnab_400.RET', 'juros_pagos', [7.36, 5, undefined]],
+    ['sicredi/cnab400/retorno/sicredi_cnab_400.RET', 'multa_paga', [undefined, 20, undefined]]
+  ])(
+    'given retorno file %s when reading then returns the %s of the liquidações and none for the entradas and the baixa',
+    (examplePath: string, fieldKey: string, expectedValues: Array<number | undefined>): void => {
+      // When
+      const values = readFieldByOcorrencia(examplePath, fieldKey)
+
+      // Then
+      expect(values.otherOcorrencias).toEqual(expectedValues)
+      expect(new Set(values.entradas)).toEqual(new Set([undefined]))
+    }
+  )
 })
