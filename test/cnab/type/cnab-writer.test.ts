@@ -27,8 +27,8 @@ describe('CnabWriter', (): void => {
     [CnabBank.BANCODOBRASIL, { ...withJurosMulta, nosso_numero: '90076541000043451' }],
     [CnabBank.BRADESCO, withJurosMulta],
     [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21', uso_da_empresa: 'PED1234-1/3' }],
-    [CnabBank.ITAU, withJurosMulta],
-    [CnabBank.SANTANDER, withJurosMulta],
+    [CnabBank.ITAU, { ...withJurosMulta, nosso_numero: '10377333' }],
+    [CnabBank.SANTANDER, { ...withJurosMulta, nosso_numero: '30074142' }],
     [CnabBank.SICOOB, withJurosMulta],
     [CnabBank.SICREDI, withJurosAndMultaSeparados]
   ]
