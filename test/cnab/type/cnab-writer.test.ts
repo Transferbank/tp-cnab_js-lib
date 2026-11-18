@@ -25,12 +25,17 @@ describe('CnabWriter', (): void => {
 
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
     [CnabBank.BANCODOBRASIL, { ...withJurosMulta, nosso_numero: '90076541000043451' }],
-    [CnabBank.BRADESCO, withJurosMulta],
-    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21', uso_da_empresa: 'PED1234-1/3' }],
+    [CnabBank.BRADESCO, { ...withJurosMulta, nosso_numero: '09100010629P' }],
+    [CnabBank.CAIXA, {
+      ...withJurosAndMultaSeparados,
+      codigo_de_ocorrencia: '21',
+      uso_da_empresa: 'PED1234-1/3',
+      nosso_numero: '01000000000000001'
+    }],
     [CnabBank.ITAU, { ...withJurosMulta, nosso_numero: '10377333' }],
     [CnabBank.SANTANDER, { ...withJurosMulta, nosso_numero: '30074142' }],
-    [CnabBank.SICOOB, withJurosMulta],
-    [CnabBank.SICREDI, withJurosAndMultaSeparados]
+    [CnabBank.SICOOB, { ...withJurosMulta, nosso_numero: '000000010014' }],
+    [CnabBank.SICREDI, { ...withJurosAndMultaSeparados, nosso_numero: '262000001' }]
   ]
 
   it.each(everyFieldByBank)('given boletos of %s with every field of the layout when writing then the file is read back with the same boletos', (bank: CnabBank, fields: Record<string, unknown>): void => {
