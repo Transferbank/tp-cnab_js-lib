@@ -117,6 +117,14 @@ describe('cnab-file retorno', (): void => {
   )
 
   it.each([
+    ['bradesco/cnab240/retorno/bradesco_cnab_240.txt', [undefined, 5, undefined]],
+    ['bradesco/cnab400/retorno/bradesco_cnab_400.RET', [undefined, 23.23, undefined]],
+    ['caixa/cnab240/retorno/caixa_cnab_240.txt', [undefined, 25, undefined]],
+    ['santander/cnab240/retorno/santander_cnab_240.txt', [undefined, 25, undefined]],
+    ['santander/cnab400/retorno/santander_cnab_400.RET', [undefined, 3.68, undefined]],
+    ['sicredi/cnab240/retorno/sicredi_cnab_240.txt', [undefined, 25, undefined]],
+    ['sicoob/cnab240/retorno/sicoob_cnab_240.txt', [undefined, 25, undefined]],
+    ['sicoob/cnab400/retorno/sicoob_cnab_400.RET', [undefined, 2.31, undefined]],
     ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [undefined, 2.5, undefined]],
     ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [undefined, 87.38, undefined]]
   ])(
