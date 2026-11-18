@@ -4,3 +4,4 @@ export { JurosMultaBoletoField } from '@cnab/field/cnab400/retorno/juros-multa-b
 export { JurosPagosBoletoField } from '@cnab/field/cnab400/retorno/juros-pagos-boleto-field'
 export { MultaPagaBoletoField } from '@cnab/field/cnab400/retorno/multa-paga-boleto-field'
 export { DataDeOcorrenciaBoletoField } from '@cnab/field/cnab400/retorno/data-de-ocorrencia-boleto-field'
+export { SeuNumeroBoletoField } from '@cnab/field/cnab400/retorno/seu-numero-boleto-field'
