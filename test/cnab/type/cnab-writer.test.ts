@@ -26,7 +26,7 @@ describe('CnabWriter', (): void => {
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
     [CnabBank.BANCODOBRASIL, withJurosMulta],
     [CnabBank.BRADESCO, withJurosMulta],
-    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21' }],
+    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21', uso_da_empresa: 'PED1234-1/3' }],
     [CnabBank.ITAU, withJurosMulta],
     [CnabBank.SANTANDER, withJurosMulta],
     [CnabBank.SICOOB, withJurosMulta],
