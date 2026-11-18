@@ -18,6 +18,7 @@ describe('CnabWriter', (): void => {
     [CnabBank.BANCODOBRASIL, {
       codigo_de_ocorrencia: '06',
       data_de_ocorrencia: new Date(2026, 5, 3),
+      seu_numero: 'NF82697-02',
       valor_pago: 102.5,
       juros_multa: 2.5
     }],
