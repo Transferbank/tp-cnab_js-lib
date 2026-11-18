@@ -224,4 +224,19 @@ describe('cnab-file retorno', (): void => {
       expect(values.entradas).not.toContain(undefined)
     }
   )
+
+  it.each([
+    ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', ['PED1234-1/3', 'PED1235-1/1', 'PED1236-2/2']],
+    ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', ['25.158033.01', '25.848952.01', '25.158974.06']]
+  ])(
+    'given retorno file %s when reading then returns the uso da empresa of every ocorrência',
+    (examplePath: string, expectedUsosDaEmpresa: string[]): void => {
+      // When
+      const values = readFieldByOcorrencia(examplePath, 'uso_da_empresa')
+
+      // Then
+      expect(values.otherOcorrencias).toEqual(expectedUsosDaEmpresa)
+      expect(values.entradas).not.toContain(undefined)
+    }
+  )
 })
