@@ -170,4 +170,19 @@ describe('cnab-file retorno', (): void => {
       expect(new Set(values.entradas)).toEqual(new Set([undefined]))
     }
   )
+
+  it.each([
+    ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [new Date(2026, 11, 15), new Date(2027, 0, 22), new Date(2027, 0, 25)]],
+    ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [new Date(2026, 5, 11), new Date(2026, 5, 13), new Date(2026, 5, 14)]]
+  ])(
+    'given retorno file %s when reading then returns the data de ocorrência of every ocorrência',
+    (examplePath: string, expectedDatas: Date[]): void => {
+      // When
+      const values = readFieldByOcorrencia(examplePath, 'data_de_ocorrencia')
+
+      // Then
+      expect(values.otherOcorrencias).toEqual(expectedDatas)
+      expect(values.entradas).not.toContain(undefined)
+    }
+  )
 })

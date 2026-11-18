@@ -15,7 +15,12 @@ function cnabStub(...boletos: Array<Record<string, unknown>>): Cnab {
 
 describe('CnabWriter', (): void => {
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
-    [CnabBank.BANCODOBRASIL, { codigo_de_ocorrencia: '06', valor_pago: 102.5, juros_multa: 2.5 }],
+    [CnabBank.BANCODOBRASIL, {
+      codigo_de_ocorrencia: '06',
+      data_de_ocorrencia: new Date(2026, 5, 3),
+      valor_pago: 102.5,
+      juros_multa: 2.5
+    }],
     [CnabBank.BRADESCO, { codigo_de_ocorrencia: '06', valor_pago: 102.5, juros_multa: 2.5 }],
     [CnabBank.CAIXA, { codigo_de_ocorrencia: '21', valor_pago: 102.5, juros_pagos: 2.5, multa_paga: 1.5 }],
     [CnabBank.ITAU, { codigo_de_ocorrencia: '06', valor_pago: 102.5, juros_multa: 2.5 }],
