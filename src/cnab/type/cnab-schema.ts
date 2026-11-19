@@ -1,4 +1,4 @@
-﻿import { Cnab, CnabBoleto } from '@cnab/type/cnab'
+﻿import { Cnab, CnabBoleto, CnabHeader, CnabTrailer } from '@cnab/type/cnab'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
@@ -63,9 +63,7 @@ export class CnabSchema {
     ]
 
     for (const [group, lines, firstLine] of items) {
-      const groupExtraFields = this.scopedExtraFields(extraFields).filter(
-        (field: CnabFieldClass) => field.fieldType === group.fieldType
-      )
+      const groupExtraFields = this.lineExtraFields(group, extraFields)
 
       const groupResult = group.validate(lines, eagerEnabled, firstLine, groupExtraFields)
 
@@ -97,16 +95,18 @@ export class CnabSchema {
   }
 
   extractCnab(rawLines: string[], extraFields?: CnabFieldClass[]): Cnab {
-    const cnab = new Cnab()
-
-    const fields = [
-      ...this.boleto.fields,
-      ...this.scopedExtraFields(extraFields),
-    ]
+    const lastLine = rawLines.length - 1
+    const header = new CnabHeader({
+      fields: this.readFields(this.header, [{ lineNumber: 0, rawLine: rawLines[0] }], extraFields)
+    })
+    const trailer = new CnabTrailer({
+      fields: this.readFields(this.trailer, [{ lineNumber: lastLine, rawLine: rawLines[lastLine] }], extraFields)
+    })
+    const cnab = new Cnab({ header, trailer })
 
     const boletoGroups = this.boleto.genLineGroups(rawLines.slice(1, -1), 1)
     for (const group of boletoGroups) {
-      const boleto = this.extractBoleto(group, fields)
+      const boleto = new CnabBoleto({ fields: this.readFields(this.boleto, group, extraFields) })
       if (hasFields(boleto)) {
         cnab.boletos.push(boleto)
       }
@@ -115,8 +115,13 @@ export class CnabSchema {
     return cnab
   }
 
-  private extractBoleto(group: CnabNumberedLine[], fields: CnabFieldClass[]): CnabBoleto {
-    const boleto = new CnabBoleto()
+  private lineExtraFields(lineSchema: CnabLineSchema, extraFields?: CnabFieldClass[]): CnabFieldClass[] {
+    return this.scopedExtraFields(extraFields).filter((field: CnabFieldClass) => field.fieldType == lineSchema.fieldType)
+  }
+
+  private readFields(lineSchema: CnabLineSchema, group: CnabNumberedLine[], extraFields?: CnabFieldClass[]): Record<string, unknown> {
+    const fields = [...lineSchema.fields, ...this.lineExtraFields(lineSchema, extraFields)]
+    const values: Record<string, unknown> = {}
 
     for (const { lineNumber, rawLine } of group) {
       for (const fieldType of fields) {
@@ -125,16 +130,16 @@ export class CnabSchema {
           continue
         }
 
-        this.mergeFieldValue(boleto, field, field.readInGroup(group))
+        this.mergeFieldValue(values, field, field.readInGroup(group))
       }
     }
 
-    return boleto
+    return values
   }
 
-  private mergeFieldValue(boleto: CnabBoleto, field: CnabField<unknown>, value: unknown): void {
+  private mergeFieldValue(values: Record<string, unknown>, field: CnabField<unknown>, value: unknown): void {
     if (value != null) {
-      boleto.fields[field.fieldKey] = this.handleDuplicatedFields(field, value, boleto.fields[field.fieldKey])
+      values[field.fieldKey] = this.handleDuplicatedFields(field, value, values[field.fieldKey])
     }
   }
 
