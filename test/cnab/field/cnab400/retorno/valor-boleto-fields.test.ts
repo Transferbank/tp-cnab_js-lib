@@ -72,7 +72,7 @@ describe('ValorPagoBoletoField', (): void => {
     expect(field.value).toBe(102.55)
   })
 
-  it('given a non numeric added range when validating then reports an invalid format', (): void => {
+  it('given a non numeric added range when validating then reports an invalid format in the added range', (): void => {
     // Given
     let line = replaceLineRange(cnab400RetornoLineStub('1'), [254, 266], '0000000010000')
     line = replaceLineRange(line, [176, 188], '00000000002AB')
@@ -83,7 +83,7 @@ describe('ValorPagoBoletoField', (): void => {
     // Then
     expect(result).toMatchObject({
       isValid: false,
-      errors: [{ code: CnabFieldErrorCode.INVALID_FORMAT, lineNumber: 1, fieldKey: 'valor_pago', range: [254, 266] }]
+      errors: [{ code: CnabFieldErrorCode.INVALID_FORMAT, lineNumber: 1, fieldKey: 'valor_pago', range: [176, 188] }]
     })
   })
 
