@@ -13,7 +13,7 @@ export abstract class ValorBoletoField extends ImpliedDecimalBoletoField {
     return Cnab400LineTypeChecker.isDetalhe(this.rawLine, this.recordType) && this.isReadableOcorrencia()
   }
 
-  private isReadableOcorrencia(): boolean {
+  protected isReadableOcorrencia(): boolean {
     if (this.liquidacaoOnlyTable == null) {
       return true
     }
