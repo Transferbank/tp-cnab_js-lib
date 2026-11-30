@@ -682,6 +682,8 @@ describe('cnab-file', (): void => {
     { examplePath: 'bradesco/cnab400/bradesco_cnab_400.txt', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
     { examplePath: 'caixa/cnab400/caixa_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[84, 84], '2'], ...cnab400Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
     { examplePath: 'itau/cnab400/ITAU_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'itau/cnab400/ITAU_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[157, 158], '30'], ...cnab400Desconto], expectedCodigo: '30', expectedTipo: CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO },
+    { examplePath: 'itau/cnab400/ITAU_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[159, 160], '30'], ...cnab400Desconto], expectedCodigo: '30', expectedTipo: CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO },
     { examplePath: 'santander/cnab400/santander_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
     { examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
     { examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[18, 18], 'B'], ...cnab400Desconto], expectedCodigo: 'B', expectedTipo: CnabTipoDeDesconto.PERCENTUAL }
