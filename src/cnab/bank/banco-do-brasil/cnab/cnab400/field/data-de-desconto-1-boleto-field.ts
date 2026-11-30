@@ -6,6 +6,7 @@ import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
 
 const DESCONTO_COMANDOS = ['01', '31', '33', '34']
+const COMANDO_REGISTRO = '01'
 const VENDOR_MODALIDADE = '08VDR'
 const COMANDO_RANGE: [number, number] = [109, 110]
 const MODALIDADE_RANGE: [number, number] = [102, 106]
@@ -19,7 +20,7 @@ export class DataDeDesconto1BoletoField extends Cnab400DataDeDesconto1BoletoFiel
 
   shouldValidate(): boolean {
     const comando = this.extractRange(COMANDO_RANGE)
-    const isVendor = comando == '01' && this.extractRange(MODALIDADE_RANGE) == VENDOR_MODALIDADE
+    const isVendor = comando == COMANDO_REGISTRO && this.extractRange(MODALIDADE_RANGE) == VENDOR_MODALIDADE
     return super.shouldValidate() && DESCONTO_COMANDOS.includes(comando) && !isVendor
   }
 
