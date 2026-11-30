@@ -306,6 +306,7 @@ function registerCnabSchemas(): CnabSchema[] {
           optional(Cnab400BancoDoBrasil.JurosBoletoField),
           optional(Cnab400BancoDoBrasil.CodigoDeMultaBoletoField),
           optional(Cnab400BancoDoBrasil.MultaBoletoField),
+          optional(Cnab400BancoDoBrasil.CodigoDeDesconto1BoletoField),
           optional(Cnab400BancoDoBrasil.DataDeDesconto1BoletoField),
           optional(Cnab400BancoDoBrasil.ValorDeDesconto1BoletoField)
         ],
