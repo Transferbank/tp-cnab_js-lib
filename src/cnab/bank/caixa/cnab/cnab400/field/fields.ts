@@ -1,5 +1,7 @@
 export { CelularBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/celular-boleto-field'
+export { CodigoDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 export { CodigoDeJurosBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/codigo-de-juros-boleto-field'
+export { DataDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/data-de-desconto-1-boleto-field'
 export { DataDeJurosBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/data-de-juros-boleto-field'
 export { DataDeMultaBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/data-de-multa-boleto-field'
 export { DddBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/ddd-boleto-field'
@@ -12,3 +14,4 @@ export { ParcelaBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/parcela-
 export { SeuNumeroBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/seu-numero-boleto-field'
 export { TotalDeParcelasBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/total-de-parcelas-boleto-field'
 export { UsoDaEmpresaBoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/uso-da-empresa-boleto-field'
+export { ValorDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
