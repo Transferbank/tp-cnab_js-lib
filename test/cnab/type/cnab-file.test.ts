@@ -748,18 +748,24 @@ describe('cnab-file', (): void => {
     return values.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), line)
   }
 
+  function fillBancoDoBrasil240Descontos(lines: string[], codigos: [string, string, string]): string[] {
+    const segmentoPIndex = lines.findIndex(isSegmentoP)
+    const segmentoRIndex = lines.findIndex((line: string): boolean => line[7] == '3' && line[13] == 'R')
+    const filledLines = [...lines]
+    filledLines[segmentoPIndex] = fillLine(lines[segmentoPIndex], [
+      [[142, 142], codigos[0]], [[143, 150], '08122026'], [[151, 165], '000000000002000']
+    ])
+    filledLines[segmentoRIndex] = fillLine(lines[segmentoRIndex], [
+      [[18, 18], codigos[1]], [[19, 26], '10122026'], [[27, 41], '000000000001550'],
+      [[42, 42], codigos[2]], [[43, 50], '12122026'], [[51, 65], '000000000000300']
+    ])
+    return filledLines
+  }
+
   const descontosAdicionaisCases: DescontosAdicionaisCase[] = [
     {
       examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-      fillDescontos: (lines: string[]): string[] => {
-        const segmentoRIndex = lines.findIndex((line: string): boolean => line[7] == '3' && line[13] == 'R')
-        const filledLines = [...lines]
-        filledLines[segmentoRIndex] = fillLine(lines[segmentoRIndex], [
-          [[18, 18], '1'], [[19, 26], '10122026'], [[27, 41], '000000000001550'],
-          [[42, 42], '1'], [[43, 50], '12122026'], [[51, 65], '000000000000300']
-        ])
-        return filledLines
-      },
+      fillDescontos: (lines: string[]): string[] => fillBancoDoBrasil240Descontos(lines, ['1', '1', '1']),
       expectedCodigos: ['1', '1']
     },
     {
@@ -796,6 +802,35 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
     expect(boleto.fields.valor_de_desconto_3).toBe(3)
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  interface CodigoRepetidoCase {
+    description: string
+    codigos: [string, string, string]
+    expectedFieldKeys: string[]
+  }
+
+  const codigoRepetidoCases: CodigoRepetidoCase[] = [
+    { description: 'a desconto 2 code other than the desconto 1 code', codigos: ['1', '2', '1'], expectedFieldKeys: ['codigo_de_desconto_2'] },
+    { description: 'a desconto 3 code other than the desconto 1 code', codigos: ['1', '1', '2'], expectedFieldKeys: ['codigo_de_desconto_3'] },
+    { description: 'descontos 2 and 3 codes and no desconto 1 code', codigos: ['0', '1', '1'], expectedFieldKeys: ['codigo_de_desconto_2', 'codigo_de_desconto_3'] }
+  ]
+
+  it.each(codigoRepetidoCases)('given banco do brasil cnab240 with $description when validating then rejects the code that does not repeat the desconto 1 code', ({ codigos, expectedFieldKeys }: CodigoRepetidoCase): void => {
+    // Given
+    const lines = fillBancoDoBrasil240Descontos(readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt')), codigos)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+
+    // Then
+    const expectedErrors = expectedFieldKeys.map(fieldKey => ({
+      fieldKey,
+      message: expect.stringContaining('diferente do código do primeiro desconto')
+    }))
+    expect(result.isValid).toBe(false)
+    expect(result.errors).toMatchObject(expectedErrors)
   })
 
   interface InvalidValue {
