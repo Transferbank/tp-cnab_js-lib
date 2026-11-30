@@ -696,32 +696,40 @@ describe('cnab-file', (): void => {
   interface BancoDoBrasilDescontoCase {
     description: string
     lineValues: Array<[[number, number], string]>
+    expectedCodigo: string | undefined
     expectedData: Date | undefined
     expectedValor: number | undefined
+    expectedTipo: CnabTipoDeDesconto
   }
 
   const bancoDoBrasilDescontoCases: BancoDoBrasilDescontoCase[] = [
     {
       description: 'a desconto per day of antecipação dated 777777',
       lineValues: [[[109, 110], '01'], [[174, 179], '777777'], [[180, 192], '0000000000150']],
+      expectedCodigo: '777777',
       expectedData: undefined,
-      expectedValor: 1.5
+      expectedValor: 1.5,
+      expectedTipo: CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO
     },
     {
       description: 'comando 35 holding the multa in the desconto positions',
       lineValues: [[[109, 110], '35'], [[174, 174], '1'], [[175, 180], '101226'], [[181, 192], '000000001550']],
+      expectedCodigo: undefined,
       expectedData: undefined,
-      expectedValor: undefined
+      expectedValor: undefined,
+      expectedTipo: CnabTipoDeDesconto.VALOR_FIXO
     },
     {
       description: 'comando 01 in the Vendor modalidade holding the operação date and taxas',
       lineValues: [[[102, 106], '08VDR'], [[109, 110], '01'], [[174, 179], '101226'], [[180, 192], '0150002500100']],
+      expectedCodigo: undefined,
       expectedData: undefined,
-      expectedValor: undefined
+      expectedValor: undefined,
+      expectedTipo: CnabTipoDeDesconto.VALOR_FIXO
     }
   ]
 
-  it.each(bancoDoBrasilDescontoCases)('given banco do brasil cnab400 with $description when reading then reads only the desconto the manual defines', ({ lineValues, expectedData, expectedValor }: BancoDoBrasilDescontoCase): void => {
+  it.each(bancoDoBrasilDescontoCases)('given banco do brasil cnab400 with $description when reading then reads only the desconto the manual defines', ({ lineValues, expectedCodigo, expectedData, expectedValor, expectedTipo }: BancoDoBrasilDescontoCase): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
     const registro7Index = lines.findIndex((line: string): boolean => line[0] == '7')
@@ -731,11 +739,14 @@ describe('cnab-file', (): void => {
     // When
     const result = cnabFile.validate(true)
     const boleto = cnabFile.read().boletos[0]
+    const codigo = (boleto.fields.codigo_de_desconto_1 as string | undefined) ?? null
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(expectedCodigo)
     expect(boleto.fields.data_de_desconto_1).toEqual(expectedData)
     expect(boleto.fields.valor_de_desconto_1).toBe(expectedValor)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigo)).toBe(expectedTipo)
   })
 
   interface DescontosAdicionaisCase {

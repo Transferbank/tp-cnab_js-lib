@@ -1,3 +1,4 @@
+export { CodigoDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 export { CodigoDeMultaBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/codigo-de-multa-boleto-field'
 export { DataDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/data-de-desconto-1-boleto-field'
 export { DataDeDesconto2BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/data-de-desconto-2-boleto-field'
