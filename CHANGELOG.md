@@ -17,7 +17,7 @@ Mudanças da `@fx55/cnab-lib-ts` por versão. As versões seguem o [versionament
 - Juros: `juros` nos 14 layouts, `codigo_de_juros` nos layouts que têm o código, a data de juros como campo extra (`CNAB_DATA_DE_JUROS_FIELDS`) e `getTipoDeJuros` com `CnabTipoDeJuros`.
 - Multa: `multa` nos 14 layouts, `codigo_de_multa` nos layouts que têm o código, a data de multa como campo extra (`CNAB_DATA_DE_MULTA_FIELDS`) e `getTipoDeMulta` com `CnabTipoDeMulta`.
 - Espécie do título: `especie_do_titulo` nos 14 layouts e `getEspecieDoTitulo` com `CnabEspecieDoTitulo`.
-- Descontos no Banco do Brasil 240 e 400: o primeiro desconto (`codigo_de_desconto_1` no 240, `data_de_desconto_1` e `valor_de_desconto_1`), o segundo e o terceiro como campos extras (`CNAB_DESCONTOS_2_E_3_FIELDS`) e `getTipoDeDesconto` com `CnabTipoDeDesconto`. Nos boletos de espécie `31` e `32`, os descontos não são validados nem lidos, como juros e multa.
+- Descontos no Banco do Brasil 240 e 400: o primeiro desconto (`codigo_de_desconto_1`, que no 400 traz o `777777` do desconto por dia, `data_de_desconto_1` e `valor_de_desconto_1`), o segundo e o terceiro como campos extras (`CNAB_DESCONTOS_2_E_3_FIELDS`) e `getTipoDeDesconto` com `CnabTipoDeDesconto`. Nos boletos de espécie `31` e `32`, os descontos não são validados nem lidos, como juros e multa.
 - Validação e leitura no boleto inteiro: todo campo recebe as linhas do boleto, como `CnabNumberedLine`, em `validateInGroup`, que decide o resultado final da validação, e em `readInGroup`, que decide o valor lido. Por padrão, os dois mantêm o resultado e o valor da linha. Dentro deles, `readFieldInGroup` lê outro campo em qualquer linha do mesmo boleto.
 
 ### Corrigido
