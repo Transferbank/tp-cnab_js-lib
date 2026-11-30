@@ -199,22 +199,22 @@ Nos tipos por antecipação, o valor do desconto é o desconto por dia: quanto a
 
 Um código que não está na tabela do banco é erro de validação. O código `0` é tratado como não informado, porque os manuais o definem como "sem desconto" (no Santander 240, "isento"). Com o código vazio num layout que tem o campo, `getTipoDeDesconto` devolve `null`. Nos layouts sem campo de código, o banco só aceita desconto em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`.
 
-| Banco e formato     | Código do desconto                             | Descontos 2 e 3                     |
-| ------------------- | ---------------------------------------------- | ----------------------------------- |
-| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos             | segmento R                          |
-| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto    | registro 5 com tipo de serviço `07` |
-| Bradesco 240        | `1` a `7`                                      |                                     |
-| Bradesco 400        | o layout não tem código (`VALOR_FIXO`)         |                                     |
-| Caixa 240           | `1` a `6`                                      |                                     |
-| Caixa 400           | `1` a `6`                                      |                                     |
-| Itaú 240            | o layout não tem código (`VALOR_FIXO`)         |                                     |
-| Itaú 400            | `30`, lido da primeira ou da segunda instrução |                                     |
-| Santander 240       | `1` a `4`                                      |                                     |
-| Santander 400       | o layout não tem código (`VALOR_FIXO`)         |                                     |
-| Sicoob 240          | `1` a `7`                                      |                                     |
-| Sicoob 400          | o layout não tem código (`VALOR_FIXO`)         |                                     |
-| Sicredi 240         | `1`, `2`, `3` e `7`                            |                                     |
-| Sicredi 400         | `A` (valor) e `B` (percentual)                 |                                     |
+| Banco e formato     | Código do desconto                             | Descontos 2 e 3                              |
+| ------------------- | ---------------------------------------------- | -------------------------------------------- |
+| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos             | segmento R, com código                       |
+| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto    | registro 5 com tipo de serviço `07`          |
+| Bradesco 240        | `1` a `7`                                      | segmento R, com código                       |
+| Bradesco 400        | o layout não tem código (`VALOR_FIXO`)         | registro 2                                   |
+| Caixa 240           | `1` a `6`                                      | segmento R, com código                       |
+| Caixa 400           | `1` a `6`                                      | o layout não tem                             |
+| Itaú 240            | o layout não tem código (`VALOR_FIXO`)         | segmento R, sem código                       |
+| Itaú 400            | `30`, lido da primeira ou da segunda instrução | não lidos (veja abaixo)                      |
+| Santander 240       | `1` a `4`                                      | segmento R, com código                       |
+| Santander 400       | o layout não tem código (`VALOR_FIXO`)         | só o desconto 2, no registro 1 (veja abaixo) |
+| Sicoob 240          | `1` a `7`                                      | segmento R, com código                       |
+| Sicoob 400          | o layout não tem código (`VALOR_FIXO`)         | o layout não tem                             |
+| Sicredi 240         | `1`, `2`, `3` e `7`                            | segmento R, com código                       |
+| Sicredi 400         | `A` (valor) e `B` (percentual)                 | registro 7                                   |
 
 O código `7` do Bradesco 240, do Sicoob 240 e do Sicredi 240 pede ao banco o cancelamento do desconto. Ele é aceito, e `getTipoDeDesconto` devolve `OUTRO`.
 
@@ -225,7 +225,12 @@ O Banco do Brasil 400 e o Itaú 400 não têm campo de código: o desconto é em
 - **Banco do Brasil 400:** a data `777777` no lugar da data do primeiro desconto. `codigo_de_desconto_1` traz `'777777'`, `data_de_desconto_1` não aparece em `fields`, e `valor_de_desconto_1` traz o valor por dia.
 - **Itaú 400:** a instrução `30` ("importância de desconto por dia") na primeira ou na segunda instrução. `codigo_de_desconto_1` traz `'30'`, e `valor_de_desconto_1` traz o valor por dia.
 
-No Sicredi 400, o tipo de desconto (`A` valor, `B` percentual) costuma vir preenchido mesmo sem desconto: sem valor, o boleto não tem desconto.
+No Sicredi 400, o tipo de desconto (`A` valor, `B` percentual) costuma vir preenchido mesmo sem desconto: sem valor, o boleto não tem desconto. O manual não diz o tipo dos descontos 2 e 3, que ficam no registro 7 sem código: quem usa a lib decide se aplica a eles o tipo do primeiro desconto.
+
+Nos descontos 2 e 3, os layouts sem código seguem a mesma regra do primeiro desconto: `getTipoDeDesconto` com o código vazio devolve o tipo do layout. Dois layouts pedem atenção:
+
+- **Santander 400:** só tem o desconto 2. A data fica nas posições 71–76, e o valor em 206–218, que o manual chama de "Valor do abatimento ou Valor do segundo desconto", sem dizer como distinguir um do outro. A lib lê esse valor como `valor_de_desconto_2` só quando a data do desconto 2 está preenchida. Sem a data, entende que é abatimento. Essa é uma interpretação da lib, não uma regra do manual.
+- **Itaú 400:** os descontos 2 e 3 não são lidos. O Itaú só os aceita quando o beneficiário tem o indicador 19.0 ("Desconto no arquivo remessa", manual de 2017, item 5) cadastrado no banco. Nesse caso, eles ocupam as posições 354–391 do registro 1, no lugar do sacador/avalista e da data de mora. O indicador não aparece no arquivo, e o padrão do banco é um desconto só, então a lib não tem como saber qual dos dois conteúdos está nessas posições. Quem tem o indicador pode ler as posições com um campo extra próprio.
 
 A lib não aplica as outras regras dos manuais sobre os descontos. Fica com quem usa a lib:
 
