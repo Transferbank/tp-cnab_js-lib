@@ -36,26 +36,26 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 
 ### Campos canônicos
 
-| Chave                  | Descrição                                | Tipo     |
-| ---------------------- | ---------------------------------------- | -------- |
-| `nome_do_sacado`       | Nome do sacado                           | `string` |
-| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado           | `string` |
-| `data_de_vencimento`   | Data de vencimento                       | `Date`   |
-| `valor_do_titulo`      | Valor do título, em reais                | `number` |
-| `endereco_do_sacado`   | Endereço do sacado                       | `string` |
-| `bairro_do_sacado`     | Bairro do sacado                         | `string` |
-| `cep_do_sacado`        | CEP do sacado                            | `string` |
-| `cidade_do_sacado`     | Cidade do sacado                         | `string` |
-| `uf_do_sacado`         | UF do sacado                             | `string` |
-| `nosso_numero`         | Número do boleto no banco                | `string` |
-| `codigo_de_juros`      | Código de juros do banco                 | `string` |
-| `juros`                | Valor ou taxa de juros                   | `number` |
-| `codigo_de_multa`      | Código de multa do banco                 | `string` |
-| `multa`                | Valor ou percentual de multa             | `number` |
-| `codigo_de_desconto_1` | Código do primeiro desconto do banco     | `string` |
-| `data_de_desconto_1`   | Data limite do primeiro desconto         | `Date`   |
-| `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto | `number` |
-| `especie_do_titulo`    | Código da espécie do título              | `string` |
+| Chave                  | Descrição                                                  | Tipo     |
+| ---------------------- | ---------------------------------------------------------- | -------- |
+| `nome_do_sacado`       | Nome do sacado                                             | `string` |
+| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado                             | `string` |
+| `data_de_vencimento`   | Data de vencimento                                         | `Date`   |
+| `valor_do_titulo`      | Valor do título, em reais                                  | `number` |
+| `endereco_do_sacado`   | Endereço do sacado                                         | `string` |
+| `bairro_do_sacado`     | Bairro do sacado                                           | `string` |
+| `cep_do_sacado`        | CEP do sacado                                              | `string` |
+| `cidade_do_sacado`     | Cidade do sacado                                           | `string` |
+| `uf_do_sacado`         | UF do sacado                                               | `string` |
+| `nosso_numero`         | Número do boleto no banco                                  | `string` |
+| `codigo_de_juros`      | Código de juros do banco                                   | `string` |
+| `juros`                | Valor ou taxa de juros                                     | `number` |
+| `codigo_de_multa`      | Código de multa do banco                                   | `string` |
+| `multa`                | Valor ou percentual de multa                               | `number` |
+| `codigo_de_desconto_1` | Código do primeiro desconto do banco (Banco do Brasil)     | `string` |
+| `data_de_desconto_1`   | Data limite do primeiro desconto (Banco do Brasil)         | `Date`   |
+| `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto (Banco do Brasil) | `number` |
+| `especie_do_titulo`    | Código da espécie do título                                | `string` |
 
 #### Campos por banco e formato
 
