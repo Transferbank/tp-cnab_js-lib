@@ -330,7 +330,8 @@ describe('cnab-file', (): void => {
         especie_do_titulo: '01',
         juros: 6.76,
         codigo_de_multa: '2',
-        multa: 2.7
+        multa: 2.7,
+        data_de_desconto_1: new Date(2026, 6, 6)
       }
     })
 
@@ -789,6 +790,53 @@ describe('cnab-file', (): void => {
       ]
     })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
+  interface DescontoCase {
+    examplePath: string
+    isDescontoLine: (line: string) => boolean
+    descontoValues: Array<[[number, number], string]>
+    expectedCodigo: string | undefined
+    expectedTipo: CnabTipoDeDesconto
+  }
+
+  const cnab240Desconto: Array<[[number, number], string]> = [[[143, 150], '10122026'], [[151, 165], '000000000001550']]
+  const isRegistro1 = (line: string): boolean => line[0] == '1'
+  const cnab400Desconto: Array<[[number, number], string]> = [[[174, 179], '101226'], [[180, 192], '0000000001550']]
+
+  const descontoCases: DescontoCase[] = [
+    { examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'caixa/cnab240/caixa_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'itau/cnab240/itau_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: cnab240Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'santander/cnab240/santander_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'bradesco/cnab400/bradesco_cnab_400.txt', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'caixa/cnab400/caixa_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[84, 84], '2'], ...cnab400Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'itau/cnab400/ITAU_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'santander/cnab400/santander_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO },
+    { examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM', isDescontoLine: isRegistro1, descontoValues: [[[18, 18], 'B'], ...cnab400Desconto], expectedCodigo: 'B', expectedTipo: CnabTipoDeDesconto.PERCENTUAL }
+  ]
+
+  it.each(descontoCases)('given document file $examplePath with a desconto 1 when reading then reads it from the positions of its layout', ({ examplePath, isDescontoLine, descontoValues, expectedCodigo, expectedTipo }: DescontoCase): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const descontoLineIndex = lines.findIndex(isDescontoLine)
+    lines[descontoLineIndex] = descontoValues.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), lines[descontoLineIndex])
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+    const codigo = (boleto.fields.codigo_de_desconto_1 as string | undefined) ?? null
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(expectedCodigo)
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigo)).toBe(expectedTipo)
   })
 
   it('given banco do brasil cnab240 file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (): void => {
