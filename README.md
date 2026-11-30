@@ -204,11 +204,11 @@ Um código que não está na tabela do banco é erro de validação. O código `
 | Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos | segmento R                          |                 |
 | Banco do Brasil 400 | o layout não tem código            | registro 5 com tipo de serviço `07` | `VALOR_FIXO`    |
 
-O manual do Banco do Brasil 240 não diz se o código `3` conta dia corrido ou útil, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`.
+O manual do Banco do Brasil 240 não diz se o código `3` conta dia corrido ou útil, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`. No Banco do Brasil 240, o código dos descontos 2 e 3 precisa repetir o código do primeiro desconto: um código diferente, ou um código nos descontos 2 e 3 sem código no primeiro, é erro de validação.
 
 A lib não aplica as regras dos manuais sobre os descontos. Fica com quem usa a lib:
 
-- **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, o código dos descontos 2 e 3 repete o do primeiro, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
+- **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
 - **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
 - **Desconto por dia do Banco do Brasil 400:** a data `777777` indica desconto por dia de antecipação. A data não aparece em `fields`, `valor_de_desconto_1` traz o valor por dia, e o `VALOR_FIXO` de `getTipoDeDesconto` não se aplica. Nesse caso, o banco não aceita descontos 2 e 3.
 
