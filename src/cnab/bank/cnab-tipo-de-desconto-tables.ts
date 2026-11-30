@@ -60,6 +60,9 @@ export const CNAB_TIPO_DE_DESCONTO_TABLES: Record<CnabBank, Record<CnabFormat, C
       defaultCode: CnabTipoDeDesconto.VALOR_FIXO
     },
     [CnabFormat.CNAB400]: {
+      codes: {
+        '30': CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO
+      },
       defaultCode: CnabTipoDeDesconto.VALOR_FIXO
     }
   },
