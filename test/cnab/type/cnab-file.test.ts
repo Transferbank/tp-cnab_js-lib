@@ -17,8 +17,11 @@ import { CNAB_IDENTIFICATION_FIELDS, CNAB_SEU_NUMERO_FIELDS } from '@cnab/bank/c
 import { CNAB_PARCELA_FIELDS } from '@cnab/bank/cnab-parcela-fields'
 import { CNAB_DATA_DE_JUROS_FIELDS } from '@cnab/bank/cnab-juros-fields'
 import { CNAB_DATA_DE_MULTA_FIELDS } from '@cnab/bank/cnab-multa-fields'
+import { CNAB_DESCONTOS_2_E_3_FIELDS } from '@cnab/bank/cnab-desconto-fields'
 import { getTipoDeMulta } from '@cnab/bank/cnab-tipo-de-multa-tables'
 import { CnabTipoDeMulta } from '@cnab/type/cnab-tipo-de-multa'
+import { getTipoDeDesconto } from '@cnab/bank/cnab-tipo-de-desconto-tables'
+import { CnabTipoDeDesconto } from '@cnab/type/cnab-tipo-de-desconto'
 import { getEspecieDoTitulo } from '@cnab/bank/cnab-especie-do-titulo-tables'
 import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
 import { readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
@@ -745,6 +748,147 @@ describe('cnab-file', (): void => {
       ]
     })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
+  interface DescontoCase {
+    examplePath: string
+    isDescontoLine: (line: string) => boolean
+    descontoValues: Array<[[number, number], string]>
+    expectedCodigo: string | undefined
+    expectedTipo: CnabTipoDeDesconto
+  }
+
+  const cnab240Desconto: Array<[[number, number], string]> = [[[143, 150], '10122026'], [[151, 165], '000000000001550']]
+  const cnab400Desconto: Array<[[number, number], string]> = [[[174, 179], '101226'], [[180, 192], '0000000001550']]
+
+  const descontoCases: DescontoCase[] = [
+    { examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', isDescontoLine: isSegmentoP, descontoValues: [[[142, 142], '2'], ...cnab240Desconto], expectedCodigo: '2', expectedTipo: CnabTipoDeDesconto.PERCENTUAL },
+    { examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', isDescontoLine: (line: string): boolean => line[0] == '7', descontoValues: cnab400Desconto, expectedCodigo: undefined, expectedTipo: CnabTipoDeDesconto.VALOR_FIXO }
+  ]
+
+  it.each(descontoCases)('given document file $examplePath with a desconto 1 when reading then reads it from the positions of its layout', ({ examplePath, isDescontoLine, descontoValues, expectedCodigo, expectedTipo }: DescontoCase): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const descontoLineIndex = lines.findIndex(isDescontoLine)
+    lines[descontoLineIndex] = descontoValues.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), lines[descontoLineIndex])
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+    const codigo = (boleto.fields.codigo_de_desconto_1 as string | undefined) ?? null
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(expectedCodigo)
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigo)).toBe(expectedTipo)
+  })
+
+  interface BancoDoBrasilDescontoCase {
+    description: string
+    lineValues: Array<[[number, number], string]>
+    expectedData: Date | undefined
+    expectedValor: number | undefined
+  }
+
+  const bancoDoBrasilDescontoCases: BancoDoBrasilDescontoCase[] = [
+    {
+      description: 'a desconto per day of antecipação dated 777777',
+      lineValues: [[[109, 110], '01'], [[174, 179], '777777'], [[180, 192], '0000000000150']],
+      expectedData: undefined,
+      expectedValor: 1.5
+    },
+    {
+      description: 'comando 35 holding the multa in the desconto positions',
+      lineValues: [[[109, 110], '35'], [[174, 174], '1'], [[175, 180], '101226'], [[181, 192], '000000001550']],
+      expectedData: undefined,
+      expectedValor: undefined
+    },
+    {
+      description: 'comando 01 in the Vendor modalidade holding the operação date and taxas',
+      lineValues: [[[102, 106], '08VDR'], [[109, 110], '01'], [[174, 179], '101226'], [[180, 192], '0150002500100']],
+      expectedData: undefined,
+      expectedValor: undefined
+    }
+  ]
+
+  it.each(bancoDoBrasilDescontoCases)('given banco do brasil cnab400 with $description when reading then reads only the desconto the manual defines', ({ lineValues, expectedData, expectedValor }: BancoDoBrasilDescontoCase): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex((line: string): boolean => line[0] == '7')
+    lines[registro7Index] = lineValues.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), lines[registro7Index])
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.data_de_desconto_1).toEqual(expectedData)
+    expect(boleto.fields.valor_de_desconto_1).toBe(expectedValor)
+  })
+
+  interface DescontosAdicionaisCase {
+    examplePath: string
+    fillDescontos: (lines: string[]) => string[]
+    expectedCodigos: [string | undefined, string | undefined]
+  }
+
+  function fillLine(line: string, values: Array<[[number, number], string]>): string {
+    return values.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), line)
+  }
+
+  const descontosAdicionaisCases: DescontosAdicionaisCase[] = [
+    {
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      fillDescontos: (lines: string[]): string[] => {
+        const segmentoRIndex = lines.findIndex((line: string): boolean => line[7] == '3' && line[13] == 'R')
+        const filledLines = [...lines]
+        filledLines[segmentoRIndex] = fillLine(lines[segmentoRIndex], [
+          [[18, 18], '1'], [[19, 26], '10122026'], [[27, 41], '000000000001550'],
+          [[42, 42], '1'], [[43, 50], '12122026'], [[51, 65], '000000000000300']
+        ])
+        return filledLines
+      },
+      expectedCodigos: ['1', '1']
+    },
+    {
+      examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
+      fillDescontos: (lines: string[]): string[] => {
+        const registro7Index = lines.findIndex((line: string): boolean => line[0] == '7')
+        const registro5Descontos = fillLine('5' + ' '.repeat(399), [
+          [[2, 3], '07'],
+          [[4, 9], '101226'], [[10, 26], '00000000000001550'],
+          [[27, 32], '121226'], [[33, 49], '00000000000000300']
+        ])
+        return [...lines.slice(0, registro7Index + 1), registro5Descontos, ...lines.slice(registro7Index + 1)]
+      },
+      expectedCodigos: [undefined, undefined]
+    }
+  ]
+
+  it.each(descontosAdicionaisCases)('given document file $examplePath with descontos 2 and 3 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads each one from its own positions', ({ examplePath, fillDescontos, expectedCodigos }: DescontosAdicionaisCase): void => {
+    // Given
+    const lines = fillDescontos(readExampleLines(path.join(resPath(), examplePath)))
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_2).toBe(expectedCodigos[0])
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boleto.fields.codigo_de_desconto_3).toBe(expectedCodigos[1])
+    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boleto.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it.each([
