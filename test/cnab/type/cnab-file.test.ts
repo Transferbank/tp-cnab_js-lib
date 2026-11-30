@@ -812,9 +812,10 @@ describe('cnab-file', (): void => {
     especieRange: [number, number]
     isInvalidLine: (line: string) => boolean
     invalidValues: InvalidValue[]
+    insertedLine?: string
   }
 
-  const especiesWithoutJurosAndMulta = ['31', '32']
+  const especiesWithoutJurosMultaAndDesconto = ['31', '32']
   const invalidEspecies = ['  ', '77']
 
   const isBancoDoBrasil240SegmentoP = (line: string): boolean => line[7] == '3' && line[13] == 'P'
@@ -870,6 +871,62 @@ describe('cnab-file', (): void => {
         { range: [11, 22], value: 'A'.repeat(12), fieldKey: 'multa' },
         { range: [5, 10], value: '999999', fieldKey: 'data_de_multa' }
       ]
+    },
+    {
+      fieldGroup: 'desconto 1',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      extraFields: [],
+      isEspecieLine: isBancoDoBrasil240SegmentoP,
+      especieRange: [107, 108],
+      isInvalidLine: isBancoDoBrasil240SegmentoP,
+      invalidValues: [
+        { range: [142, 142], value: '9', fieldKey: 'codigo_de_desconto_1' },
+        { range: [143, 150], value: '99999999', fieldKey: 'data_de_desconto_1' },
+        { range: [151, 165], value: 'A'.repeat(15), fieldKey: 'valor_de_desconto_1' }
+      ]
+    },
+    {
+      fieldGroup: 'desconto 1',
+      examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
+      extraFields: [],
+      isEspecieLine: isBancoDoBrasil400Registro7,
+      especieRange: [148, 149],
+      isInvalidLine: isBancoDoBrasil400Registro7,
+      invalidValues: [
+        { range: [174, 179], value: '999999', fieldKey: 'data_de_desconto_1' },
+        { range: [180, 192], value: 'A'.repeat(13), fieldKey: 'valor_de_desconto_1' }
+      ]
+    },
+    {
+      fieldGroup: 'descontos 2 e 3',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      extraFields: CNAB_DESCONTOS_2_E_3_FIELDS,
+      isEspecieLine: isBancoDoBrasil240SegmentoP,
+      especieRange: [107, 108],
+      isInvalidLine: (line: string): boolean => line[7] == '3' && line[13] == 'R',
+      invalidValues: [
+        { range: [18, 18], value: '9', fieldKey: 'codigo_de_desconto_2' },
+        { range: [19, 26], value: '99999999', fieldKey: 'data_de_desconto_2' },
+        { range: [27, 41], value: 'A'.repeat(15), fieldKey: 'valor_de_desconto_2' },
+        { range: [42, 42], value: '9', fieldKey: 'codigo_de_desconto_3' },
+        { range: [43, 50], value: '99999999', fieldKey: 'data_de_desconto_3' },
+        { range: [51, 65], value: 'A'.repeat(15), fieldKey: 'valor_de_desconto_3' }
+      ]
+    },
+    {
+      fieldGroup: 'descontos 2 e 3',
+      examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
+      extraFields: CNAB_DESCONTOS_2_E_3_FIELDS,
+      isEspecieLine: isBancoDoBrasil400Registro7,
+      especieRange: [148, 149],
+      isInvalidLine: (line: string): boolean => line.startsWith('507'),
+      invalidValues: [
+        { range: [4, 9], value: '999999', fieldKey: 'data_de_desconto_2' },
+        { range: [10, 26], value: 'A'.repeat(17), fieldKey: 'valor_de_desconto_2' },
+        { range: [27, 32], value: '999999', fieldKey: 'data_de_desconto_3' },
+        { range: [33, 49], value: 'A'.repeat(17), fieldKey: 'valor_de_desconto_3' }
+      ],
+      insertedLine: '507' + ' '.repeat(397)
     }
   ]
 
@@ -877,12 +934,15 @@ describe('cnab-file', (): void => {
     const lines = readExampleLines(path.join(resPath(), bancoDoBrasilCase.examplePath))
     const especieIndex = lines.findIndex(bancoDoBrasilCase.isEspecieLine)
     lines[especieIndex] = replaceLineRange(lines[especieIndex], bancoDoBrasilCase.especieRange, especie)
+    if (bancoDoBrasilCase.insertedLine != null) {
+      lines.splice(especieIndex + 1, 0, bancoDoBrasilCase.insertedLine)
+    }
     const invalidIndex = lines.findIndex((line, index) => index >= especieIndex && bancoDoBrasilCase.isInvalidLine(line))
     lines[invalidIndex] = bancoDoBrasilCase.invalidValues.reduce((line, invalid) => replaceLineRange(line, invalid.range, invalid.value), lines[invalidIndex])
     return CnabFile.fromLines(lines)
   }
 
-  describe.each(especiesWithoutJurosAndMulta)('given especie %s', (especie: string): void => {
+  describe.each(especiesWithoutJurosMultaAndDesconto)('given especie %s', (especie: string): void => {
     it.each(bancoDoBrasilCases)('in document file $examplePath with invalid $fieldGroup when reading then dispenses the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
       // Given
       const cnabFile = bancoDoBrasilFile(bancoDoBrasilCase, especie)
