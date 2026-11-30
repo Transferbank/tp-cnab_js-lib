@@ -199,18 +199,20 @@ Nos tipos por antecipação, o valor do desconto é o desconto por dia: quanto a
 
 Um código que não está na tabela do banco é erro de validação. O código `0` é tratado como não informado, porque o manual o define como "sem desconto". Com o código vazio, `getTipoDeDesconto` devolve `null`.
 
-| Banco e formato     | Código                             | Descontos 2 e 3                     | Tipo sem código |
-| ------------------- | ---------------------------------- | ----------------------------------- | --------------- |
-| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos | segmento R                          |                 |
-| Banco do Brasil 400 | o layout não tem código            | registro 5 com tipo de serviço `07` | `VALOR_FIXO`    |
+| Banco e formato     | Código                                      | Descontos 2 e 3                     | Tipo sem código |
+| ------------------- | ------------------------------------------- | ----------------------------------- | --------------- |
+| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos          | segmento R                          |                 |
+| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto | registro 5 com tipo de serviço `07` | `VALOR_FIXO`    |
 
 O manual do Banco do Brasil 240 não diz se o código `3` conta dia corrido ou útil, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`. No Banco do Brasil 240, o código dos descontos 2 e 3 precisa repetir o código do primeiro desconto: um código diferente, ou um código nos descontos 2 e 3 sem código no primeiro, é erro de validação.
+
+O Banco do Brasil 400 não tem campo de código: o desconto é em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`. A exceção é a data `777777`, que o manual usa para o desconto por dia de antecipação. Nesse caso, `codigo_de_desconto_1` traz `'777777'`, `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`, `data_de_desconto_1` não aparece em `fields` e `valor_de_desconto_1` traz o valor por dia.
 
 A lib não aplica as regras dos manuais sobre os descontos. Fica com quem usa a lib:
 
 - **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
 - **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
-- **Desconto por dia do Banco do Brasil 400:** a data `777777` indica desconto por dia de antecipação. A data não aparece em `fields`, `valor_de_desconto_1` traz o valor por dia, e o `VALOR_FIXO` de `getTipoDeDesconto` não se aplica. Nesse caso, o banco não aceita descontos 2 e 3.
+- **Desconto por dia do Banco do Brasil 400:** com o código `777777`, o banco não aceita descontos 2 e 3.
 
 #### Espécie do título
 
