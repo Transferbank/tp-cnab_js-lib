@@ -211,7 +211,6 @@ A lib não aplica as regras dos manuais sobre os descontos. Fica com quem usa a 
 - **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, o código dos descontos 2 e 3 repete o do primeiro, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
 - **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
 - **Desconto por dia do Banco do Brasil 400:** a data `777777` indica desconto por dia de antecipação. A data não aparece em `fields`, `valor_de_desconto_1` traz o valor por dia, e o `VALOR_FIXO` de `getTipoDeDesconto` não se aplica. Nesse caso, o banco não aceita descontos 2 e 3.
-- **Espécies `31` e `32` do Banco do Brasil:** o manual não aceita desconto nesses boletos, mas a lib lê o desconto como veio.
 
 #### Espécie do título
 
@@ -226,7 +225,7 @@ for (const boleto of cnabFile.read().boletos) {
 }
 ```
 
-No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa: nesses boletos, os campos de juros e de multa não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros` e `getTipoDeMulta` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).
+No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa e não concedem desconto: nesses boletos, os campos de juros, de multa e de desconto não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros`, `getTipoDeMulta` e `getTipoDeDesconto` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).
 
 ### Campos extras da lib
 
