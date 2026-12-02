@@ -346,6 +346,7 @@ Cada registro de detalhe do retorno é uma ocorrência: o mesmo boleto aparece u
 | `juros_pago`           | Juros pagos pelo pagador, em reais                    | `number` |
 | `multa_paga`           | Multa paga pelo pagador, em reais                     | `number` |
 | `data_de_ocorrencia`   | Data em que o banco registrou a ocorrência            | `Date`   |
+| `seu_numero`           | Número do documento dado pelo beneficiário            | `string` |
 
 `valor_pago` é o total pago pelo pagador. Em alguns layouts, ele junta mais de uma posição do arquivo ou só é lido quando o boleto foi pago:
 
