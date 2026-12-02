@@ -348,6 +348,7 @@ Cada registro de detalhe do retorno é uma ocorrência: o mesmo boleto aparece u
 | `data_de_ocorrencia`   | Data em que o banco registrou a ocorrência            | `Date`   |
 | `seu_numero`           | Número do documento dado pelo beneficiário            | `string` |
 | `uso_da_empresa`       | Identificação do boleto na empresa                    | `string` |
+| `nosso_numero`         | Identificação do boleto no banco                      | `string` |
 
 `valor_pago` é o total pago pelo pagador. Em alguns layouts, ele junta mais de uma posição do arquivo ou só é lido quando o boleto foi pago:
 
