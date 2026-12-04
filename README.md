@@ -387,7 +387,7 @@ Assim, uma mesma lista com campos de vários bancos pode ser passada para qualqu
 
 #### Campos que dependem de outras linhas do boleto
 
-Um campo que precisa de outro campo do mesmo boleto, em qualquer linha, declara `static readonly resolvesInGroup = true`. A lib primeiro valida e lê cada linha normalmente e, depois de passar por todas as linhas do boleto, chama nesse campo:
+Um campo que precisa de outro campo do mesmo boleto, em qualquer linha, sobrescreve os métodos abaixo. A lib chama os dois em todo campo, com todas as linhas do boleto:
 
 - `validateInGroup(lines, lineResult)`: recebe as linhas do boleto e o resultado de `validate()` na linha do campo, e devolve o resultado final. Por padrão, devolve `lineResult`.
 - `readInGroup(lines)`: recebe as linhas do boleto e devolve o valor que aparece em `fields`. Por padrão, devolve o valor da linha. Devolver `null` tira o campo da leitura.
@@ -398,8 +398,6 @@ Dentro desses métodos, `readFieldInGroup(lines, OutroCampo)` devolve o valor de
 import { CnabField, CnabNumberedLine, CnabValidationResult } from '@fx55/cnab-lib-ts'
 
 class DescontoBoletoField extends CnabField<number> {
-  static readonly resolvesInGroup = true
-
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
     const dataDeEmissao = this.readFieldInGroup(lines, DataDeEmissaoBoletoField)
     return dataDeEmissao == null ? { isValid: true, errors: [] } : lineResult
@@ -414,7 +412,7 @@ class DescontoBoletoField extends CnabField<number> {
 }
 ```
 
-No exemplo, o desconto só é validado e lido quando o boleto tem data de emissão. Em `validate()`, os erros desses campos aparecem depois dos demais erros do boleto; em `read()`, as chaves deles entram em `fields` depois das demais.
+No exemplo, o desconto só é validado e lido quando o boleto tem data de emissão.
 
 ### Tratando erros de validação
 
