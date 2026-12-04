@@ -36,26 +36,26 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 
 ### Campos canônicos
 
-| Chave                  | Descrição                                                  | Tipo     |
-| ---------------------- | ---------------------------------------------------------- | -------- |
-| `nome_do_sacado`       | Nome do sacado                                             | `string` |
-| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado                             | `string` |
-| `data_de_vencimento`   | Data de vencimento                                         | `Date`   |
-| `valor_do_titulo`      | Valor do título, em reais                                  | `number` |
-| `endereco_do_sacado`   | Endereço do sacado                                         | `string` |
-| `bairro_do_sacado`     | Bairro do sacado                                           | `string` |
-| `cep_do_sacado`        | CEP do sacado                                              | `string` |
-| `cidade_do_sacado`     | Cidade do sacado                                           | `string` |
-| `uf_do_sacado`         | UF do sacado                                               | `string` |
-| `nosso_numero`         | Número do boleto no banco                                  | `string` |
-| `codigo_de_juros`      | Código de juros do banco                                   | `string` |
-| `juros`                | Valor ou taxa de juros                                     | `number` |
-| `codigo_de_multa`      | Código de multa do banco                                   | `string` |
-| `multa`                | Valor ou percentual de multa                               | `number` |
-| `codigo_de_desconto_1` | Código do primeiro desconto do banco (Banco do Brasil)     | `string` |
-| `data_de_desconto_1`   | Data limite do primeiro desconto (Banco do Brasil)         | `Date`   |
-| `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto (Banco do Brasil) | `number` |
-| `especie_do_titulo`    | Código da espécie do título                                | `string` |
+| Chave                  | Descrição                                | Tipo     |
+| ---------------------- | ---------------------------------------- | -------- |
+| `nome_do_sacado`       | Nome do sacado                           | `string` |
+| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado           | `string` |
+| `data_de_vencimento`   | Data de vencimento                       | `Date`   |
+| `valor_do_titulo`      | Valor do título, em reais                | `number` |
+| `endereco_do_sacado`   | Endereço do sacado                       | `string` |
+| `bairro_do_sacado`     | Bairro do sacado                         | `string` |
+| `cep_do_sacado`        | CEP do sacado                            | `string` |
+| `cidade_do_sacado`     | Cidade do sacado                         | `string` |
+| `uf_do_sacado`         | UF do sacado                             | `string` |
+| `nosso_numero`         | Número do boleto no banco                | `string` |
+| `codigo_de_juros`      | Código de juros do banco                 | `string` |
+| `juros`                | Valor ou taxa de juros                   | `number` |
+| `codigo_de_multa`      | Código de multa do banco                 | `string` |
+| `multa`                | Valor ou percentual de multa             | `number` |
+| `codigo_de_desconto_1` | Código do primeiro desconto do banco     | `string` |
+| `data_de_desconto_1`   | Data limite do primeiro desconto         | `Date`   |
+| `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto | `number` |
+| `especie_do_titulo`    | Código da espécie do título              | `string` |
 
 #### Campos por banco e formato
 
@@ -166,7 +166,7 @@ Alguns manuais tratam a data inválida como não informada: nos juros, Itaú 240
 
 #### Descontos
 
-Os descontos são lidos no Banco do Brasil 240 e 400. Cada desconto vem em três campos, como estão no arquivo: o código, a data limite e o valor. Quem usa a lib decide como aplicar o desconto.
+O primeiro desconto do boleto é lido por padrão nos 14 layouts. Cada desconto vem em três campos, como estão no arquivo: o código, a data limite e o valor. Quem usa a lib decide como aplicar o desconto.
 
 - **Primeiro desconto:** `codigo_de_desconto_1`, `data_de_desconto_1` e `valor_de_desconto_1`, lidos por padrão.
 - **Segundo e terceiro descontos:** `codigo_de_desconto_2`, `data_de_desconto_2`, `valor_de_desconto_2` e os mesmos campos com `_3`, lidos quando `CNAB_DESCONTOS_2_E_3_FIELDS` é passado como campos extras.
@@ -197,22 +197,43 @@ O valor do desconto pode ser um valor em reais ou um percentual. Quem diz qual �
 
 Nos tipos por antecipação, o valor do desconto é o desconto por dia: quanto antes da data limite o boleto é pago, maior o desconto concedido.
 
-Um código que não está na tabela do banco é erro de validação. O código `0` é tratado como não informado, porque o manual o define como "sem desconto". Com o código vazio, `getTipoDeDesconto` devolve `null`.
+Um código que não está na tabela do banco é erro de validação. O código `0` é tratado como não informado, porque os manuais o definem como "sem desconto" (no Santander 240, "isento"). Com o código vazio num layout que tem o campo, `getTipoDeDesconto` devolve `null`. Nos layouts sem campo de código, o banco só aceita desconto em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`.
 
-| Banco e formato     | Código                                      | Descontos 2 e 3                     | Tipo sem código |
-| ------------------- | ------------------------------------------- | ----------------------------------- | --------------- |
-| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos          | segmento R                          |                 |
-| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto | registro 5 com tipo de serviço `07` | `VALOR_FIXO`    |
+| Banco e formato     | Código do desconto                             | Descontos 2 e 3                     |
+| ------------------- | ---------------------------------------------- | ----------------------------------- |
+| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos             | segmento R                          |
+| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto    | registro 5 com tipo de serviço `07` |
+| Bradesco 240        | `1` a `7`                                      |                                     |
+| Bradesco 400        | o layout não tem código (`VALOR_FIXO`)         |                                     |
+| Caixa 240           | `1` a `6`                                      |                                     |
+| Caixa 400           | `1` a `6`                                      |                                     |
+| Itaú 240            | o layout não tem código (`VALOR_FIXO`)         |                                     |
+| Itaú 400            | `30`, lido da primeira ou da segunda instrução |                                     |
+| Santander 240       | `1` a `4`                                      |                                     |
+| Santander 400       | o layout não tem código (`VALOR_FIXO`)         |                                     |
+| Sicoob 240          | `1` a `7`                                      |                                     |
+| Sicoob 400          | o layout não tem código (`VALOR_FIXO`)         |                                     |
+| Sicredi 240         | `1`, `2`, `3` e `7`                            |                                     |
+| Sicredi 400         | `A` (valor) e `B` (percentual)                 |                                     |
+
+O código `7` do Bradesco 240, do Sicoob 240 e do Sicredi 240 pede ao banco o cancelamento do desconto. Ele é aceito, e `getTipoDeDesconto` devolve `OUTRO`.
 
 O manual do Banco do Brasil 240 não diz se o código `3` conta dia corrido ou útil, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`. No Banco do Brasil 240, o código dos descontos 2 e 3 precisa repetir o código do primeiro desconto: um código diferente, ou um código nos descontos 2 e 3 sem código no primeiro, é erro de validação.
 
-O Banco do Brasil 400 não tem campo de código: o desconto é em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`. A exceção é a data `777777`, que o manual usa para o desconto por dia de antecipação. Nesse caso, `codigo_de_desconto_1` traz `'777777'`, `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`, `data_de_desconto_1` não aparece em `fields` e `valor_de_desconto_1` traz o valor por dia.
+O Banco do Brasil 400 e o Itaú 400 não têm campo de código: o desconto é em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`. A exceção é o desconto por dia de antecipação, que cada manual marca de um jeito. Nesses casos, `codigo_de_desconto_1` traz a marca, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`:
 
-A lib não aplica as regras dos manuais sobre os descontos. Fica com quem usa a lib:
+- **Banco do Brasil 400:** a data `777777` no lugar da data do primeiro desconto. `codigo_de_desconto_1` traz `'777777'`, `data_de_desconto_1` não aparece em `fields`, e `valor_de_desconto_1` traz o valor por dia.
+- **Itaú 400:** a instrução `30` ("importância de desconto por dia") na primeira ou na segunda instrução. `codigo_de_desconto_1` traz `'30'`, e `valor_de_desconto_1` traz o valor por dia.
 
-- **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
+No Sicredi 400, o tipo de desconto (`A` valor, `B` percentual) costuma vir preenchido mesmo sem desconto: sem valor, o boleto não tem desconto.
+
+A lib não aplica as outras regras dos manuais sobre os descontos. Fica com quem usa a lib:
+
+- **Data vazia:** na Caixa 240 e 400 e no Sicredi 240 e 400, o banco usa o vencimento como data limite.
+- **Regras de preenchimento:** vários manuais pedem a data nos códigos `1` e `2`, a mesma unidade (valor ou percentual) nos três descontos e, na Caixa, uma faixa só e nenhuma data nos códigos `3` a `6`. No Banco do Brasil 240, o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
 - **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
 - **Desconto por dia do Banco do Brasil 400:** com o código `777777`, o banco não aceita descontos 2 e 3.
+- **Desconto por dia do Bradesco 400 e do Sicredi 400:** fica nas posições 83–92 e não é lido. No Sicredi 400, o manual diz que ele não é considerado quando o boleto tem os descontos 1, 2 ou 3.
 
 #### Espécie do título
 
