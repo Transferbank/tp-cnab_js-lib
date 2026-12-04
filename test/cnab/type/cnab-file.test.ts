@@ -315,10 +315,12 @@ describe('cnab-file', (): void => {
     'sicredi/cnab240/sicredi_cnab_240.txt'
   ]
 
-  it.each(cnab240ExamplePaths)('given document file %s without the file trailer when validating then rejects the last line as not a file trailer', (examplePath: string): void => {
+  it.each(cnab240ExamplePaths)('given document file %s with a trailer that is not a file trailer when validating then rejects the trailer', (examplePath: string): void => {
     // Given
-    const linesWithoutFileTrailer = readExampleLines(path.join(resPath(), examplePath)).slice(0, -1)
-    const cnabFile = CnabFile.fromLines(linesWithoutFileTrailer)
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const trailerIndex = lines.length - 1
+    lines[trailerIndex] = replaceLineRange(lines[trailerIndex], [8, 8], '5')
+    const cnabFile = CnabFile.fromLines(lines)
 
     // When
     const result = cnabFile.validate(true)
@@ -326,7 +328,7 @@ describe('cnab-file', (): void => {
     // Then
     expect(result).toEqual({
       isValid: false,
-      errors: [new CnabInvalidRecordTypeError({ lineNumber: linesWithoutFileTrailer.length - 1, expectedRecordType: '9', actualRecordType: '5' })]
+      errors: [new CnabInvalidRecordTypeError({ lineNumber: trailerIndex, expectedRecordType: '9', actualRecordType: '5' })]
     })
   })
 
