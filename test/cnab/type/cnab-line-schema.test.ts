@@ -1,142 +1,59 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
-import { CnabField, CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError, CnabInvalidLineSizeError } from '@cnab/type/cnab-validation-error'
-import { Cnab400BoletoGroupRule } from '@cnab/group-rule/cnab400/boleto-group-rule'
+import { CnabInvalidLineSizeError } from '@cnab/type/cnab-validation-error'
 import { Cnab240BoletoGroupRule } from '@cnab/group-rule/cnab240/boleto-group-rule'
 
-class FakeSecondRecordField extends CnabField<string> {
-  static readonly fieldType = CnabFieldType.BOLETO
-  readonly fieldKey = 'segundo_registro'
-  readonly range: [number, number] = [2, 4]
-
-  shouldValidate(): boolean {
-    return this.rawLine.startsWith('2')
-  }
-
-  protected parseValue(rawValue: string): string {
-    return rawValue
-  }
-
-  protected performValidation(): CnabValidationResult {
-    return { isValid: true, errors: [] }
-  }
+function cnab240Line(recordType: string, segment: string, label: string): string {
+  return `0010001${recordType}00001${segment}${label}`.padEnd(240, ' ')
 }
 
-class FakeGroupField extends CnabField<string> {
-  static readonly fieldType = CnabFieldType.BOLETO
-  readonly fieldKey = 'campo_do_boleto'
-  readonly range: [number, number] = [1, 1]
-
-  shouldValidate(): boolean {
-    return this.rawLine.startsWith('1')
-  }
-
-  validateInGroup(lines: CnabNumberedLine[], _lineResult: CnabValidationResult): CnabValidationResult {
-    const secondRecord = this.readFieldInGroup(lines, FakeSecondRecordField)
-    return this.errorResult(`segundo registro do boleto: ${secondRecord ?? 'ausente'}`)
-  }
-
-  protected parseValue(rawValue: string): string {
-    return rawValue
-  }
-
-  protected performValidation(): CnabValidationResult {
-    return this.errorResult('validado na linha')
-  }
-
-  private errorResult(message: string): CnabValidationResult {
-    return {
-      isValid: false,
-      errors: [new CnabGenericFieldError({ message, lineNumber: this.lineNumber, fieldKey: this.fieldKey, range: this.range })]
-    }
-  }
-}
-
-function boletoSchema(): CnabLineSchema {
+function cnab240Schema(): CnabLineSchema {
   return CnabLineSchema.create({
-    bank: CnabBank.BRADESCO,
-    fmt: CnabFormat.CNAB400,
-    boletoGroupRule: new Cnab400BoletoGroupRule(),
+    bank: CnabBank.BANCODOBRASIL,
+    fmt: CnabFormat.CNAB240,
+    boletoGroupRule: new Cnab240BoletoGroupRule(),
     fieldType: CnabFieldType.BOLETO,
-    fields: [FakeGroupField]
+    fields: []
   })
-}
-
-function cnab240Line(recordType: string, segment: string = ' '): string {
-  return `0010001${recordType}00001${segment}`.padEnd(240, ' ')
 }
 
 describe('CnabLineSchema', (): void => {
-  it('given cnab240 lines with two batches when grouping then keeps the batch header and trailer out of the boletos', (): void => {
+  it('given a cnab240 file with two lotes when grouping the boletos then the lote header and trailer belong to no boleto', (): void => {
     // Given
-    const rawLines = [
-      cnab240Line('1'),
-      cnab240Line('3', 'P'),
-      cnab240Line('3', 'Q'),
-      cnab240Line('5'),
-      cnab240Line('1'),
-      cnab240Line('3', 'P'),
-      cnab240Line('5')
-    ]
-    const schema = CnabLineSchema.create({
-      bank: CnabBank.BANCODOBRASIL,
-      fmt: CnabFormat.CNAB240,
-      boletoGroupRule: new Cnab240BoletoGroupRule(),
-      fieldType: CnabFieldType.BOLETO,
-      fields: []
-    })
+    const headerLoteA = cnab240Line('1', ' ', 'HEADER LOTE A')
+    const segmentoPBoleto1 = cnab240Line('3', 'P', 'BOLETO 1')
+    const segmentoQBoleto1 = cnab240Line('3', 'Q', 'BOLETO 1')
+    const trailerLoteA = cnab240Line('5', ' ', 'TRAILER LOTE A')
+    const headerLoteB = cnab240Line('1', ' ', 'HEADER LOTE B')
+    const segmentoPBoleto2 = cnab240Line('3', 'P', 'BOLETO 2')
+    const trailerLoteB = cnab240Line('5', ' ', 'TRAILER LOTE B')
+    const lines = [headerLoteA, segmentoPBoleto1, segmentoQBoleto1, trailerLoteA, headerLoteB, segmentoPBoleto2, trailerLoteB]
 
     // When
-    const groups = [...schema.genLineGroups(rawLines, 1)]
+    const boletos = [...cnab240Schema().genLineGroups(lines, 0)]
 
     // Then
-    const groupLineNumbers = groups.map(group => group.map(line => line.lineNumber))
-    expect(groupLineNumbers).toEqual([[2, 3], [6]])
+    const boletoLines = boletos.map(boleto => boleto.map(line => line.rawLine))
+    expect(boletoLines).toEqual([[segmentoPBoleto1, segmentoQBoleto1], [segmentoPBoleto2]])
   })
 
-  it('given a batch trailer with the wrong size when validating then reports the line size error', (): void => {
+  it('given a cnab240 lote trailer with 239 positions when validating then reports the line size error', (): void => {
     // Given
-    const rawLines = [
-      cnab240Line('1'),
-      cnab240Line('3', 'P'),
-      cnab240Line('3', 'Q'),
-      cnab240Line('5').slice(0, 239)
-    ]
-    const schema = CnabLineSchema.create({
-      bank: CnabBank.BANCODOBRASIL,
-      fmt: CnabFormat.CNAB240,
-      boletoGroupRule: new Cnab240BoletoGroupRule(),
-      fieldType: CnabFieldType.BOLETO,
-      fields: []
-    })
+    const headerLote = cnab240Line('1', ' ', 'HEADER LOTE')
+    const segmentoP = cnab240Line('3', 'P', 'BOLETO 1')
+    const trailerLoteWith239Positions = cnab240Line('5', ' ', 'TRAILER LOTE').slice(0, 239)
+    const lines = [headerLote, segmentoP, trailerLoteWith239Positions]
 
     // When
-    const result = schema.validate(rawLines, false, 1, [])
+    const result = cnab240Schema().validate(lines, false, 0, [])
 
     // Then
     expect(result).toEqual({
       isValid: false,
-      errors: [new CnabInvalidLineSizeError({ lineNumber: 4, expectedSize: 240, actualSize: 239 })]
+      errors: [new CnabInvalidLineSizeError({ lineNumber: lines.indexOf(trailerLoteWith239Positions), expectedSize: 240, actualSize: 239 })]
     })
-  })
-
-  it('given a field resolved in group when validating then the group decides the result with the lines of its own boleto', (): void => {
-    // Given
-    const rawLines = ['1'.padEnd(400, ' '), '2AAA'.padEnd(400, ' '), '1'.padEnd(400, ' ')]
-
-    // When
-    const result = boletoSchema().validate(rawLines, false, 1, [])
-
-    // Then
-    expect(result.isValid).toBe(false)
-    expect(result.errors).toMatchObject([
-      { message: 'segundo registro do boleto: AAA', lineNumber: 1 },
-      { message: 'segundo registro do boleto: ausente', lineNumber: 3 }
-    ])
   })
 })

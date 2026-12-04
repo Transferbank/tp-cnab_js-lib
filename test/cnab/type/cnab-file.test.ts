@@ -768,6 +768,24 @@ describe('cnab-file', (): void => {
     expect(result.errors).toMatchObject(expectedErrors)
   })
 
+  it('given a banco do brasil file where only the first boleto has especie 31 when validating then the juros of the second boleto is still rejected', (): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (isBancoDoBrasil240SegmentoP(line) ? [index] : []))
+    const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
+    lines[firstBoletoIndex] = replaceLineRange(replaceLineRange(lines[firstBoletoIndex], [107, 108], '31'), [127, 141], 'A'.repeat(15))
+    lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], 'A'.repeat(15))
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result.isValid).toBe(false)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]).toMatchObject({ fieldKey: 'juros', lineNumber: secondBoletoIndex })
+  })
+
   describe.each(invalidEspecies)('given invalid especie "%s"', (especie: string): void => {
     it.each(bancoDoBrasilCases)('in document file $examplePath with invalid $fieldGroup when validating then rejects the especie and the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
       // Given
