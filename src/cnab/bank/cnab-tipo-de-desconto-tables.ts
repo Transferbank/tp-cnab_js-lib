@@ -9,7 +9,7 @@ const FEBRABAN_CODES: Record<string, CnabTipoDeDesconto> = {
   '4': CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO_DIA_UTIL,
   '5': CnabTipoDeDesconto.PERCENTUAL_POR_ANTECIPACAO_DIA_CORRIDO,
   '6': CnabTipoDeDesconto.PERCENTUAL_POR_ANTECIPACAO_DIA_UTIL,
-  '7': CnabTipoDeDesconto.CANCELAMENTO
+  '7': CnabTipoDeDesconto.OUTRO
 }
 
 const CAIXA_CODES: Record<string, CnabTipoDeDesconto> = {
@@ -85,7 +85,7 @@ export const CNAB_TIPO_DE_DESCONTO_TABLES: Record<CnabBank, Record<CnabFormat, C
         '1': CnabTipoDeDesconto.VALOR_FIXO,
         '2': CnabTipoDeDesconto.PERCENTUAL,
         '3': CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO_DIA_CORRIDO,
-        '7': CnabTipoDeDesconto.CANCELAMENTO
+        '7': CnabTipoDeDesconto.OUTRO
       }
     },
     [CnabFormat.CNAB400]: {

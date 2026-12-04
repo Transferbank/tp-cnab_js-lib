@@ -7,7 +7,6 @@ export enum CnabTipoDeDesconto {
   PERCENTUAL_POR_ANTECIPACAO = 'percentual_por_antecipacao',
   PERCENTUAL_POR_ANTECIPACAO_DIA_CORRIDO = 'percentual_por_antecipacao_dia_corrido',
   PERCENTUAL_POR_ANTECIPACAO_DIA_UTIL = 'percentual_por_antecipacao_dia_util',
-  CANCELAMENTO = 'cancelamento',
   OUTRO = 'outro'
 }
 
