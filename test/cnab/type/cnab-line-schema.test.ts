@@ -5,7 +5,7 @@ import { CnabField, CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabGenericFieldError, CnabInvalidLineSizeError } from '@cnab/type/cnab-validation-error'
 import { Cnab400BoletoGroupRule } from '@cnab/group-rule/cnab400/boleto-group-rule'
 import { Cnab240BoletoGroupRule } from '@cnab/group-rule/cnab240/boleto-group-rule'
 
@@ -96,7 +96,33 @@ describe('CnabLineSchema', (): void => {
 
     // Then
     const groupLineNumbers = groups.map(group => group.map(line => line.lineNumber))
-    expect(groupLineNumbers).toEqual([[1], [2, 3], [4], [5], [6], [7]])
+    expect(groupLineNumbers).toEqual([[2, 3], [6]])
+  })
+
+  it('given a batch trailer with the wrong size when validating then reports it although it is outside the boletos', (): void => {
+    // Given
+    const rawLines = [
+      cnab240Line('1'),
+      cnab240Line('3', 'P'),
+      cnab240Line('3', 'Q'),
+      cnab240Line('5').slice(0, 239)
+    ]
+    const schema = CnabLineSchema.create({
+      bank: CnabBank.BANCODOBRASIL,
+      fmt: CnabFormat.CNAB240,
+      boletoGroupRule: new Cnab240BoletoGroupRule(),
+      fieldType: CnabFieldType.BOLETO,
+      fields: []
+    })
+
+    // When
+    const result = schema.validate(rawLines, false, 1, [])
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [new CnabInvalidLineSizeError({ lineNumber: 4, expectedSize: 240, actualSize: 239 })]
+    })
   })
 
   it('given a field resolved in group when validating then the group decides the result with the lines of its own boleto', (): void => {

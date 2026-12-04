@@ -6,7 +6,7 @@ export class Cnab240BoletoGroupRule extends CnabBoletoGroupRule {
     return Cnab240LineTypeChecker.isSegmentoP(rawLine)
   }
 
-  isGroupStart(rawLine: string): boolean {
-    return this.isBoletoStart(rawLine) || Cnab240LineTypeChecker.isHeaderLote(rawLine) || Cnab240LineTypeChecker.isTrailerLote(rawLine)
+  isBoletoLine(rawLine: string): boolean {
+    return !Cnab240LineTypeChecker.isHeaderLote(rawLine) && !Cnab240LineTypeChecker.isTrailerLote(rawLine)
   }
 }

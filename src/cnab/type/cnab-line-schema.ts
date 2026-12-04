@@ -60,10 +60,7 @@ export class CnabLineSchema {
   }
 
   *genLineGroups(rawLines: string[], firstLine: number): Generator<CnabNumberedLine[]> {
-    const numberedLines: CnabNumberedLine[] = Array.from(
-      rawLines,
-      (line: string, index: number): CnabNumberedLine => ({ lineNumber: firstLine + index, rawLine: line })
-    )
+    const numberedLines = numberLines(rawLines, firstLine)
 
     if (this.fieldType !== CnabFieldType.BOLETO) {
       yield numberedLines
@@ -74,11 +71,16 @@ export class CnabLineSchema {
 
     for (const numberedLine of numberedLines) {
       const { rawLine } = numberedLine
-      if (this.boletoGroupRule.isGroupStart(rawLine)) {
+      if (this.boletoGroupRule.isBoletoStart(rawLine)) {
         if (group.length !== 0) {
           yield group
         }
         group = [numberedLine]
+      } else if (!this.boletoGroupRule.isBoletoLine(rawLine)) {
+        if (group.length !== 0) {
+          yield group
+        }
+        group = []
       } else if (group.length > 0) {
         group.push(numberedLine)
       }
@@ -98,21 +100,23 @@ export class CnabLineSchema {
     const result: CnabValidationResult = { isValid: true, errors: [] }
     const fields = [...this.fields, ...extraFields]
 
-    for (const group of this.genLineGroups(rawLines, firstLine)) {
-      for (const { lineNumber, rawLine } of group) {
-        for (const validatorType of this.validators) {
-          const validator = new validatorType(rawLine, lineNumber)
+    for (const { lineNumber, rawLine } of numberLines(rawLines, firstLine)) {
+      for (const validatorType of this.validators) {
+        const validator = new validatorType(rawLine, lineNumber)
 
-          if (!validator.shouldValidate()) {
-            continue
-          }
-
-          this.mergeValidationResult(result, validator.validate())
-          if (!result.isValid && eagerEnabled) {
-            return result
-          }
+        if (!validator.shouldValidate()) {
+          continue
         }
 
+        this.mergeValidationResult(result, validator.validate())
+        if (!result.isValid && eagerEnabled) {
+          return result
+        }
+      }
+    }
+
+    for (const group of this.genLineGroups(rawLines, firstLine)) {
+      for (const { lineNumber, rawLine } of group) {
         for (const fieldType of fields) {
           const field = new fieldType(rawLine, lineNumber)
 
@@ -135,4 +139,11 @@ export class CnabLineSchema {
     result.isValid = result.isValid && validationResult.isValid
     result.errors.push(...validationResult.errors)
   }
+}
+
+function numberLines(rawLines: string[], firstLine: number): CnabNumberedLine[] {
+  return Array.from(
+    rawLines,
+    (line: string, index: number): CnabNumberedLine => ({ lineNumber: firstLine + index, rawLine: line })
+  )
 }
