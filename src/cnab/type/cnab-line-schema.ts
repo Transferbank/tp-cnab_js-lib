@@ -59,10 +59,6 @@ export class CnabLineSchema {
     return this.cachedValidators
   }
 
-  isGroupStart(rawLine: string): boolean {
-    return this.boletoGroupRule.isGroupStart(rawLine)
-  }
-
   *genLineGroups(rawLines: string[], firstLine: number): Generator<CnabNumberedLine[]> {
     const numberedLines: CnabNumberedLine[] = Array.from(
       rawLines,
@@ -78,7 +74,7 @@ export class CnabLineSchema {
 
     for (const numberedLine of numberedLines) {
       const { rawLine } = numberedLine
-      if (this.isGroupStart(rawLine)) {
+      if (this.boletoGroupRule.isGroupStart(rawLine)) {
         if (group.length !== 0) {
           yield group
         }
