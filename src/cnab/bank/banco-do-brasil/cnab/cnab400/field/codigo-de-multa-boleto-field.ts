@@ -6,7 +6,7 @@ import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
 
-const ESPECIES_WITHOUT_JUROS_AND_MULTA = ['31', '32']
+const ESPECIES_WITHOUT_MULTA = ['31', '32']
 
 export class CodigoDeMultaBoletoField extends Cnab400CodigoDeMultaBoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
@@ -20,7 +20,7 @@ export class CodigoDeMultaBoletoField extends Cnab400CodigoDeMultaBoletoField {
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
     const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_JUROS_AND_MULTA.includes(especie)) {
+    if (especie != null && ESPECIES_WITHOUT_MULTA.includes(especie)) {
       return { isValid: true, errors: [] }
     }
     return lineResult
@@ -28,7 +28,7 @@ export class CodigoDeMultaBoletoField extends Cnab400CodigoDeMultaBoletoField {
 
   readInGroup(lines: CnabNumberedLine[]): string | null {
     const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_JUROS_AND_MULTA.includes(especie)) {
+    if (especie != null && ESPECIES_WITHOUT_MULTA.includes(especie)) {
       return null
     }
     return this.value
