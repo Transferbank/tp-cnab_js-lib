@@ -99,7 +99,7 @@ describe('CnabLineSchema', (): void => {
     expect(groupLineNumbers).toEqual([[2, 3], [6]])
   })
 
-  it('given a batch trailer with the wrong size when validating then reports it although it is outside the boletos', (): void => {
+  it('given a batch trailer with the wrong size when validating then reports the line size error', (): void => {
     // Given
     const rawLines = [
       cnab240Line('1'),
