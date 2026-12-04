@@ -117,7 +117,6 @@ export class CnabSchema {
 
   private extractBoleto(group: CnabNumberedLine[], fields: CnabFieldClass[]): CnabBoleto {
     const boleto = new CnabBoleto()
-    const groupReadings: CnabField<unknown>[] = []
 
     for (const { lineNumber, rawLine } of group) {
       for (const fieldType of fields) {
@@ -126,17 +125,8 @@ export class CnabSchema {
           continue
         }
 
-        if (fieldType.resolvesInGroup) {
-          groupReadings.push(field)
-          continue
-        }
-
-        this.mergeFieldValue(boleto, field, field.value)
+        this.mergeFieldValue(boleto, field, field.readInGroup(group))
       }
-    }
-
-    for (const field of groupReadings) {
-      this.mergeFieldValue(boleto, field, field.readInGroup(group))
     }
 
     return boleto
