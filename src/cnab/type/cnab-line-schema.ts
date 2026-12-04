@@ -1,5 +1,5 @@
 ﻿import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabField, CnabFieldClass, CnabNumberedLine } from '@cnab/type/cnab-field'
+import { CnabFieldClass, CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineValidatorClass } from '@cnab/type/cnab-line-validator'
@@ -99,8 +99,6 @@ export class CnabLineSchema {
     const fields = [...this.fields, ...extraFields]
 
     for (const group of this.genLineGroups(rawLines, firstLine)) {
-      const groupValidations: Array<[CnabField<unknown>, CnabValidationResult]> = []
-
       for (const { lineNumber, rawLine } of group) {
         for (const validatorType of this.validators) {
           const validator = new validatorType(rawLine, lineNumber)
@@ -122,24 +120,10 @@ export class CnabLineSchema {
             continue
           }
 
-          const lineResult = field.validate()
-
-          if (fieldType.resolvesInGroup) {
-            groupValidations.push([field, lineResult])
-            continue
-          }
-
-          this.mergeValidationResult(result, lineResult)
+          this.mergeValidationResult(result, field.validateInGroup(group, field.validate()))
           if (!result.isValid && eagerEnabled) {
             return result
           }
-        }
-      }
-
-      for (const [field, lineResult] of groupValidations) {
-        this.mergeValidationResult(result, field.validateInGroup(group, lineResult))
-        if (!result.isValid && eagerEnabled) {
-          return result
         }
       }
     }
