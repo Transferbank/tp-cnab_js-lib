@@ -268,7 +268,10 @@ function registerCnabSchemas(): CnabSchema[] {
           optional(Cnab240BancoDoBrasil.CodigoDeJurosBoletoField),
           optional(Cnab240BancoDoBrasil.JurosBoletoField),
           optional(Cnab240BancoDoBrasil.CodigoDeMultaBoletoField),
-          optional(Cnab240BancoDoBrasil.MultaBoletoField)
+          optional(Cnab240BancoDoBrasil.MultaBoletoField),
+          optional(Cnab240BancoDoBrasil.CodigoDeDesconto1BoletoField),
+          optional(Cnab240BancoDoBrasil.DataDeDesconto1BoletoField),
+          optional(Cnab240BancoDoBrasil.ValorDeDesconto1BoletoField)
         ],
       },
     }),
@@ -302,7 +305,10 @@ function registerCnabSchemas(): CnabSchema[] {
           Cnab400BancoDoBrasil.EspecieDoTituloBoletoField,
           optional(Cnab400BancoDoBrasil.JurosBoletoField),
           optional(Cnab400BancoDoBrasil.CodigoDeMultaBoletoField),
-          optional(Cnab400BancoDoBrasil.MultaBoletoField)
+          optional(Cnab400BancoDoBrasil.MultaBoletoField),
+          optional(Cnab400BancoDoBrasil.CodigoDeDesconto1BoletoField),
+          optional(Cnab400BancoDoBrasil.DataDeDesconto1BoletoField),
+          optional(Cnab400BancoDoBrasil.ValorDeDesconto1BoletoField)
         ],
       },
     }),

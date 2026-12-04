@@ -50,7 +50,7 @@ export abstract class CnabField<T> {
   }
 
   protected extractRawValue(): string {
-    return this.extractRangeFromLine(this.range[0] - 1, this.range[1])
+    return this.extractRange(this.range)
   }
 
   protected extractRangeFromLine(start: number, end: number): string {
@@ -58,6 +58,10 @@ export abstract class CnabField<T> {
       throw new RangeError(`extractRangeFromLine: intervalo invalido (start=${start}, end=${end})`)
     }
     return this.rawLine.substring(start, end).trim()
+  }
+
+  protected extractRange(range: [number, number]): string {
+    return this.extractRangeFromLine(range[0] - 1, range[1])
   }
 
   validate(): CnabValidationResult {

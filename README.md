@@ -36,23 +36,26 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 
 ### Campos canônicos
 
-| Chave                 | Descrição                      | Tipo     |
-| --------------------- | ------------------------------ | -------- |
-| `nome_do_sacado`      | Nome do sacado                 | `string` |
-| `documento_do_sacado` | Documento (CPF/CNPJ) do sacado | `string` |
-| `data_de_vencimento`  | Data de vencimento             | `Date`   |
-| `valor_do_titulo`     | Valor do título, em reais      | `number` |
-| `endereco_do_sacado`  | Endereço do sacado             | `string` |
-| `bairro_do_sacado`    | Bairro do sacado               | `string` |
-| `cep_do_sacado`       | CEP do sacado                  | `string` |
-| `cidade_do_sacado`    | Cidade do sacado               | `string` |
-| `uf_do_sacado`        | UF do sacado                   | `string` |
-| `nosso_numero`        | Número do boleto no banco      | `string` |
-| `codigo_de_juros`     | Código de juros do banco       | `string` |
-| `juros`               | Valor ou taxa de juros         | `number` |
-| `codigo_de_multa`     | Código de multa do banco       | `string` |
-| `multa`               | Valor ou percentual de multa   | `number` |
-| `especie_do_titulo`   | Código da espécie do título    | `string` |
+| Chave                  | Descrição                                                  | Tipo     |
+| ---------------------- | ---------------------------------------------------------- | -------- |
+| `nome_do_sacado`       | Nome do sacado                                             | `string` |
+| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado                             | `string` |
+| `data_de_vencimento`   | Data de vencimento                                         | `Date`   |
+| `valor_do_titulo`      | Valor do título, em reais                                  | `number` |
+| `endereco_do_sacado`   | Endereço do sacado                                         | `string` |
+| `bairro_do_sacado`     | Bairro do sacado                                           | `string` |
+| `cep_do_sacado`        | CEP do sacado                                              | `string` |
+| `cidade_do_sacado`     | Cidade do sacado                                           | `string` |
+| `uf_do_sacado`         | UF do sacado                                               | `string` |
+| `nosso_numero`         | Número do boleto no banco                                  | `string` |
+| `codigo_de_juros`      | Código de juros do banco                                   | `string` |
+| `juros`                | Valor ou taxa de juros                                     | `number` |
+| `codigo_de_multa`      | Código de multa do banco                                   | `string` |
+| `multa`                | Valor ou percentual de multa                               | `number` |
+| `codigo_de_desconto_1` | Código do primeiro desconto do banco (Banco do Brasil)     | `string` |
+| `data_de_desconto_1`   | Data limite do primeiro desconto (Banco do Brasil)         | `Date`   |
+| `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto (Banco do Brasil) | `number` |
+| `especie_do_titulo`    | Código da espécie do título                                | `string` |
 
 #### Campos por banco e formato
 
@@ -161,6 +164,56 @@ Quando a data vem vazia, o arquivo deixou para o banco decidir quando os juros c
 
 Alguns manuais tratam a data inválida como não informada: nos juros, Itaú 240 e Sicredi 240 e 400; na multa, Santander 240 e Sicredi 240 e 400. Nesses layouts, o campo fica de fora do boleto e vale a regra da data vazia. Nos outros, a data inválida é erro de validação.
 
+#### Descontos
+
+Os descontos são lidos no Banco do Brasil 240 e 400. Cada desconto vem em três campos, como estão no arquivo: o código, a data limite e o valor. Quem usa a lib decide como aplicar o desconto.
+
+- **Primeiro desconto:** `codigo_de_desconto_1`, `data_de_desconto_1` e `valor_de_desconto_1`, lidos por padrão.
+- **Segundo e terceiro descontos:** `codigo_de_desconto_2`, `data_de_desconto_2`, `valor_de_desconto_2` e os mesmos campos com `_3`, lidos quando `CNAB_DESCONTOS_2_E_3_FIELDS` é passado como campos extras.
+
+Todos são opcionais: vazios ou zerados, não aparecem em `fields`.
+
+```ts
+import { CNAB_DESCONTOS_2_E_3_FIELDS, getTipoDeDesconto } from '@fx55/cnab-lib-ts'
+
+for (const boleto of cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos) {
+  const codigo = (boleto.fields.codigo_de_desconto_1 as string | undefined) ?? null
+  getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigo) // ex: CnabTipoDeDesconto.PERCENTUAL
+}
+```
+
+O valor do desconto pode ser um valor em reais ou um percentual. Quem diz qual é o código: use `getTipoDeDesconto` para traduzi-lo.
+
+| Tipo de desconto                         | Significado do valor do desconto                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `VALOR_FIXO`                             | valor em reais, para pagamento até a data                                                 |
+| `PERCENTUAL`                             | percentual sobre o valor do título, para pagamento até a data                             |
+| `VALOR_POR_ANTECIPACAO_DIA_CORRIDO`      | valor em reais por dia corrido de antecipação                                             |
+| `VALOR_POR_ANTECIPACAO_DIA_UTIL`         | valor em reais por dia útil de antecipação                                                |
+| `VALOR_POR_ANTECIPACAO`                  | valor em reais por dia de antecipação, quando o manual não diz se o dia é corrido ou útil |
+| `PERCENTUAL_POR_ANTECIPACAO_DIA_CORRIDO` | percentual por dia corrido de antecipação                                                 |
+| `PERCENTUAL_POR_ANTECIPACAO_DIA_UTIL`    | percentual por dia útil de antecipação                                                    |
+| `OUTRO`                                  | código sem um desses tipos como equivalente                                               |
+
+Nos tipos por antecipação, o valor do desconto é o desconto por dia: quanto antes da data limite o boleto é pago, maior o desconto concedido.
+
+Um código que não está na tabela do banco é erro de validação. O código `0` é tratado como não informado, porque o manual o define como "sem desconto". Com o código vazio, `getTipoDeDesconto` devolve `null`.
+
+| Banco e formato     | Código                                      | Descontos 2 e 3                     | Tipo sem código |
+| ------------------- | ------------------------------------------- | ----------------------------------- | --------------- |
+| Banco do Brasil 240 | `1`, `2` e `3`, nos três descontos          | segmento R                          |                 |
+| Banco do Brasil 400 | `777777`, lido da data do primeiro desconto | registro 5 com tipo de serviço `07` | `VALOR_FIXO`    |
+
+O manual do Banco do Brasil 240 não diz se o código `3` conta dia corrido ou útil, e `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`. No Banco do Brasil 240, o código dos descontos 2 e 3 precisa repetir o código do primeiro desconto: um código diferente, ou um código nos descontos 2 e 3 sem código no primeiro, é erro de validação.
+
+O Banco do Brasil 400 não tem campo de código: o desconto é em valor até a data, e `getTipoDeDesconto` devolve `VALOR_FIXO`. A exceção é a data `777777`, que o manual usa para o desconto por dia de antecipação. Nesse caso, `codigo_de_desconto_1` traz `'777777'`, `getTipoDeDesconto` devolve `VALOR_POR_ANTECIPACAO`, `data_de_desconto_1` não aparece em `fields` e `valor_de_desconto_1` traz o valor por dia.
+
+A lib não aplica as regras dos manuais sobre os descontos. Fica com quem usa a lib:
+
+- **Regras de preenchimento:** no Banco do Brasil 240, os códigos `1` e `2` exigem a data, e o código `3` não aceita descontos 2 e 3. A lib não valida essas regras.
+- **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
+- **Desconto por dia do Banco do Brasil 400:** com o código `777777`, o banco não aceita descontos 2 e 3.
+
 #### Espécie do título
 
 `especie_do_titulo` traz o código do tipo de documento cobrado: duplicata, nota promissória, boleto de proposta etc. No CNAB 240 fica no segmento P de todos os bancos; no CNAB 400, no registro de detalhe, com duas posições, menos no Sicredi, que usa uma letra. O mesmo código muda de significado entre bancos e até entre formatos do mesmo banco (no Banco do Brasil, `02` é duplicata mercantil no 240 e nota promissória no 400), por isso use `getEspecieDoTitulo` para traduzi-lo. O campo é obrigatório: vazio ou com um código que não está na tabela do banco, é erro de validação. O código "Outros" das tabelas (`99` na maioria dos bancos) é traduzido como `OUTRO`; um código fora da tabela devolve `null`.
@@ -174,21 +227,27 @@ for (const boleto of cnabFile.read().boletos) {
 }
 ```
 
-No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa: nesses boletos, os campos de juros e de multa não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros` e `getTipoDeMulta` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).
+No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa e não concedem desconto: nesses boletos, os campos de juros, de multa e de desconto não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros`, `getTipoDeMulta` e `getTipoDeDesconto` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).
 
 ### Campos extras da lib
 
-| Chave               | Descrição                                                      | Tipo       | Constante                    |
-| ------------------- | -------------------------------------------------------------- | ---------- | ---------------------------- |
-| `emails_do_sacado`  | E-mails do sacado                                              | `string[]` | `CNAB_EMAIL_FIELDS`          |
-| `ddd_do_sacado`     | DDD do celular do sacado                                       | `string`   | `CNAB_TELEFONE_FIELDS`       |
-| `celular_do_sacado` | Número do celular do sacado                                    | `string`   | `CNAB_TELEFONE_FIELDS`       |
-| `seu_numero`        | Número do documento cobrado, como a nota fiscal ou a duplicata | `string`   | `CNAB_SEU_NUMERO_FIELDS`     |
-| `uso_da_empresa`    | Campo livre para a empresa identificar o boleto no seu sistema | `string`   | `CNAB_USO_DA_EMPRESA_FIELDS` |
-| `parcela`           | Número da parcela do boleto                                    | `number`   | `CNAB_PARCELA_FIELDS`        |
-| `total_de_parcelas` | Total de parcelas                                              | `number`   | `CNAB_PARCELA_FIELDS`        |
-| `data_de_juros`     | Data de início dos juros                                       | `Date`     | `CNAB_DATA_DE_JUROS_FIELDS`  |
-| `data_de_multa`     | Data de início da multa                                        | `Date`     | `CNAB_DATA_DE_MULTA_FIELDS`  |
+| Chave                  | Descrição                                                      | Tipo       | Constante                     |
+| ---------------------- | -------------------------------------------------------------- | ---------- | ----------------------------- |
+| `emails_do_sacado`     | E-mails do sacado                                              | `string[]` | `CNAB_EMAIL_FIELDS`           |
+| `ddd_do_sacado`        | DDD do celular do sacado                                       | `string`   | `CNAB_TELEFONE_FIELDS`        |
+| `celular_do_sacado`    | Número do celular do sacado                                    | `string`   | `CNAB_TELEFONE_FIELDS`        |
+| `seu_numero`           | Número do documento cobrado, como a nota fiscal ou a duplicata | `string`   | `CNAB_SEU_NUMERO_FIELDS`      |
+| `uso_da_empresa`       | Campo livre para a empresa identificar o boleto no seu sistema | `string`   | `CNAB_USO_DA_EMPRESA_FIELDS`  |
+| `parcela`              | Número da parcela do boleto                                    | `number`   | `CNAB_PARCELA_FIELDS`         |
+| `total_de_parcelas`    | Total de parcelas                                              | `number`   | `CNAB_PARCELA_FIELDS`         |
+| `data_de_juros`        | Data de início dos juros                                       | `Date`     | `CNAB_DATA_DE_JUROS_FIELDS`   |
+| `data_de_multa`        | Data de início da multa                                        | `Date`     | `CNAB_DATA_DE_MULTA_FIELDS`   |
+| `codigo_de_desconto_2` | Código do segundo desconto do banco                            | `string`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
+| `data_de_desconto_2`   | Data limite do segundo desconto                                | `Date`     | `CNAB_DESCONTOS_2_E_3_FIELDS` |
+| `valor_de_desconto_2`  | Valor ou percentual do segundo desconto                        | `number`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
+| `codigo_de_desconto_3` | Código do terceiro desconto do banco                           | `string`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
+| `data_de_desconto_3`   | Data limite do terceiro desconto                               | `Date`     | `CNAB_DESCONTOS_2_E_3_FIELDS` |
+| `valor_de_desconto_3`  | Valor ou percentual do terceiro desconto                       | `number`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
 
 Os campos extras da lib são sempre **opcionais**: nos layouts sem eles, e quando vêm vazios, eles não aparecem em `fields`. Um campo preenchido com conteúdo inválido continua sendo erro de validação.
 

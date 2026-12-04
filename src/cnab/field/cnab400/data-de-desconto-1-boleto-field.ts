@@ -11,13 +11,15 @@ export class DataDeDesconto1BoletoField extends CnabField<Date> {
   readonly fieldKey: string = 'data_de_desconto_1'
   readonly range: [number, number] = [174, 179]
   protected readonly recordType: string = '1'
+  protected readonly noDateValues: string[] = []
 
   shouldValidate(): boolean {
     return Cnab400LineTypeChecker.isDetalhe(this.rawLine, this.recordType)
   }
 
   protected extractRawValue(): string {
-    return blankIfZeros(super.extractRawValue())
+    const rawValue = blankIfZeros(super.extractRawValue())
+    return this.noDateValues.includes(rawValue) ? '' : rawValue
   }
 
   protected performValidation(): CnabValidationResult {
