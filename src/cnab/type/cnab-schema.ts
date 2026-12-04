@@ -89,7 +89,7 @@ export class CnabSchema {
   countBoletos(rawLines: string[]): number {
     let count = 0
     for (let i = 1; i < rawLines.length - 1; i++) {
-      if (this.boletoGroupRule.check(rawLines[i])) {
+      if (this.boletoGroupRule.isBoletoStart(rawLines[i])) {
         count++
       }
     }

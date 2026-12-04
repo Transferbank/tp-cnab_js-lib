@@ -1,7 +1,7 @@
 export abstract class CnabBoletoGroupRule {
-  abstract check(rawLine: string): boolean
+  abstract isBoletoStart(rawLine: string): boolean
 
   isGroupStart(rawLine: string): boolean {
-    return this.check(rawLine)
+    return this.isBoletoStart(rawLine)
   }
 }
