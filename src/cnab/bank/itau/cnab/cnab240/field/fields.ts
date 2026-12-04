@@ -1,5 +1,7 @@
 export { CodigoDeMultaBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/codigo-de-multa-boleto-field'
 export { DataDeDesconto1BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/data-de-desconto-1-boleto-field'
+export { DataDeDesconto2BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/data-de-desconto-2-boleto-field'
+export { DataDeDesconto3BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/data-de-desconto-3-boleto-field'
 export { DataDeJurosBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/data-de-juros-boleto-field'
 export { DataDeMultaBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/data-de-multa-boleto-field'
 export { EspecieDoTituloBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/especie-do-titulo-boleto-field'
@@ -11,3 +13,5 @@ export { SeuNumeroBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/seu-num
 export { TotalDeParcelasBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/total-de-parcelas-boleto-field'
 export { UsoDaEmpresaBoletoField } from '@cnab/bank/itau/cnab/cnab240/field/uso-da-empresa-boleto-field'
 export { ValorDeDesconto1BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/valor-de-desconto-1-boleto-field'
+export { ValorDeDesconto2BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/valor-de-desconto-2-boleto-field'
+export { ValorDeDesconto3BoletoField } from '@cnab/bank/itau/cnab/cnab240/field/valor-de-desconto-3-boleto-field'
