@@ -315,12 +315,10 @@ describe('cnab-file', (): void => {
     'sicredi/cnab240/sicredi_cnab_240.txt'
   ]
 
-  it.each(cnab240ExamplePaths)('given document file %s truncated after a segment Q when validating then rejects the missing file trailer', (examplePath: string): void => {
+  it.each(cnab240ExamplePaths)('given document file %s without the file trailer when validating then rejects the last line as not a file trailer', (examplePath: string): void => {
     // Given
-    const lines = readExampleLines(path.join(resPath(), examplePath))
-    const segmentoQLines = lines.map((line: string) => Cnab240LineTypeChecker.isSegmentoQ(line))
-    const lastSegmentoQIndex = segmentoQLines.lastIndexOf(true)
-    const cnabFile = CnabFile.fromLines(lines.slice(0, lastSegmentoQIndex + 1))
+    const linesWithoutFileTrailer = readExampleLines(path.join(resPath(), examplePath)).slice(0, -1)
+    const cnabFile = CnabFile.fromLines(linesWithoutFileTrailer)
 
     // When
     const result = cnabFile.validate(true)
@@ -328,7 +326,7 @@ describe('cnab-file', (): void => {
     // Then
     expect(result).toEqual({
       isValid: false,
-      errors: [new CnabInvalidRecordTypeError({ lineNumber: lastSegmentoQIndex, expectedRecordType: '9', actualRecordType: '3' })]
+      errors: [new CnabInvalidRecordTypeError({ lineNumber: linesWithoutFileTrailer.length - 1, expectedRecordType: '9', actualRecordType: '5' })]
     })
   })
 
@@ -784,6 +782,23 @@ describe('cnab-file', (): void => {
     expect(result.isValid).toBe(false)
     expect(result.errors).toHaveLength(1)
     expect(result.errors[0]).toMatchObject({ fieldKey: 'juros', lineNumber: secondBoletoIndex })
+  })
+
+  it('given a banco do brasil file where only the first boleto has especie 31 when reading then only the first boleto has no juros', (): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (isBancoDoBrasil240SegmentoP(line) ? [index] : []))
+    const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
+    lines[firstBoletoIndex] = replaceLineRange(lines[firstBoletoIndex], [107, 108], '31')
+    lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], '000000000000203')
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const [firstBoleto, secondBoleto] = cnabFile.read().boletos
+
+    // Then
+    expect(firstBoleto.fields).not.toHaveProperty('juros')
+    expect(secondBoleto.fields.juros).toBe(2.03)
   })
 
   describe.each(invalidEspecies)('given invalid especie "%s"', (especie: string): void => {
