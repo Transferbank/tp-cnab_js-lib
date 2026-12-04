@@ -10,7 +10,6 @@ const ESPECIES_WITHOUT_JUROS = ['31', '32']
 export class DataDeJurosBoletoField extends Cnab240DataDeJurosBoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB240
-  static readonly resolvesInGroup = true
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
     const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)

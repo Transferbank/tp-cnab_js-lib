@@ -11,7 +11,6 @@ const ESPECIES_WITHOUT_MULTA = ['31', '32']
 export class CodigoDeMultaBoletoField extends Cnab400CodigoDeMultaBoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB400
-  static readonly resolvesInGroup = true
   readonly range: [number, number] = [4, 4]
 
   shouldValidate(): boolean {

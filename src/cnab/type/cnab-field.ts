@@ -15,7 +15,6 @@ export interface CnabNumberedLine {
 export abstract class CnabField<T> {
   static readonly fieldType: CnabFieldType
   static readonly isOptional: boolean = false
-  static readonly resolvesInGroup: boolean = false
   static readonly bank?: CnabBank
   static readonly format?: CnabFormat
   abstract readonly fieldKey: string
@@ -131,7 +130,6 @@ export abstract class CnabField<T> {
 export interface CnabFieldClass<T = unknown> {
   readonly fieldType: CnabFieldType
   readonly isOptional: boolean
-  readonly resolvesInGroup: boolean
   readonly bank?: CnabBank
   readonly format?: CnabFormat
   new (rawLine: string, lineNumber: number): CnabField<T>

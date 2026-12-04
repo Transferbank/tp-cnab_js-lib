@@ -29,7 +29,6 @@ class FakeSecondRecordField extends CnabField<string> {
 
 class FakeGroupField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
-  static readonly resolvesInGroup = true
   readonly fieldKey = 'campo_do_boleto'
   readonly range: [number, number] = [1, 1]
 

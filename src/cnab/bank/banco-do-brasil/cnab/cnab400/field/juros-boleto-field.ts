@@ -10,7 +10,6 @@ const ESPECIES_WITHOUT_JUROS = ['31', '32']
 export class JurosBoletoField extends Cnab400JurosBoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB400
-  static readonly resolvesInGroup = true
   protected readonly recordType: string = '7'
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
