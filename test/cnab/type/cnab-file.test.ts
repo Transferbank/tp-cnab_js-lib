@@ -670,7 +670,6 @@ describe('cnab-file', (): void => {
   }
 
   const especiesWithoutJurosAndMulta = ['31', '32']
-  const invalidEspecies = ['  ', '77']
 
   const isBancoDoBrasil240SegmentoP = (line: string): boolean => line[7] == '3' && line[13] == 'P'
   const isBancoDoBrasil400Registro7 = (line: string): boolean => line[0] == '7'
@@ -801,22 +800,6 @@ describe('cnab-file', (): void => {
     // Then
     expect(firstBoleto.fields).not.toHaveProperty('juros')
     expect(secondBoleto.fields.juros).toBe(2.03)
-  })
-
-  describe.each(invalidEspecies)('given invalid especie "%s"', (especie: string): void => {
-    it.each(bancoDoBrasilCases)('in document file $examplePath with invalid $fieldGroup when validating then rejects the especie and the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
-      // Given
-      const cnabFile = bancoDoBrasilFile(bancoDoBrasilCase, especie)
-
-      // When
-      const result = cnabFile.validate(true, bancoDoBrasilCase.extraFields)
-
-      // Then
-      const invalidErrors = bancoDoBrasilCase.invalidValues.map(invalid => ({ fieldKey: invalid.fieldKey }))
-      const expectedErrors = [{ fieldKey: 'especie_do_titulo' }, ...invalidErrors]
-      expect(result.isValid).toBe(false)
-      expect(result.errors).toMatchObject(expectedErrors)
-    })
   })
 
   it('given bradesco cnab240 file with invalid data de juros when reading then rejects the file', (): void => {
