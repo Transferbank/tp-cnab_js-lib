@@ -1,5 +1,5 @@
 ﻿import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFieldClass } from '@cnab/type/cnab-field'
+import { CnabFieldClass, CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineValidatorClass } from '@cnab/type/cnab-line-validator'
@@ -9,15 +9,6 @@ import {
   Cnab240LineSizeValidator,
   Cnab400LineSizeValidator,
 } from '@cnab/validators/cnab-line-size-validator'
-
-interface CnabValidatable {
-  shouldValidate(): boolean
-  validate(): CnabValidationResult
-}
-
-interface CnabValidatableConstructor {
-  new (rawLine: string, lineNumber: number): CnabValidatable
-}
 
 export class CnabLineSchema {
   readonly bank: CnabBank
@@ -68,30 +59,28 @@ export class CnabLineSchema {
     return this.cachedValidators
   }
 
-  isBoletoGroupStart(rawLine: string): boolean {
-    return this.boletoGroupRule.check(rawLine)
-  }
-
-  *genLineGroups(rawLines: string[], firstLine: number): Generator<Array<[number, string]>> {
-    const numberedLines: Array<[number, string]> = Array.from(
-      rawLines,
-      (line: string, index: number): [number, string] => [firstLine + index, line]
-    )
+  *genLineGroups(rawLines: string[], firstLine: number): Generator<CnabNumberedLine[]> {
+    const numberedLines = numberLines(rawLines, firstLine)
 
     if (this.fieldType !== CnabFieldType.BOLETO) {
       yield numberedLines
       return
     }
 
-    let group: Array<[number, string]> = []
+    let group: CnabNumberedLine[] = []
 
     for (const numberedLine of numberedLines) {
-      const [, rawLine] = numberedLine
-      if (this.isBoletoGroupStart(rawLine)) {
+      const { rawLine } = numberedLine
+      if (this.boletoGroupRule.isBoletoStart(rawLine)) {
         if (group.length !== 0) {
           yield group
         }
         group = [numberedLine]
+      } else if (!this.boletoGroupRule.isBoletoLine(rawLine)) {
+        if (group.length !== 0) {
+          yield group
+        }
+        group = []
       } else if (group.length > 0) {
         group.push(numberedLine)
       }
@@ -109,25 +98,33 @@ export class CnabLineSchema {
     extraFields: CnabFieldClass[]
   ): CnabValidationResult {
     const result: CnabValidationResult = { isValid: true, errors: [] }
-    const validationTypes = [
-      ...this.validators,
-      ...this.fields,
-      ...extraFields,
-    ] as CnabValidatableConstructor[]
+    const fields = [...this.fields, ...extraFields]
+
+    for (const { lineNumber, rawLine } of numberLines(rawLines, firstLine)) {
+      for (const validatorType of this.validators) {
+        const validator = new validatorType(rawLine, lineNumber)
+
+        if (!validator.shouldValidate()) {
+          continue
+        }
+
+        this.mergeValidationResult(result, validator.validate())
+        if (!result.isValid && eagerEnabled) {
+          return result
+        }
+      }
+    }
 
     for (const group of this.genLineGroups(rawLines, firstLine)) {
-      for (const [lineNumber, rawLine] of group) {
-        for (const validationType of validationTypes) {
-          const instance = new validationType(rawLine, lineNumber)
+      for (const { lineNumber, rawLine } of group) {
+        for (const fieldType of fields) {
+          const field = new fieldType(rawLine, lineNumber)
 
-          if (!instance.shouldValidate()) {
+          if (!field.shouldValidate()) {
             continue
           }
 
-          const validationResult = instance.validate()
-          result.isValid = result.isValid && validationResult.isValid
-          result.errors.push(...validationResult.errors)
-
+          this.mergeValidationResult(result, field.validateInGroup(group, field.validate()))
           if (!result.isValid && eagerEnabled) {
             return result
           }
@@ -137,4 +134,16 @@ export class CnabLineSchema {
 
     return result
   }
+
+  private mergeValidationResult(result: CnabValidationResult, validationResult: CnabValidationResult): void {
+    result.isValid = result.isValid && validationResult.isValid
+    result.errors.push(...validationResult.errors)
+  }
+}
+
+function numberLines(rawLines: string[], firstLine: number): CnabNumberedLine[] {
+  return Array.from(
+    rawLines,
+    (line: string, index: number): CnabNumberedLine => ({ lineNumber: firstLine + index, rawLine: line })
+  )
 }

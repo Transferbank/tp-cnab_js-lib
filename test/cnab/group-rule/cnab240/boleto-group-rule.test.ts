@@ -13,21 +13,21 @@ describe('Cnab240BoletoGroupRule', (): void => {
     ['sicoob/cnab240/sicoob_cnab_240.txt'],
     ['sicredi/cnab240/sicredi_cnab_240.txt']
   ])(
-    'given doc lines from %s when checking group start then marks only segment P lines',
+    'given doc lines from %s when checking boleto start then marks only segment P lines',
     (examplePath: string): void => {
       // Given
       const isSegmentoP = (line: string): boolean =>
         line.length > 13 && line[7] === '3' && line[13] === 'P'
       const rawLines = readExampleLines(path.join(resPath(), examplePath))
-      const expectedGroupStarts = rawLines.map(isSegmentoP)
+      const expectedBoletoStarts = rawLines.map(isSegmentoP)
 
       // When
       const groupRule = new Cnab240BoletoGroupRule()
-      const groupStarts = rawLines.map((line: string) => groupRule.check(line))
+      const boletoStarts = rawLines.map((line: string) => groupRule.isBoletoStart(line))
 
       // Then
-      expect(expectedGroupStarts.some(Boolean)).toBe(true)
-      expect(groupStarts).toEqual(expectedGroupStarts)
+      expect(expectedBoletoStarts.some(Boolean)).toBe(true)
+      expect(boletoStarts).toEqual(expectedBoletoStarts)
     }
   )
 })

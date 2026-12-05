@@ -9,7 +9,7 @@ export class Cnab400BoletoGroupRule extends CnabBoletoGroupRule {
     this.recordType = recordType
   }
 
-  check(rawLine: string): boolean {
+  isBoletoStart(rawLine: string): boolean {
     return Cnab400LineTypeChecker.isDetalhe(rawLine, this.recordType)
   }
 }

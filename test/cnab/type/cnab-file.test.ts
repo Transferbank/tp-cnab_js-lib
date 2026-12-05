@@ -4,7 +4,7 @@ import * as path from 'path'
 import { CnabBoleto } from '@cnab/type/cnab'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabInvalidFileException } from '@cnab/exception/cnab-exception'
-import { CnabInvalidLineSizeError } from '@cnab/type/cnab-validation-error'
+import { CnabGenericFieldError, CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
 import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
@@ -303,6 +303,49 @@ describe('cnab-file', (): void => {
     } catch (error) {
       expect((error as CnabInvalidFileException).errors).toEqual(expectedErrors)
     }
+  })
+
+  const cnab240ExamplePaths = [
+    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+    'bradesco/cnab240/bradesco_cnab_240.txt',
+    'caixa/cnab240/caixa_cnab_240.txt',
+    'itau/cnab240/itau_cnab_240.txt',
+    'santander/cnab240/santander_cnab_240.txt',
+    'sicoob/cnab240/sicoob_cnab_240.txt',
+    'sicredi/cnab240/sicredi_cnab_240.txt'
+  ]
+
+  it.each(cnab240ExamplePaths)('given document file %s with a trailer that is not a file trailer when validating then rejects the trailer', (examplePath: string): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const trailerIndex = lines.length - 1
+    lines[trailerIndex] = replaceLineRange(lines[trailerIndex], [8, 8], '5')
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [new CnabInvalidRecordTypeError({ lineNumber: trailerIndex, expectedRecordType: '9', actualRecordType: '5' })]
+    })
+  })
+
+  it.each(cnab240ExamplePaths)('given document file %s with a header that is not a file header when validating then rejects the header', (examplePath: string): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    lines[0] = replaceLineRange(lines[0], [8, 8], '1')
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [new CnabInvalidRecordTypeError({ lineNumber: 0, expectedRecordType: '0', actualRecordType: '1' })]
+    })
   })
 
   it.each([
@@ -608,6 +651,155 @@ describe('cnab-file', (): void => {
     expect(result).toEqual({ isValid: true, errors: [] })
     expect(boleto.fields).not.toHaveProperty('data_de_juros')
     expect(boleto.fields.juros).toBeDefined()
+  })
+
+  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(15)
+    const invalidMulta = 'A'.repeat(15)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.especie_do_titulo).toBe(especie)
+    expect(boleto.fields).not.toHaveProperty('juros')
+    expect(boleto.fields).not.toHaveProperty('multa')
+  })
+
+  it('given banco do brasil cnab240 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(15)
+    const invalidMulta = 'A'.repeat(15)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], '02')
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo juros com formato inválido: ' + invalidJuros,
+        lineNumber: segmentoPIndex,
+        fieldKey: 'juros',
+        range: [127, 141]
+      }),
+      new CnabGenericFieldError({
+        message: 'Campo multa com formato inválido: ' + invalidMulta,
+        lineNumber: segmentoRIndex,
+        fieldKey: 'multa',
+        range: [75, 89]
+      })
+    ]
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
+  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(13)
+    const invalidMulta = 'A'.repeat(12)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
+    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.especie_do_titulo).toBe(especie)
+    expect(boleto.fields).not.toHaveProperty('juros')
+    expect(boleto.fields).not.toHaveProperty('multa')
+  })
+
+  it('given banco do brasil cnab400 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(13)
+    const invalidMulta = 'A'.repeat(12)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], '02')
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
+    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo juros com formato inválido: ' + invalidJuros,
+        lineNumber: registro7Index,
+        fieldKey: 'juros',
+        range: [161, 173]
+      }),
+      new CnabGenericFieldError({
+        message: 'Campo multa com formato inválido: ' + invalidMulta,
+        lineNumber: registro5Index,
+        fieldKey: 'multa',
+        range: [11, 22]
+      })
+    ]
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
+  it('given a banco do brasil file where only the first boleto has especie 31 when validating then the juros of the second boleto is still rejected', (): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (Cnab240LineTypeChecker.isSegmentoP(line) ? [index] : []))
+    const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
+    lines[firstBoletoIndex] = replaceLineRange(replaceLineRange(lines[firstBoletoIndex], [107, 108], '31'), [127, 141], 'A'.repeat(15))
+    lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], 'A'.repeat(15))
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result.isValid).toBe(false)
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]).toMatchObject({ fieldKey: 'juros', lineNumber: secondBoletoIndex })
+  })
+
+  it('given a banco do brasil file where only the first boleto has especie 31 when reading then only the first boleto has no juros', (): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (Cnab240LineTypeChecker.isSegmentoP(line) ? [index] : []))
+    const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
+    lines[firstBoletoIndex] = replaceLineRange(lines[firstBoletoIndex], [107, 108], '31')
+    lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], '000000000000203')
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const [firstBoleto, secondBoleto] = cnabFile.read().boletos
+
+    // Then
+    expect(firstBoleto.fields).not.toHaveProperty('juros')
+    expect(secondBoleto.fields.juros).toBe(2.03)
   })
 
   it('given bradesco cnab240 file with invalid data de juros when reading then rejects the file', (): void => {
