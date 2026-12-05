@@ -10,7 +10,6 @@ export abstract class CodigoDeDesconto1BoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
   readonly fieldKey: string = 'codigo_de_desconto_1'
   abstract readonly range: [number, number]
-  protected readonly zeroIsAbsent: boolean = true
   protected readonly recordType: string = '1'
 
   shouldValidate(): boolean {
@@ -18,8 +17,7 @@ export abstract class CodigoDeDesconto1BoletoField extends CnabField<string> {
   }
 
   protected extractRawValue(): string {
-    const rawValue = super.extractRawValue()
-    return this.zeroIsAbsent ? blankIfZeros(rawValue) : rawValue
+    return blankIfZeros(super.extractRawValue())
   }
 
   protected performValidation(): CnabValidationResult {

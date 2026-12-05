@@ -10,15 +10,13 @@ export class CodigoDeDesconto1BoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
   readonly fieldKey: string = 'codigo_de_desconto_1'
   readonly range: [number, number] = [142, 142]
-  protected readonly zeroIsAbsent: boolean = true
 
   shouldValidate(): boolean {
     return Cnab240LineTypeChecker.isSegmentoP(this.rawLine)
   }
 
   protected extractRawValue(): string {
-    const rawValue = super.extractRawValue()
-    return this.zeroIsAbsent ? blankIfZeros(rawValue) : rawValue
+    return blankIfZeros(super.extractRawValue())
   }
 
   protected performValidation(): CnabValidationResult {

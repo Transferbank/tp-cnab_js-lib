@@ -18,10 +18,6 @@ class SantanderCodigoDeDesconto1BoletoField extends CodigoDeDesconto1BoletoField
   static readonly format = CnabFormat.CNAB240
 }
 
-class ZeroIsCodeCodigoDeDesconto1BoletoField extends SantanderCodigoDeDesconto1BoletoField {
-  protected readonly zeroIsAbsent: boolean = false
-}
-
 function exampleLines(): string[] {
   return readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
 }
@@ -53,7 +49,7 @@ describe('desconto fields of CNAB 240', (): void => {
     expect(result).toEqual({ isValid: false, errors: [invalidCodeError('5')] })
   })
 
-  it('given code 0 in a layout where zero means no desconto when validating then reads no code', (): void => {
+  it('given code 0 when validating then reads no desconto code', (): void => {
     // Given
     const field = new SantanderCodigoDeDesconto1BoletoField(replaceLineRange(segmentoP(), [142, 142], '0'), 2)
 
@@ -63,17 +59,6 @@ describe('desconto fields of CNAB 240', (): void => {
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
     expect(field.value).toBeNull()
-  })
-
-  it('given code 0 in a layout where zero is a code when validating then reports the invalid code', (): void => {
-    // Given
-    const field = new ZeroIsCodeCodigoDeDesconto1BoletoField(replaceLineRange(segmentoP(), [142, 142], '0'), 2)
-
-    // When
-    const result = field.validate()
-
-    // Then
-    expect(result).toEqual({ isValid: false, errors: [invalidCodeError('0')] })
   })
 
   it('given a segment R with descontos 2 and 3 when reading then reads each one from its own positions', (): void => {
