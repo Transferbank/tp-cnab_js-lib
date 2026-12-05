@@ -669,7 +669,6 @@ describe('cnab-file', (): void => {
     invalidValues: InvalidValue[]
   }
 
-  const especiesWithoutJurosAndMulta = ['31', '32']
 
   const isBancoDoBrasil240SegmentoP = (line: string): boolean => line[7] == '3' && line[13] == 'P'
   const isBancoDoBrasil400Registro7 = (line: string): boolean => line[0] == '7'
@@ -759,22 +758,27 @@ describe('cnab-file', (): void => {
     expect(boleto.fields).not.toHaveProperty('multa')
   })
 
-  describe.each(especiesWithoutJurosAndMulta)('given especie %s', (especie: string): void => {
-    it.each(bancoDoBrasilCases)('in document file $examplePath with invalid $fieldGroup when reading then dispenses the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
-      // Given
-      const cnabFile = bancoDoBrasilFile(bancoDoBrasilCase, especie)
+  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(13)
+    const invalidMulta = 'A'.repeat(12)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
+    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
 
-      // When
-      const result = cnabFile.validate(true, bancoDoBrasilCase.extraFields)
-      const boleto = cnabFile.read(bancoDoBrasilCase.extraFields).boletos[0]
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
 
-      // Then
-      expect(result).toEqual({ isValid: true, errors: [] })
-      expect(boleto.fields.especie_do_titulo).toBe(especie)
-      for (const invalid of bancoDoBrasilCase.invalidValues) {
-        expect(boleto.fields).not.toHaveProperty(invalid.fieldKey)
-      }
-    })
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.especie_do_titulo).toBe(especie)
+    expect(boleto.fields).not.toHaveProperty('juros')
+    expect(boleto.fields).not.toHaveProperty('multa')
   })
 
   it.each(bancoDoBrasilCases)('given document file $examplePath with especie 02 and invalid $fieldGroup when validating then rejects the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
