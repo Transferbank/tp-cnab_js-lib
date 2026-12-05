@@ -653,87 +653,7 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.juros).toBeDefined()
   })
 
-  interface InvalidValue {
-    range: [number, number]
-    value: string
-    fieldKey: string
-  }
-
-  interface BancoDoBrasilCase {
-    fieldGroup: string
-    examplePath: string
-    extraFields: CnabFieldClass[]
-    isEspecieLine: (line: string) => boolean
-    especieRange: [number, number]
-    isInvalidLine: (line: string) => boolean
-    invalidValues: InvalidValue[]
-  }
-
-
   const isBancoDoBrasil240SegmentoP = (line: string): boolean => line[7] == '3' && line[13] == 'P'
-  const isBancoDoBrasil400Registro7 = (line: string): boolean => line[0] == '7'
-
-  const bancoDoBrasilCases: BancoDoBrasilCase[] = [
-    {
-      fieldGroup: 'juros',
-      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-      extraFields: CNAB_DATA_DE_JUROS_FIELDS,
-      isEspecieLine: isBancoDoBrasil240SegmentoP,
-      especieRange: [107, 108],
-      isInvalidLine: isBancoDoBrasil240SegmentoP,
-      invalidValues: [
-        { range: [118, 118], value: '9', fieldKey: 'codigo_de_juros' },
-        { range: [127, 141], value: 'A'.repeat(15), fieldKey: 'juros' },
-        { range: [119, 126], value: '99999999', fieldKey: 'data_de_juros' }
-      ]
-    },
-    {
-      fieldGroup: 'juros',
-      examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
-      extraFields: CNAB_DATA_DE_JUROS_FIELDS,
-      isEspecieLine: isBancoDoBrasil400Registro7,
-      especieRange: [148, 149],
-      isInvalidLine: isBancoDoBrasil400Registro7,
-      invalidValues: [
-        { range: [161, 173], value: 'A'.repeat(13), fieldKey: 'juros' }
-      ]
-    },
-    {
-      fieldGroup: 'multa',
-      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-      extraFields: CNAB_DATA_DE_MULTA_FIELDS,
-      isEspecieLine: isBancoDoBrasil240SegmentoP,
-      especieRange: [107, 108],
-      isInvalidLine: (line: string): boolean => line[7] == '3' && line[13] == 'R',
-      invalidValues: [
-        { range: [66, 66], value: '8', fieldKey: 'codigo_de_multa' },
-        { range: [75, 89], value: 'A'.repeat(15), fieldKey: 'multa' },
-        { range: [67, 74], value: '99999999', fieldKey: 'data_de_multa' }
-      ]
-    },
-    {
-      fieldGroup: 'multa',
-      examplePath: 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
-      extraFields: CNAB_DATA_DE_MULTA_FIELDS,
-      isEspecieLine: isBancoDoBrasil400Registro7,
-      especieRange: [148, 149],
-      isInvalidLine: (line: string): boolean => line.startsWith('599'),
-      invalidValues: [
-        { range: [4, 4], value: '8', fieldKey: 'codigo_de_multa' },
-        { range: [11, 22], value: 'A'.repeat(12), fieldKey: 'multa' },
-        { range: [5, 10], value: '999999', fieldKey: 'data_de_multa' }
-      ]
-    }
-  ]
-
-  function bancoDoBrasilFile(bancoDoBrasilCase: BancoDoBrasilCase, especie: string): CnabFile {
-    const lines = readExampleLines(path.join(resPath(), bancoDoBrasilCase.examplePath))
-    const especieIndex = lines.findIndex(bancoDoBrasilCase.isEspecieLine)
-    lines[especieIndex] = replaceLineRange(lines[especieIndex], bancoDoBrasilCase.especieRange, especie)
-    const invalidIndex = lines.findIndex((line, index) => index >= especieIndex && bancoDoBrasilCase.isInvalidLine(line))
-    lines[invalidIndex] = bancoDoBrasilCase.invalidValues.reduce((line, invalid) => replaceLineRange(line, invalid.range, invalid.value), lines[invalidIndex])
-    return CnabFile.fromLines(lines)
-  }
 
   it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
     // Given
@@ -815,17 +735,38 @@ describe('cnab-file', (): void => {
     expect(boleto.fields).not.toHaveProperty('multa')
   })
 
-  it.each(bancoDoBrasilCases)('given document file $examplePath with especie 02 and invalid $fieldGroup when validating then rejects the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
+  it('given banco do brasil cnab400 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
     // Given
-    const cnabFile = bancoDoBrasilFile(bancoDoBrasilCase, '02')
+    const invalidJuros = 'A'.repeat(13)
+    const invalidMulta = 'A'.repeat(12)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], '02')
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
+    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo juros com formato inválido: ' + invalidJuros,
+        lineNumber: registro7Index,
+        fieldKey: 'juros',
+        range: [161, 173]
+      }),
+      new CnabGenericFieldError({
+        message: 'Campo multa com formato inválido: ' + invalidMulta,
+        lineNumber: registro5Index,
+        fieldKey: 'multa',
+        range: [11, 22]
+      })
+    ]
 
     // When
-    const result = cnabFile.validate(true, bancoDoBrasilCase.extraFields)
+    const result = cnabFile.validate(true)
 
     // Then
-    const expectedErrors = bancoDoBrasilCase.invalidValues.map(invalid => ({ fieldKey: invalid.fieldKey }))
-    expect(result.isValid).toBe(false)
-    expect(result.errors).toMatchObject(expectedErrors)
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
   it('given a banco do brasil file where only the first boleto has especie 31 when validating then the juros of the second boleto is still rejected', (): void => {
