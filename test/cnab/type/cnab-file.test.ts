@@ -4,7 +4,7 @@ import * as path from 'path'
 import { CnabBoleto } from '@cnab/type/cnab'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabInvalidFileException } from '@cnab/exception/cnab-exception'
-import { CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
+import { CnabGenericFieldError, CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
 import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
@@ -756,6 +756,40 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('juros')
     expect(boleto.fields).not.toHaveProperty('multa')
+  })
+
+  it('given banco do brasil cnab240 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(15)
+    const invalidMulta = 'A'.repeat(15)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], '02')
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo juros com formato inválido: ' + invalidJuros,
+        lineNumber: segmentoPIndex,
+        fieldKey: 'juros',
+        range: [127, 141]
+      }),
+      new CnabGenericFieldError({
+        message: 'Campo multa com formato inválido: ' + invalidMulta,
+        lineNumber: segmentoRIndex,
+        fieldKey: 'multa',
+        range: [75, 89]
+      })
+    ]
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
   it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
