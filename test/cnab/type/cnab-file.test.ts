@@ -653,8 +653,6 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.juros).toBeDefined()
   })
 
-  const isBancoDoBrasil240SegmentoP = (line: string): boolean => line[7] == '3' && line[13] == 'P'
-
   it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
     // Given
     const invalidJuros = 'A'.repeat(15)
@@ -772,7 +770,7 @@ describe('cnab-file', (): void => {
   it('given a banco do brasil file where only the first boleto has especie 31 when validating then the juros of the second boleto is still rejected', (): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (isBancoDoBrasil240SegmentoP(line) ? [index] : []))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (Cnab240LineTypeChecker.isSegmentoP(line) ? [index] : []))
     const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
     lines[firstBoletoIndex] = replaceLineRange(replaceLineRange(lines[firstBoletoIndex], [107, 108], '31'), [127, 141], 'A'.repeat(15))
     lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], 'A'.repeat(15))
@@ -790,7 +788,7 @@ describe('cnab-file', (): void => {
   it('given a banco do brasil file where only the first boleto has especie 31 when reading then only the first boleto has no juros', (): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (isBancoDoBrasil240SegmentoP(line) ? [index] : []))
+    const segmentoPIndexes = lines.flatMap((line: string, index: number) => (Cnab240LineTypeChecker.isSegmentoP(line) ? [index] : []))
     const [firstBoletoIndex, secondBoletoIndex] = segmentoPIndexes
     lines[firstBoletoIndex] = replaceLineRange(lines[firstBoletoIndex], [107, 108], '31')
     lines[secondBoletoIndex] = replaceLineRange(replaceLineRange(lines[secondBoletoIndex], [107, 108], '02'), [127, 141], '000000000000203')
