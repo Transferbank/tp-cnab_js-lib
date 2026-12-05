@@ -736,6 +736,29 @@ describe('cnab-file', (): void => {
     return CnabFile.fromLines(lines)
   }
 
+  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+    // Given
+    const invalidJuros = 'A'.repeat(15)
+    const invalidMulta = 'A'.repeat(15)
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.especie_do_titulo).toBe(especie)
+    expect(boleto.fields).not.toHaveProperty('juros')
+    expect(boleto.fields).not.toHaveProperty('multa')
+  })
+
   describe.each(especiesWithoutJurosAndMulta)('given especie %s', (especie: string): void => {
     it.each(bancoDoBrasilCases)('in document file $examplePath with invalid $fieldGroup when reading then dispenses the $fieldGroup', (bancoDoBrasilCase: BancoDoBrasilCase): void => {
       // Given
