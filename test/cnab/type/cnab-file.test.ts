@@ -1126,7 +1126,7 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid descontos 1 and 2 when reading then dispenses the descontos', (especie: string): void => {
+  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(15)
     const invalidValorDeDesconto2 = 'A'.repeat(15)
@@ -1183,7 +1183,7 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid descontos 1 and 2 when reading then dispenses the descontos', (especie: string): void => {
+  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(13)
     const invalidValorDeDesconto2 = 'A'.repeat(17)
