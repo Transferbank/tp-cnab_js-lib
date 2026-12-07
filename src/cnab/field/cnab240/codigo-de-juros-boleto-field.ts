@@ -1,16 +1,15 @@
-import { CnabField } from '@cnab/type/cnab-field'
-import { CnabFieldType } from '@cnab/type/cnab-field-type'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabBank } from '@cnab/type/cnab-bank'
+import { CnabFormat } from '@cnab/type/cnab-format'
+import { CodeTableBoletoField } from '@cnab/field/code-table-boleto-field'
 import { Cnab240LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { getJurosCodes } from '@cnab/bank/cnab-tipo-de-juros-tables'
 import { blankIfZeros } from '@cnab/utils/phone-parser'
 
-export class CodigoDeJurosBoletoField extends CnabField<string> {
-  static readonly fieldType = CnabFieldType.BOLETO
+export class CodigoDeJurosBoletoField extends CodeTableBoletoField {
   readonly fieldKey = 'codigo_de_juros'
   readonly range: [number, number] = [118, 118]
   protected readonly zeroIsAbsent: boolean = true
+  protected readonly fieldName = 'código de juros'
 
   shouldValidate(): boolean {
     return Cnab240LineTypeChecker.isSegmentoP(this.rawLine)
@@ -21,32 +20,7 @@ export class CodigoDeJurosBoletoField extends CnabField<string> {
     return this.zeroIsAbsent ? blankIfZeros(rawValue) : rawValue
   }
 
-  protected performValidation(): CnabValidationResult {
-    const codigo = this.value
-    const { bank, format } = this.constructor as typeof CnabField<string>
-    if (codigo == null || bank == null || format == null) {
-      return { isValid: true, errors: [] }
-    }
-
-    const codes = getJurosCodes(bank, format)
-    if (codes == null || codes[codigo] != null) {
-      return { isValid: true, errors: [] }
-    }
-
-    return {
-      isValid: false,
-      errors: [
-        new CnabGenericFieldError({
-          message: `Campo código de juros inválido: código ${codigo} não existe na tabela do banco`,
-          lineNumber: this.lineNumber,
-          fieldKey: this.fieldKey,
-          range: this.range
-        })
-      ]
-    }
-  }
-
-  protected parseValue(rawValue: string): string {
-    return rawValue
+  protected findCodes(bank: CnabBank, format: CnabFormat): Record<string, unknown> | undefined {
+    return getJurosCodes(bank, format)
   }
 }
