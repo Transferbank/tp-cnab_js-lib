@@ -4,6 +4,7 @@ import { CnabField } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldBankNotConfiguredException } from '@cnab/exception/cnab-exception'
 
 export abstract class CodeTableBoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
@@ -12,9 +13,13 @@ export abstract class CodeTableBoletoField extends CnabField<string> {
   protected abstract findCodes(bank: CnabBank, format: CnabFormat): Record<string, unknown> | undefined
 
   protected performValidation(): CnabValidationResult {
-    const codigo = this.value
     const { bank, format } = this.constructor as typeof CnabField<string>
-    if (codigo == null || bank == null || format == null) {
+    if (bank == null || format == null) {
+      throw new CnabFieldBankNotConfiguredException(this.fieldKey)
+    }
+
+    const codigo = this.value
+    if (codigo == null) {
       return { isValid: true, errors: [] }
     }
 
