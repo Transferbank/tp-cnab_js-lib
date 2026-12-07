@@ -870,24 +870,6 @@ describe('cnab-file', (): void => {
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
   })
 
-  function fillLine(line: string, values: Array<[[number, number], string]>): string {
-    return values.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), line)
-  }
-
-  function fillBancoDoBrasil240Descontos(lines: string[], codigos: [string, string, string]): string[] {
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    const segmentoRIndex = lines.findIndex((line: string): boolean => line[7] == '3' && line[13] == 'R')
-    const filledLines = [...lines]
-    filledLines[segmentoPIndex] = fillLine(lines[segmentoPIndex], [
-      [[142, 142], codigos[0]], [[143, 150], '08122026'], [[151, 165], '000000000002000']
-    ])
-    filledLines[segmentoRIndex] = fillLine(lines[segmentoRIndex], [
-      [[18, 18], codigos[1]], [[19, 26], '10122026'], [[27, 41], '000000000001550'],
-      [[42, 42], codigos[2]], [[43, 50], '12122026'], [[51, 65], '000000000000300']
-    ])
-    return filledLines
-  }
-
   it('given banco do brasil cnab240 file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads both descontos', (): void => {
     // Given
     const codigoValorFixo = '1'
@@ -953,33 +935,65 @@ describe('cnab-file', (): void => {
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
-  interface CodigoRepetidoCase {
-    description: string
-    codigos: [string, string, string]
-    expectedFieldKeys: string[]
-  }
-
-  const codigoRepetidoCases: CodigoRepetidoCase[] = [
-    { description: 'a desconto 2 code other than the desconto 1 code', codigos: ['1', '2', '1'], expectedFieldKeys: ['codigo_de_desconto_2'] },
-    { description: 'a desconto 3 code other than the desconto 1 code', codigos: ['1', '1', '2'], expectedFieldKeys: ['codigo_de_desconto_3'] },
-    { description: 'descontos 2 and 3 codes and no desconto 1 code', codigos: ['0', '1', '1'], expectedFieldKeys: ['codigo_de_desconto_2', 'codigo_de_desconto_3'] }
-  ]
-
-  it.each(codigoRepetidoCases)('given banco do brasil cnab240 with $description when validating then rejects the code that does not repeat the desconto 1 code', ({ codigos, expectedFieldKeys }: CodigoRepetidoCase): void => {
+  it('given banco do brasil cnab240 file with a desconto 2 code other than the desconto 1 code when validating then rejects the desconto 2 code', (): void => {
     // Given
-    const lines = fillBancoDoBrasil240Descontos(readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt')), codigos)
+    const codigoValorFixo = '1'
+    const codigoPercentual = '2'
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoPercentual)
     const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo código de desconto inválido: código 2 diferente do código do primeiro desconto',
+        lineNumber: segmentoRIndex,
+        fieldKey: 'codigo_de_desconto_2',
+        range: [18, 18]
+      })
+    ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    const expectedErrors = expectedFieldKeys.map(fieldKey => ({
-      fieldKey,
-      message: expect.stringContaining('diferente do código do primeiro desconto')
-    }))
-    expect(result.isValid).toBe(false)
-    expect(result.errors).toMatchObject(expectedErrors)
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
+  })
+
+  it('given banco do brasil cnab240 file with descontos 2 and 3 codes and no desconto 1 code when validating then rejects both codes', (): void => {
+    // Given
+    const semDesconto = '0'
+    const codigoValorFixo = '1'
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], semDesconto)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoValorFixo)
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
+        lineNumber: segmentoRIndex,
+        fieldKey: 'codigo_de_desconto_2',
+        range: [18, 18]
+      }),
+      new CnabGenericFieldError({
+        message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
+        lineNumber: segmentoRIndex,
+        fieldKey: 'codigo_de_desconto_3',
+        range: [42, 42]
+      })
+    ]
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+
+    // Then
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
   it.each([
