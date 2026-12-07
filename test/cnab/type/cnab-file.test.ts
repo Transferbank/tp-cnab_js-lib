@@ -673,11 +673,14 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.juros).toBeDefined()
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+  it.each([
+    ['31', 'valid', '000000000000203', '000000000000150'],
+    ['31', 'invalid', 'A'.repeat(15), 'A'.repeat(15)],
+    ['32', 'valid', '000000000000203', '000000000000150'],
+    ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
+  ])('given banco do brasil cnab240 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
-    const invalidJuros = 'A'.repeat(15)
-    const invalidMulta = 'A'.repeat(15)
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta(especie, invalidJuros, invalidMulta))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta(especie, juros, multa))
 
     // When
     const result = cnabFile.validate(true)
@@ -721,11 +724,14 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid juros and multa when reading then dispenses juros and multa', (especie: string): void => {
+  it.each([
+    ['31', 'valid', '0000000000203', '000000000150'],
+    ['31', 'invalid', 'A'.repeat(13), 'A'.repeat(12)],
+    ['32', 'valid', '0000000000203', '000000000150'],
+    ['32', 'invalid', 'A'.repeat(13), 'A'.repeat(12)]
+  ])('given banco do brasil cnab400 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
-    const invalidJuros = 'A'.repeat(13)
-    const invalidMulta = 'A'.repeat(12)
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta(especie, invalidJuros, invalidMulta))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta(especie, juros, multa))
 
     // When
     const result = cnabFile.validate(true)
