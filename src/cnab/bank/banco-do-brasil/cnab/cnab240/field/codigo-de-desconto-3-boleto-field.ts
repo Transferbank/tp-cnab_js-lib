@@ -1,52 +1,6 @@
-import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFormat } from '@cnab/type/cnab-format'
-import { CodigoDeDesconto3BoletoField as Cnab240CodigoDeDesconto3BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-3-boleto-field'
-import { CnabNumberedLine } from '@cnab/type/cnab-field'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/especie-do-titulo-boleto-field'
-import { CodigoDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/codigo-de-desconto-1-boleto-field'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CodigoDeDesconto2BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/codigo-de-desconto-2-boleto-field'
 
-const ESPECIES_WITHOUT_DESCONTO = ['31', '32']
-
-export class CodigoDeDesconto3BoletoField extends Cnab240CodigoDeDesconto3BoletoField {
-  static readonly bank = CnabBank.BANCODOBRASIL
-  static readonly format = CnabFormat.CNAB240
-
-  validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return { isValid: true, errors: [] }
-    }
-
-    const codigo = this.value
-    if (!lineResult.isValid || codigo == null) {
-      return lineResult
-    }
-
-    const codigoDeDesconto1 = this.readFieldInGroup(lines, CodigoDeDesconto1BoletoField)
-    if (codigo == codigoDeDesconto1) {
-      return lineResult
-    }
-
-    return {
-      isValid: false,
-      errors: [
-        new CnabGenericFieldError({
-          message: `Campo código de desconto inválido: código ${codigo} diferente do código do primeiro desconto`,
-          lineNumber: this.lineNumber,
-          fieldKey: this.fieldKey,
-          range: this.range
-        })
-      ]
-    }
-  }
-
-  readInGroup(lines: CnabNumberedLine[]): string | null {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return null
-    }
-    return this.value
-  }
+export class CodigoDeDesconto3BoletoField extends CodigoDeDesconto2BoletoField {
+  readonly fieldKey: string = 'codigo_de_desconto_3'
+  readonly range: [number, number] = [42, 42]
 }
