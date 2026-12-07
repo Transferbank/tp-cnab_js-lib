@@ -122,6 +122,22 @@ function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, co
   return lines
 }
 
+function cnab240WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), examplePath))
+  const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [143, 150], dataDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto)
+  return lines
+}
+
+function cnab400WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), examplePath))
+  const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], [174, 179], dataDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], [180, 192], valorDeDesconto)
+  return lines
+}
+
 function createFileFromPath(filePath: string): File {
   const buffer = fs.readFileSync(filePath)
   const blob = new Blob([buffer])
@@ -803,11 +819,9 @@ describe('cnab-file', (): void => {
     const codigoPercentual = '2'
     const dataDeDesconto = '10122026'
     const valorDeDesconto = '000000000001550'
-    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const lines = cnab240WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoPercentual)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [143, 150], dataDeDesconto)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -826,11 +840,7 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto = '10122026'
     const valorDeDesconto = '000000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'itau/cnab240/itau_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [143, 150], dataDeDesconto)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(cnab240WithDesconto1Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto, valorDeDesconto))
 
     // When
     const result = cnabFile.validate(true)
@@ -853,11 +863,7 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), examplePath))
-    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [174, 179], dataDeDesconto)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [180, 192], valorDeDesconto)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(cnab400WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto))
 
     // When
     const result = cnabFile.validate(true)
@@ -878,11 +884,9 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const lines = cnab400WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
     const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
     lines[registro1Index] = replaceLineRange(lines[registro1Index], codigoRange, codigoPercentual)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [174, 179], dataDeDesconto)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [180, 192], valorDeDesconto)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -905,11 +909,9 @@ describe('cnab-file', (): void => {
     const descontoPorDia = '30'
     const dataDeDesconto = '101226'
     const valorPorDia = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'itau/cnab400/ITAU_cnab_400.REM'))
+    const lines = cnab400WithDesconto1Stub('itau/cnab400/ITAU_cnab_400.REM', dataDeDesconto, valorPorDia)
     const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
     lines[registro1Index] = replaceLineRange(lines[registro1Index], instrucaoRange, descontoPorDia)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [174, 179], dataDeDesconto)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], [180, 192], valorPorDia)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
