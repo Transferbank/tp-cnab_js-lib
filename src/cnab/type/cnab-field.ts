@@ -7,6 +7,11 @@ import {
   CnabGenericFieldError
 } from '@cnab/type/cnab-validation-error'
 
+export interface CnabNumberedLine {
+  lineNumber: number
+  rawLine: string
+}
+
 export abstract class CnabField<T> {
   static readonly fieldType: CnabFieldType
   static readonly isOptional: boolean = false
@@ -84,8 +89,37 @@ export abstract class CnabField<T> {
     return this.performValidation()
   }
 
+  validateInGroup(_lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
+    return lineResult
+  }
+
+  readInGroup(_lines: CnabNumberedLine[]): T | null {
+    return this.value
+  }
+
   handleDuplicatedValue(_previousValue: unknown): T | null {
     return this.value
+  }
+
+  protected readFieldInGroup<V>(lines: CnabNumberedLine[], fieldClass: CnabFieldClass<V>): V | null {
+    for (const { lineNumber, rawLine } of lines) {
+      const field = new fieldClass(rawLine, lineNumber)
+
+      if (!field.shouldValidate()) {
+        continue
+      }
+
+      try {
+        return field.value
+      } catch (error) {
+        if (error instanceof CnabFieldParseError) {
+          return null
+        }
+        throw error
+      }
+    }
+
+    return null
   }
 
   abstract shouldValidate(): boolean
