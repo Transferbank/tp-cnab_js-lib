@@ -693,6 +693,20 @@ describe('cnab-file', (): void => {
     expect(boleto.fields).not.toHaveProperty('multa')
   })
 
+  it('given banco do brasil cnab240 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
+    // Given
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta('02', '000000000000203', '000000000000150'))
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.juros).toBe(2.03)
+    expect(boleto.fields.multa).toBe(1.5)
+  })
+
   it('given banco do brasil cnab240 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(15)
@@ -742,6 +756,20 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('juros')
     expect(boleto.fields).not.toHaveProperty('multa')
+  })
+
+  it('given banco do brasil cnab400 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
+    // Given
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta('02', '0000000000203', '000000000150'))
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.juros).toBe(2.03)
+    expect(boleto.fields.multa).toBe(1.5)
   })
 
   it('given banco do brasil cnab400 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
