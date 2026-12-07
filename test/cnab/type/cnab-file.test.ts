@@ -796,60 +796,78 @@ describe('cnab-file', (): void => {
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, null)).toBe(CnabTipoDeDesconto.VALOR_FIXO)
   })
 
-  interface BancoDoBrasilDescontoCase {
-    description: string
-    lineValues: Array<[[number, number], string]>
-    expectedCodigo: string | undefined
-    expectedData: Date | undefined
-    expectedValor: number | undefined
-    expectedTipo: CnabTipoDeDesconto
-  }
-
-  const bancoDoBrasilDescontoCases: BancoDoBrasilDescontoCase[] = [
-    {
-      description: 'a desconto per day of antecipação dated 777777',
-      lineValues: [[[109, 110], '01'], [[174, 179], '777777'], [[180, 192], '0000000000150']],
-      expectedCodigo: '777777',
-      expectedData: undefined,
-      expectedValor: 1.5,
-      expectedTipo: CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO
-    },
-    {
-      description: 'comando 35 holding the multa in the desconto positions',
-      lineValues: [[[109, 110], '35'], [[174, 174], '1'], [[175, 180], '101226'], [[181, 192], '000000001550']],
-      expectedCodigo: undefined,
-      expectedData: undefined,
-      expectedValor: undefined,
-      expectedTipo: CnabTipoDeDesconto.VALOR_FIXO
-    },
-    {
-      description: 'comando 01 in the Vendor modalidade holding the operação date and taxas',
-      lineValues: [[[102, 106], '08VDR'], [[109, 110], '01'], [[174, 179], '101226'], [[180, 192], '0150002500100']],
-      expectedCodigo: undefined,
-      expectedData: undefined,
-      expectedValor: undefined,
-      expectedTipo: CnabTipoDeDesconto.VALOR_FIXO
-    }
-  ]
-
-  it.each(bancoDoBrasilDescontoCases)('given banco do brasil cnab400 with $description when reading then reads only the desconto the manual defines', ({ lineValues, expectedCodigo, expectedData, expectedValor, expectedTipo }: BancoDoBrasilDescontoCase): void => {
+  it('given banco do brasil cnab400 file with desconto 1 dated 777777 when reading then reads a desconto per day of antecipação without data', (): void => {
     // Given
+    const comandoDeRegistro = '01'
+    const dataDoDescontoPorDia = '777777'
+    const valorPorDia = '0000000000150'
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex((line: string): boolean => line[0] == '7')
-    lines[registro7Index] = lineValues.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), lines[registro7Index])
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeRegistro)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDoDescontoPorDia)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorPorDia)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
     const result = cnabFile.validate(true)
     const boleto = cnabFile.read().boletos[0]
-    const codigo = (boleto.fields.codigo_de_desconto_1 as string | undefined) ?? null
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.codigo_de_desconto_1).toBe(expectedCodigo)
-    expect(boleto.fields.data_de_desconto_1).toEqual(expectedData)
-    expect(boleto.fields.valor_de_desconto_1).toBe(expectedValor)
-    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigo)).toBe(expectedTipo)
+    expect(boleto.fields.codigo_de_desconto_1).toBe('777777')
+    expect(boleto.fields).not.toHaveProperty('data_de_desconto_1')
+    expect(boleto.fields.valor_de_desconto_1).toBe(1.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, '777777')).toBe(CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO)
+  })
+
+  it('given banco do brasil cnab400 file with comando 35 when reading then does not read the multa held in the desconto positions as desconto', (): void => {
+    // Given
+    const comandoDeMulta = '35'
+    const codigoDeMulta = '1'
+    const dataDeMulta = '101226'
+    const valorDeMulta = '000000001550'
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeMulta)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 174], codigoDeMulta)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [175, 180], dataDeMulta)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [181, 192], valorDeMulta)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields).not.toHaveProperty('codigo_de_desconto_1')
+    expect(boleto.fields).not.toHaveProperty('data_de_desconto_1')
+    expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
+  })
+
+  it('given banco do brasil cnab400 file with comando 01 in the Vendor modalidade when reading then does not read the operação data held in the desconto positions as desconto', (): void => {
+    // Given
+    const modalidadeVendor = '08VDR'
+    const comandoDeRegistro = '01'
+    const dataDaOperacao = '101226'
+    const taxasDaOperacao = '0150002500100'
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [102, 106], modalidadeVendor)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeRegistro)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDaOperacao)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], taxasDaOperacao)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields).not.toHaveProperty('codigo_de_desconto_1')
+    expect(boleto.fields).not.toHaveProperty('data_de_desconto_1')
+    expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
   })
 
   interface DescontosAdicionaisCase {
