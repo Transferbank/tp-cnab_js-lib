@@ -1166,6 +1166,20 @@ describe('cnab-file', (): void => {
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
+  it('given banco do brasil cnab240 file with especie 02 and valid descontos 1 and 2 when validating and reading then reads the descontos', (): void => {
+    // Given
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithDescontosStub('02', '000000000001550', '000000000000300'))
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(boleto.fields.valor_de_desconto_2).toBe(3)
+  })
+
   it('given banco do brasil cnab240 file with especie 02 and invalid descontos 1 and 2 when validating then rejects the file with the desconto errors', (): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(15)
@@ -1215,6 +1229,20 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given banco do brasil cnab400 file with especie 02 and valid descontos 1 and 2 when validating and reading then reads the descontos', (): void => {
+    // Given
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithDescontosStub('02', '0000000001550', '00000000000000300'))
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(boleto.fields.valor_de_desconto_2).toBe(3)
   })
 
   it('given banco do brasil cnab400 file with especie 02 and invalid descontos 1 and 2 when validating then rejects the file with the desconto errors', (): void => {
