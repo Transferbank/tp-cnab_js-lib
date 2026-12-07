@@ -809,6 +809,7 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
+    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
     'bradesco/cnab240/bradesco_cnab_240.txt',
     'caixa/cnab240/caixa_cnab_240.txt',
     'santander/cnab240/santander_cnab_240.txt',
@@ -924,30 +925,6 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
     expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, descontoPorDia)).toBe(CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO)
-  })
-
-  it('given banco do brasil cnab240 file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (): void => {
-    // Given
-    const codigoPercentual = '2'
-    const dataDeDesconto = '10122026'
-    const valorDeDesconto = '000000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoPercentual)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.DataDeDesconto1BoletoField), dataDeDesconto)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField), valorDeDesconto)
-    const cnabFile = CnabFile.fromLines(lines)
-
-    // When
-    const result = cnabFile.validate(true)
-    const boleto = cnabFile.read().boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.codigo_de_desconto_1).toBe(codigoPercentual)
-    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
-    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
-    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigoPercentual)).toBe(CnabTipoDeDesconto.PERCENTUAL)
   })
 
   it.each([
