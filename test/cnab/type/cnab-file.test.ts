@@ -937,13 +937,13 @@ describe('cnab-file', (): void => {
 
   it('given banco do brasil cnab240 file with a desconto 2 code other than the desconto 1 code when validating then rejects the desconto 2 code', (): void => {
     // Given
-    const codigoValorFixo = '1'
-    const codigoPercentual = '2'
+    const codigoDoDesconto1 = '1'
+    const codigoDiferenteDoDesconto1 = '2'
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoValorFixo)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoPercentual)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoDoDesconto1)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDiferenteDoDesconto1)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
@@ -965,13 +965,13 @@ describe('cnab-file', (): void => {
   it('given banco do brasil cnab240 file with descontos 2 and 3 codes and no desconto 1 code when validating then rejects both codes', (): void => {
     // Given
     const semDesconto = '0'
-    const codigoValorFixo = '1'
+    const codigoDosDescontos2E3 = '1'
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], semDesconto)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoValorFixo)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDosDescontos2E3)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoDosDescontos2E3)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
