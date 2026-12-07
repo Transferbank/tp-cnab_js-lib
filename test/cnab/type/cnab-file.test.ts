@@ -1146,11 +1146,14 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab240 file with especie %s and invalid descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string): void => {
+  it.each([
+    ['31', 'valid', '000000000001550', '000000000000300'],
+    ['31', 'invalid', 'A'.repeat(15), 'A'.repeat(15)],
+    ['32', 'valid', '000000000001550', '000000000000300'],
+    ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
+  ])('given banco do brasil cnab240 file with especie %s and %s descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string, _: string, valorDeDesconto1: string, valorDeDesconto2: string): void => {
     // Given
-    const invalidValorDeDesconto1 = 'A'.repeat(15)
-    const invalidValorDeDesconto2 = 'A'.repeat(15)
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithDescontosStub(especie, invalidValorDeDesconto1, invalidValorDeDesconto2))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithDescontosStub(especie, valorDeDesconto1, valorDeDesconto2))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -1194,11 +1197,14 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
-  it.each(['31', '32'])('given banco do brasil cnab400 file with especie %s and invalid descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string): void => {
+  it.each([
+    ['31', 'valid', '0000000001550', '00000000000000300'],
+    ['31', 'invalid', 'A'.repeat(13), 'A'.repeat(17)],
+    ['32', 'valid', '0000000001550', '00000000000000300'],
+    ['32', 'invalid', 'A'.repeat(13), 'A'.repeat(17)]
+  ])('given banco do brasil cnab400 file with especie %s and %s descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string, _: string, valorDeDesconto1: string, valorDeDesconto2: string): void => {
     // Given
-    const invalidValorDeDesconto1 = 'A'.repeat(13)
-    const invalidValorDeDesconto2 = 'A'.repeat(17)
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithDescontosStub(especie, invalidValorDeDesconto1, invalidValorDeDesconto2))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithDescontosStub(especie, valorDeDesconto1, valorDeDesconto2))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
