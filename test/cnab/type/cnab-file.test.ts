@@ -81,6 +81,26 @@ function bancoDoBrasil400WithJurosAndMultaStub(especie: string, juros: string, m
   return lines
 }
 
+function bancoDoBrasil240WithDescontosStub(especie: string, valorDeDesconto1: string, valorDeDesconto2: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+  const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto1)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [27, 41], valorDeDesconto2)
+  return lines
+}
+
+function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: string, valorDeDesconto2: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorDeDesconto1)
+  const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), [10, 26], valorDeDesconto2)
+  lines.splice(registro7Index + 1, 0, registro5Descontos)
+  return lines
+}
+
 function createFileFromPath(filePath: string): File {
   const buffer = fs.readFileSync(filePath)
   const blob = new Blob([buffer])
@@ -1130,13 +1150,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(15)
     const invalidValorDeDesconto2 = 'A'.repeat(15)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], invalidValorDeDesconto1)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [27, 41], invalidValorDeDesconto2)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithDescontosStub(especie, invalidValorDeDesconto1, invalidValorDeDesconto2))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -1153,12 +1167,9 @@ describe('cnab-file', (): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(15)
     const invalidValorDeDesconto2 = 'A'.repeat(15)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const lines = bancoDoBrasil240WithDescontosStub('02', invalidValorDeDesconto1, invalidValorDeDesconto2)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], '02')
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], invalidValorDeDesconto1)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [27, 41], invalidValorDeDesconto2)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
@@ -1187,13 +1198,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(13)
     const invalidValorDeDesconto2 = 'A'.repeat(17)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], invalidValorDeDesconto1)
-    const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), [10, 26], invalidValorDeDesconto2)
-    lines.splice(registro7Index + 1, 0, registro5Descontos)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithDescontosStub(especie, invalidValorDeDesconto1, invalidValorDeDesconto2))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -1210,12 +1215,9 @@ describe('cnab-file', (): void => {
     // Given
     const invalidValorDeDesconto1 = 'A'.repeat(13)
     const invalidValorDeDesconto2 = 'A'.repeat(17)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const lines = bancoDoBrasil400WithDescontosStub('02', invalidValorDeDesconto1, invalidValorDeDesconto2)
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], '02')
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], invalidValorDeDesconto1)
-    const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), [10, 26], invalidValorDeDesconto2)
-    lines.splice(registro7Index + 1, 0, registro5Descontos)
+    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '07'))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
@@ -1226,7 +1228,7 @@ describe('cnab-file', (): void => {
       }),
       new CnabGenericFieldError({
         message: 'Campo valor_de_desconto_2 com formato inválido: ' + invalidValorDeDesconto2,
-        lineNumber: registro7Index + 1,
+        lineNumber: registro5Index,
         fieldKey: 'valor_de_desconto_2',
         range: [10, 26]
       })
