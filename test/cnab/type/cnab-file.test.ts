@@ -58,7 +58,7 @@ class BradescoCnab400NossoNumeroExtraField extends NossoNumeroExtraField {
   readonly range: [number, number] = [71, 81]
 }
 
-function bancoDoBrasil240WithJurosAndMulta(especie: string, juros: string, multa: string): string[] {
+function bancoDoBrasil240WithJurosAndMultaStub(especie: string, juros: string, multa: string): string[] {
   const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
@@ -68,7 +68,7 @@ function bancoDoBrasil240WithJurosAndMulta(especie: string, juros: string, multa
   return lines
 }
 
-function bancoDoBrasil400WithJurosAndMulta(especie: string, juros: string, multa: string): string[] {
+function bancoDoBrasil400WithJurosAndMultaStub(especie: string, juros: string, multa: string): string[] {
   const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
   const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
   const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
@@ -680,7 +680,7 @@ describe('cnab-file', (): void => {
     ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
   ])('given banco do brasil cnab240 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta(especie, juros, multa))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMultaStub(especie, juros, multa))
 
     // When
     const result = cnabFile.validate(true)
@@ -695,7 +695,7 @@ describe('cnab-file', (): void => {
 
   it('given banco do brasil cnab240 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
     // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta('02', '000000000000203', '000000000000150'))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMultaStub('02', '000000000000203', '000000000000150'))
 
     // When
     const result = cnabFile.validate(true)
@@ -711,7 +711,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(15)
     const invalidMulta = 'A'.repeat(15)
-    const lines = bancoDoBrasil240WithJurosAndMulta('02', invalidJuros, invalidMulta)
+    const lines = bancoDoBrasil240WithJurosAndMultaStub('02', invalidJuros, invalidMulta)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
@@ -745,7 +745,7 @@ describe('cnab-file', (): void => {
     ['32', 'invalid', 'A'.repeat(13), 'A'.repeat(12)]
   ])('given banco do brasil cnab400 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta(especie, juros, multa))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMultaStub(especie, juros, multa))
 
     // When
     const result = cnabFile.validate(true)
@@ -760,7 +760,7 @@ describe('cnab-file', (): void => {
 
   it('given banco do brasil cnab400 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
     // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta('02', '0000000000203', '000000000150'))
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMultaStub('02', '0000000000203', '000000000150'))
 
     // When
     const result = cnabFile.validate(true)
@@ -776,7 +776,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(13)
     const invalidMulta = 'A'.repeat(12)
-    const lines = bancoDoBrasil400WithJurosAndMulta('02', invalidJuros, invalidMulta)
+    const lines = bancoDoBrasil400WithJurosAndMultaStub('02', invalidJuros, invalidMulta)
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
     const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
     const cnabFile = CnabFile.fromLines(lines)
