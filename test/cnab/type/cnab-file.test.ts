@@ -698,6 +698,7 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
+    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
     'bradesco/cnab240/bradesco_cnab_240.txt',
     'caixa/cnab240/caixa_cnab_240.txt',
     'santander/cnab240/santander_cnab_240.txt',
