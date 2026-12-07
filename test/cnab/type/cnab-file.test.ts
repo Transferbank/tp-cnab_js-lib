@@ -58,6 +58,26 @@ class BradescoCnab400NossoNumeroExtraField extends NossoNumeroExtraField {
   readonly range: [number, number] = [71, 81]
 }
 
+function bancoDoBrasil240WithJurosAndMulta(especie: string, juros: string, multa: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+  const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], juros)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], multa)
+  return lines
+}
+
+function bancoDoBrasil400WithJurosAndMulta(especie: string, juros: string, multa: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+  const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], juros)
+  lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], multa)
+  return lines
+}
+
 function createFileFromPath(filePath: string): File {
   const buffer = fs.readFileSync(filePath)
   const blob = new Blob([buffer])
@@ -657,13 +677,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(15)
     const invalidMulta = 'A'.repeat(15)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMulta(especie, invalidJuros, invalidMulta))
 
     // When
     const result = cnabFile.validate(true)
@@ -680,12 +694,9 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(15)
     const invalidMulta = 'A'.repeat(15)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const lines = bancoDoBrasil240WithJurosAndMulta('02', invalidJuros, invalidMulta)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], '02')
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [127, 141], invalidJuros)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [75, 89], invalidMulta)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
@@ -714,13 +725,7 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(13)
     const invalidMulta = 'A'.repeat(12)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
-    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMulta(especie, invalidJuros, invalidMulta))
 
     // When
     const result = cnabFile.validate(true)
@@ -737,12 +742,9 @@ describe('cnab-file', (): void => {
     // Given
     const invalidJuros = 'A'.repeat(13)
     const invalidMulta = 'A'.repeat(12)
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const lines = bancoDoBrasil400WithJurosAndMulta('02', invalidJuros, invalidMulta)
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
     const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], '02')
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [161, 173], invalidJuros)
-    lines[registro5Index] = replaceLineRange(lines[registro5Index], [11, 22], invalidMulta)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
