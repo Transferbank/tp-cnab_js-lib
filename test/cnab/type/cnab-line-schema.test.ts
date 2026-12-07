@@ -10,7 +10,7 @@ function cnab240Line(recordType: string, segment: string, label: string): string
   return `0010001${recordType}00001${segment}${label}`.padEnd(240, ' ')
 }
 
-function cnab240Schema(): CnabLineSchema {
+function cnab240SchemaStub(): CnabLineSchema {
   return CnabLineSchema.create({
     bank: CnabBank.BANCODOBRASIL,
     fmt: CnabFormat.CNAB240,
@@ -33,7 +33,7 @@ describe('CnabLineSchema', (): void => {
     const lines = [headerLoteA, segmentoPBoleto1, segmentoQBoleto1, trailerLoteA, headerLoteB, segmentoPBoleto2, trailerLoteB]
 
     // When
-    const boletos = [...cnab240Schema().genLineGroups(lines, 0)]
+    const boletos = [...cnab240SchemaStub().genLineGroups(lines, 0)]
 
     // Then
     const boletoLines = boletos.map(boleto => boleto.map(line => line.rawLine))
@@ -48,7 +48,7 @@ describe('CnabLineSchema', (): void => {
     const lines = [headerLote, segmentoP, trailerLoteWith239Positions]
 
     // When
-    const result = cnab240Schema().validate(lines, false, 0, [])
+    const result = cnab240SchemaStub().validate(lines, false, 0, [])
 
     // Then
     expect(result).toEqual({
