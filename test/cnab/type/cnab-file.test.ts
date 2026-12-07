@@ -101,6 +101,16 @@ function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: st
   return lines
 }
 
+function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, codigoDeDesconto2: string, codigoDeDesconto3: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+  const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoDeDesconto1)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDeDesconto2)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoDeDesconto3)
+  return lines
+}
+
 function createFileFromPath(filePath: string): File {
   const buffer = fs.readFileSync(filePath)
   const blob = new Blob([buffer])
@@ -959,11 +969,9 @@ describe('cnab-file', (): void => {
     // Given
     const codigoDoDesconto1 = '1'
     const codigoDiferenteDoDesconto1 = '2'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const semDesconto = '0'
+    const lines = bancoDoBrasil240WithCodigosDeDescontoStub(codigoDoDesconto1, codigoDiferenteDoDesconto1, semDesconto)
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoDoDesconto1)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDiferenteDoDesconto1)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
@@ -986,12 +994,8 @@ describe('cnab-file', (): void => {
     // Given
     const semDesconto = '0'
     const codigoDosDescontos2E3 = '1'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+    const lines = bancoDoBrasil240WithCodigosDeDescontoStub(semDesconto, codigoDosDescontos2E3, codigoDosDescontos2E3)
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], semDesconto)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDosDescontos2E3)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoDosDescontos2E3)
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
       new CnabGenericFieldError({
