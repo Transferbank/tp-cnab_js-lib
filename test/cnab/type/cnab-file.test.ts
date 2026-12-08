@@ -929,6 +929,77 @@ describe('cnab-file', (): void => {
 
   it.each([
     {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      range: [142, 142] as [number, number],
+      codigo: '5'
+    },
+    {
+      bank: 'caixa cnab400',
+      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      range: [84, 84] as [number, number],
+      codigo: '3'
+    }
+  ])('given $bank file with codigo de desconto $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(codigo)
+  })
+
+  it.each([
+    {
+      bank: 'banco do brasil cnab240',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      range: [142, 142] as [number, number],
+      codigo: '5'
+    },
+    {
+      bank: 'sicredi cnab400',
+      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      range: [18, 18] as [number, number],
+      codigo: '3'
+    }
+  ])('given $bank file with codigo de desconto $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [
+        new CnabGenericFieldError({
+          message: `Campo código de desconto inválido: código ${codigo} não existe na tabela do banco`,
+          lineNumber: codeLineIndex,
+          fieldKey: 'codigo_de_desconto_1',
+          range
+        })
+      ]
+    })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
+  it.each([
+    {
       comando: '01',
       descricao: 'registro de títulos'
     },
