@@ -1,29 +1,6 @@
-import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFormat } from '@cnab/type/cnab-format'
-import { ValorDeDesconto3BoletoField as Cnab240ValorDeDesconto3BoletoField } from '@cnab/field/cnab240/valor-de-desconto-3-boleto-field'
-import { CnabNumberedLine } from '@cnab/type/cnab-field'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/especie-do-titulo-boleto-field'
+import { ValorDeDesconto2BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/valor-de-desconto-2-boleto-field'
 
-const ESPECIES_WITHOUT_DESCONTO = ['31', '32']
-
-export class ValorDeDesconto3BoletoField extends Cnab240ValorDeDesconto3BoletoField {
-  static readonly bank = CnabBank.BANCODOBRASIL
-  static readonly format = CnabFormat.CNAB240
-
-  validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return { isValid: true, errors: [] }
-    }
-    return lineResult
-  }
-
-  readInGroup(lines: CnabNumberedLine[]): number | null {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return null
-    }
-    return this.value
-  }
+export class ValorDeDesconto3BoletoField extends ValorDeDesconto2BoletoField {
+  readonly fieldKey: string = 'valor_de_desconto_3'
+  readonly range: [number, number] = [51, 65]
 }

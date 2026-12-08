@@ -1,36 +1,6 @@
-import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFormat } from '@cnab/type/cnab-format'
-import { DataDeDesconto3BoletoField as Cnab400DataDeDesconto3BoletoField } from '@cnab/field/cnab400/data-de-desconto-3-boleto-field'
-import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
-import { CnabNumberedLine } from '@cnab/type/cnab-field'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
+import { DataDeDesconto2BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/data-de-desconto-2-boleto-field'
 
-const ESPECIES_WITHOUT_DESCONTO = ['31', '32']
-
-export class DataDeDesconto3BoletoField extends Cnab400DataDeDesconto3BoletoField {
-  static readonly bank = CnabBank.BANCODOBRASIL
-  static readonly format = CnabFormat.CNAB400
+export class DataDeDesconto3BoletoField extends DataDeDesconto2BoletoField {
+  readonly fieldKey: string = 'data_de_desconto_3'
   readonly range: [number, number] = [27, 32]
-  protected readonly recordType: string = '5'
-
-  shouldValidate(): boolean {
-    return Cnab400LineTypeChecker.isRegistro(this.rawLine, this.recordType, '07')
-  }
-
-  validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return { isValid: true, errors: [] }
-    }
-    return lineResult
-  }
-
-  readInGroup(lines: CnabNumberedLine[]): Date | null {
-    const especie = this.readFieldInGroup(lines, EspecieDoTituloBoletoField)
-    if (especie != null && ESPECIES_WITHOUT_DESCONTO.includes(especie)) {
-      return null
-    }
-    return this.value
-  }
 }
