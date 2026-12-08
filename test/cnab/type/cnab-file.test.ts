@@ -673,6 +673,80 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.juros).toBeDefined()
   })
 
+  const isSegmentoP = (line: string): boolean => Cnab240LineTypeChecker.isSegmentoP(line)
+  const isRegistro1 = (line: string): boolean => Cnab400LineTypeChecker.isRegistro(line, '1')
+
+  it.each([
+    {
+      bank: 'santander cnab240',
+      examplePath: 'santander/cnab240/santander_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      range: [118, 118] as [number, number],
+      codigo: '4'
+    },
+    {
+      bank: 'sicredi cnab400',
+      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      range: [19, 19] as [number, number],
+      codigo: 'C'
+    }
+  ])('given $bank file with codigo de juros $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_juros).toBe(codigo)
+  })
+
+  it.each([
+    {
+      bank: 'banco do brasil cnab240',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      range: [118, 118] as [number, number],
+      codigo: '4'
+    },
+    {
+      bank: 'caixa cnab400',
+      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      range: [77, 77] as [number, number],
+      codigo: 'C'
+    }
+  ])('given $bank file with codigo de juros $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+    // Given
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [
+        new CnabGenericFieldError({
+          message: `Campo código de juros inválido: código ${codigo} não existe na tabela do banco`,
+          lineNumber: codeLineIndex,
+          fieldKey: 'codigo_de_juros',
+          range
+        })
+      ]
+    })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
+  })
+
   it.each([
     ['31', 'valid', '000000000000203', '000000000000150'],
     ['31', 'invalid', 'A'.repeat(15), 'A'.repeat(15)],
