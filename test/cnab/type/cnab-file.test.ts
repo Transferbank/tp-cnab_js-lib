@@ -32,6 +32,7 @@ import { DataDeDesconto1BoletoField as Cnab240DataDeDesconto1BoletoField } from 
 import { ValorDeDesconto1BoletoField as Cnab240ValorDeDesconto1BoletoField } from '@cnab/field/cnab240/valor-de-desconto-1-boleto-field'
 import { DataDeDesconto1BoletoField as Cnab400DataDeDesconto1BoletoField } from '@cnab/field/cnab400/data-de-desconto-1-boleto-field'
 import { ValorDeDesconto1BoletoField as Cnab400ValorDeDesconto1BoletoField } from '@cnab/field/cnab400/valor-de-desconto-1-boleto-field'
+import { CodigoDeDesconto1BoletoField as BradescoCodigoDeDesconto1BoletoField } from '@cnab/bank/bradesco/cnab/cnab240/field/codigo-de-desconto-1-boleto-field'
 import { CodigoDeDesconto1BoletoField as CaixaCodigoDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 import { CodigoDeDesconto1BoletoField as SicrediCodigoDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
@@ -985,18 +986,19 @@ describe('cnab-file', (): void => {
       bank: 'bradesco cnab240',
       examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt',
       isCodeLine: isSegmentoP,
-      range: [142, 142] as [number, number],
+      codigoField: BradescoCodigoDeDesconto1BoletoField,
       codigo: '5'
     },
     {
       bank: 'caixa cnab400',
       examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
       isCodeLine: isRegistro1,
-      range: [84, 84] as [number, number],
+      codigoField: CaixaCodigoDeDesconto1BoletoField,
       codigo: '3'
     }
-  ])('given $bank file with codigo de desconto $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+  ])('given $bank file with codigo de desconto $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
     // Given
+    const range = getFieldRange(codigoField)
     const lines = readExampleLines(path.join(resPath(), examplePath))
     const codeLineIndex = lines.findIndex(isCodeLine)
     lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
@@ -1016,18 +1018,19 @@ describe('cnab-file', (): void => {
       bank: 'banco do brasil cnab240',
       examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
       isCodeLine: isSegmentoP,
-      range: [142, 142] as [number, number],
+      codigoField: BancoDoBrasil240.CodigoDeDesconto1BoletoField,
       codigo: '5'
     },
     {
       bank: 'sicredi cnab400',
       examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
       isCodeLine: isRegistro1,
-      range: [18, 18] as [number, number],
+      codigoField: SicrediCodigoDeDesconto1BoletoField,
       codigo: '3'
     }
-  ])('given $bank file with codigo de desconto $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, range, codigo }): void => {
+  ])('given $bank file with codigo de desconto $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
     // Given
+    const range = getFieldRange(codigoField)
     const lines = readExampleLines(path.join(resPath(), examplePath))
     const codeLineIndex = lines.findIndex(isCodeLine)
     lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
