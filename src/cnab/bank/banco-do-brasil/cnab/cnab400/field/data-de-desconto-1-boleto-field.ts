@@ -10,8 +10,9 @@ export class DataDeDesconto1BoletoField extends Cnab400DataDeDesconto1BoletoFiel
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB400
   private readonly ESPECIES_WITHOUT_DESCONTO = ['31', '32']
+  private readonly DESCONTO_POR_DIA_CODIGO = '777777'
   protected readonly recordType: string = '7'
-  protected readonly noDateValues: string[] = ['777777']
+  protected readonly noDateValues: string[] = [this.DESCONTO_POR_DIA_CODIGO]
 
   shouldValidate(): boolean {
     return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).hasDesconto1()
