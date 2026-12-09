@@ -4,7 +4,7 @@ import { CodigoDeDesconto1BoletoField as Cnab400CodigoDeDesconto1BoletoField } f
 import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
-import { ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import { ComandoBoletoField, DescontoRangeContent } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
 
 export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1BoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
@@ -15,7 +15,7 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
   protected readonly recordType: string = '7'
 
   shouldValidate(): boolean {
-    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).hasDesconto1()
+    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() == DescontoRangeContent.DESCONTO
   }
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
