@@ -1,10 +1,6 @@
-import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFormat } from '@cnab/type/cnab-format'
-import { DataDeDesconto3BoletoField as Cnab400DataDeDesconto3BoletoField } from '@cnab/field/cnab400/data-de-desconto-3-boleto-field'
+import { DataDeDesconto2BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/data-de-desconto-2-boleto-field'
 
-export class DataDeDesconto3BoletoField extends Cnab400DataDeDesconto3BoletoField {
-  static readonly bank = CnabBank.SICREDI
-  static readonly format = CnabFormat.CNAB400
+export class DataDeDesconto3BoletoField extends DataDeDesconto2BoletoField {
+  readonly fieldKey: string = 'data_de_desconto_3'
   readonly range: [number, number] = [74, 79]
-  protected readonly recordType: string = '7'
 }
