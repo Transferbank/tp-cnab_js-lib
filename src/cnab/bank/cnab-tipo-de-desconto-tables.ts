@@ -3,6 +3,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabTipoDeDesconto, CnabTipoDeDescontoTable } from '@cnab/type/cnab-tipo-de-desconto'
 
 export const BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO = '777777'
+export const ITAU_DESCONTO_POR_DIA_INSTRUCAO = '30'
 
 const FEBRABAN_CODES: Record<string, CnabTipoDeDesconto> = {
   '1': CnabTipoDeDesconto.VALOR_FIXO,
@@ -61,7 +62,7 @@ export const CNAB_TIPO_DE_DESCONTO_TABLES: Record<CnabBank, Record<CnabFormat, C
     },
     [CnabFormat.CNAB400]: {
       codes: {
-        '30': CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO
+        [ITAU_DESCONTO_POR_DIA_INSTRUCAO]: CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO
       },
       defaultCode: CnabTipoDeDesconto.VALOR_FIXO
     }
