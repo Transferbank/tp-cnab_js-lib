@@ -24,6 +24,8 @@ import { getTipoDeDesconto } from '@cnab/bank/cnab-tipo-de-desconto-tables'
 import { CnabTipoDeDesconto } from '@cnab/type/cnab-tipo-de-desconto'
 import { getEspecieDoTitulo } from '@cnab/bank/cnab-especie-do-titulo-tables'
 import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
+import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
+import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/fields'
 import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
@@ -86,18 +88,18 @@ function bancoDoBrasil240WithDescontosStub(especie: string, valorDeDesconto1: st
   const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto1)
-  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [27, 41], valorDeDesconto2)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.EspecieDoTituloBoletoField), especie)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField), valorDeDesconto1)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto2BoletoField), valorDeDesconto2)
   return lines
 }
 
 function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: string, valorDeDesconto2: string): string[] {
   const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
   const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-  lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
-  lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorDeDesconto1)
-  const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), [10, 26], valorDeDesconto2)
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400.EspecieDoTituloBoletoField), especie)
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400.ValorDeDesconto1BoletoField), valorDeDesconto1)
+  const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), getFieldRange(BancoDoBrasil400.ValorDeDesconto2BoletoField), valorDeDesconto2)
   lines.splice(registro7Index + 1, 0, registro5Descontos)
   return lines
 }
@@ -114,9 +116,9 @@ function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, co
   const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoDeDesconto1)
-  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoDeDesconto2)
-  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoDeDesconto3)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoDeDesconto1)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField), codigoDeDesconto2)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField), codigoDeDesconto3)
   return lines
 }
 
@@ -796,9 +798,9 @@ describe('cnab-file', (): void => {
     const valorDeDesconto = '000000000001550'
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoPercentual)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [143, 150], dataDeDesconto)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoPercentual)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.DataDeDesconto1BoletoField), dataDeDesconto)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField), valorDeDesconto)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -918,13 +920,13 @@ describe('cnab-file', (): void => {
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoValorFixo)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [18, 18], codigoValorFixo)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [19, 26], dataDeDesconto2)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [27, 41], valorDeDesconto2)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [42, 42], codigoValorFixo)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [43, 50], dataDeDesconto3)
-    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [51, 65], valorDeDesconto3)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField), codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.DataDeDesconto2BoletoField), dataDeDesconto2)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto2BoletoField), valorDeDesconto2)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField), codigoValorFixo)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.DataDeDesconto3BoletoField), dataDeDesconto3)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto3BoletoField), valorDeDesconto3)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -950,10 +952,10 @@ describe('cnab-file', (): void => {
     const dataDeDesconto3 = '121226'
     const valorDeDesconto3 = '00000000000000300'
     let registro5Descontos = '507' + ' '.repeat(397)
-    registro5Descontos = replaceLineRange(registro5Descontos, [4, 9], dataDeDesconto2)
-    registro5Descontos = replaceLineRange(registro5Descontos, [10, 26], valorDeDesconto2)
-    registro5Descontos = replaceLineRange(registro5Descontos, [27, 32], dataDeDesconto3)
-    registro5Descontos = replaceLineRange(registro5Descontos, [33, 49], valorDeDesconto3)
+    registro5Descontos = replaceLineRange(registro5Descontos, getFieldRange(BancoDoBrasil400.DataDeDesconto2BoletoField), dataDeDesconto2)
+    registro5Descontos = replaceLineRange(registro5Descontos, getFieldRange(BancoDoBrasil400.ValorDeDesconto2BoletoField), valorDeDesconto2)
+    registro5Descontos = replaceLineRange(registro5Descontos, getFieldRange(BancoDoBrasil400.DataDeDesconto3BoletoField), dataDeDesconto3)
+    registro5Descontos = replaceLineRange(registro5Descontos, getFieldRange(BancoDoBrasil400.ValorDeDesconto3BoletoField), valorDeDesconto3)
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
     lines.splice(registro7Index + 1, 0, registro5Descontos)
@@ -986,7 +988,7 @@ describe('cnab-file', (): void => {
         message: 'Campo código de desconto inválido: código 2 diferente do código do primeiro desconto',
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_2',
-        range: [18, 18]
+        range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField)
       })
     ]
 
@@ -1010,13 +1012,13 @@ describe('cnab-file', (): void => {
         message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_2',
-        range: [18, 18]
+        range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField)
       }),
       new CnabGenericFieldError({
         message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_3',
-        range: [42, 42]
+        range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField)
       })
     ]
 
@@ -1205,13 +1207,13 @@ describe('cnab-file', (): void => {
         message: 'Campo valor_de_desconto_1 com formato inválido: ' + invalidValorDeDesconto1,
         lineNumber: segmentoPIndex,
         fieldKey: 'valor_de_desconto_1',
-        range: [151, 165]
+        range: getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField)
       }),
       new CnabGenericFieldError({
         message: 'Campo valor_de_desconto_2 com formato inválido: ' + invalidValorDeDesconto2,
         lineNumber: segmentoRIndex,
         fieldKey: 'valor_de_desconto_2',
-        range: [27, 41]
+        range: getFieldRange(BancoDoBrasil240.ValorDeDesconto2BoletoField)
       })
     ]
 
@@ -1270,13 +1272,13 @@ describe('cnab-file', (): void => {
         message: 'Campo valor_de_desconto_1 com formato inválido: ' + invalidValorDeDesconto1,
         lineNumber: registro7Index,
         fieldKey: 'valor_de_desconto_1',
-        range: [180, 192]
+        range: getFieldRange(BancoDoBrasil400.ValorDeDesconto1BoletoField)
       }),
       new CnabGenericFieldError({
         message: 'Campo valor_de_desconto_2 com formato inválido: ' + invalidValorDeDesconto2,
         lineNumber: registro5Index,
         fieldKey: 'valor_de_desconto_2',
-        range: [10, 26]
+        range: getFieldRange(BancoDoBrasil400.ValorDeDesconto2BoletoField)
       })
     ]
 
