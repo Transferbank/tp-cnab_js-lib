@@ -816,13 +816,31 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-    'bradesco/cnab240/bradesco_cnab_240.txt',
-    'caixa/cnab240/caixa_cnab_240.txt',
-    'santander/cnab240/santander_cnab_240.txt',
-    'sicoob/cnab240/sicoob_cnab_240.txt',
-    'sicredi/cnab240/sicredi_cnab_240.txt'
-  ])('given document file %s with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (examplePath: string): void => {
+    {
+      bank: 'banco do brasil cnab240',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'
+    },
+    {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+    },
+    {
+      bank: 'caixa cnab240',
+      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+    },
+    {
+      bank: 'santander cnab240',
+      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+    },
+    {
+      bank: 'sicoob cnab240',
+      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+    },
+    {
+      bank: 'sicredi cnab240',
+      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+    }
+  ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath }): void => {
     // Given
     const codigoPercentual = '2'
     const dataDeDesconto = '10122026'
@@ -863,11 +881,23 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    'bradesco/cnab400/bradesco_cnab_400.txt',
-    'itau/cnab400/ITAU_cnab_400.REM',
-    'santander/cnab400/santander_cnab_400.REM',
-    'sicoob/cnab400/sicoob_cnab_400.REM'
-  ])('given document file %s with a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', (examplePath: string): void => {
+    {
+      bank: 'bradesco cnab400',
+      examplePath: 'bradesco/cnab400/bradesco_cnab_400.txt'
+    },
+    {
+      bank: 'itau cnab400',
+      examplePath: 'itau/cnab400/ITAU_cnab_400.REM'
+    },
+    {
+      bank: 'santander cnab400',
+      examplePath: 'santander/cnab400/santander_cnab_400.REM'
+    },
+    {
+      bank: 'sicoob cnab400',
+      examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM'
+    }
+  ])('given $bank file with a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', ({ examplePath }): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
@@ -886,9 +916,19 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['caixa/cnab400/caixa_cnab_400.REM', getFieldRange(CaixaCodigoDeDesconto1BoletoField), '2'],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', getFieldRange(SicrediCodigoDeDesconto1BoletoField), 'B']
-  ] as Array<[string, [number, number], string]>)('given document file %s with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (examplePath: string, codigoRange: [number, number], codigoPercentual: string): void => {
+    {
+      bank: 'caixa cnab400',
+      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      codigoRange: getFieldRange(CaixaCodigoDeDesconto1BoletoField),
+      codigoPercentual: '2'
+    },
+    {
+      bank: 'sicredi cnab400',
+      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      codigoRange: getFieldRange(SicrediCodigoDeDesconto1BoletoField),
+      codigoPercentual: 'B'
+    }
+  ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath, codigoRange, codigoPercentual }): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
@@ -910,9 +950,15 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['first', [157, 158]],
-    ['second', [159, 160]]
-  ] as Array<[string, [number, number]]>)('given itau cnab400 file with instrução 30 in the %s instrução when reading then reads a desconto per day of antecipação', (_: string, instrucaoRange: [number, number]): void => {
+    {
+      instrucao: 'first',
+      instrucaoRange: [157, 158] as [number, number]
+    },
+    {
+      instrucao: 'second',
+      instrucaoRange: [159, 160] as [number, number]
+    }
+  ])('given itau cnab400 file with instrução 30 in the $instrucao instrução when reading then reads a desconto per day of antecipação', ({ instrucaoRange }): void => {
     // Given
     const descontoPorDia = '30'
     const dataDeDesconto = '101226'
