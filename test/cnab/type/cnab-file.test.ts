@@ -27,6 +27,13 @@ import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
 import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
 import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/fields'
 import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import { CodigoDeDesconto1BoletoField as Cnab240CodigoDeDesconto1BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-1-boleto-field'
+import { DataDeDesconto1BoletoField as Cnab240DataDeDesconto1BoletoField } from '@cnab/field/cnab240/data-de-desconto-1-boleto-field'
+import { ValorDeDesconto1BoletoField as Cnab240ValorDeDesconto1BoletoField } from '@cnab/field/cnab240/valor-de-desconto-1-boleto-field'
+import { DataDeDesconto1BoletoField as Cnab400DataDeDesconto1BoletoField } from '@cnab/field/cnab400/data-de-desconto-1-boleto-field'
+import { ValorDeDesconto1BoletoField as Cnab400ValorDeDesconto1BoletoField } from '@cnab/field/cnab400/valor-de-desconto-1-boleto-field'
+import { CodigoDeDesconto1BoletoField as CaixaCodigoDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
+import { CodigoDeDesconto1BoletoField as SicrediCodigoDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function openExample(examplePath: string): CnabFile {
@@ -125,16 +132,16 @@ function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, co
 function cnab240WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
   const lines = readExampleLines(path.join(resPath(), examplePath))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [143, 150], dataDeDesconto)
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [151, 165], valorDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240ValorDeDesconto1BoletoField), valorDeDesconto)
   return lines
 }
 
 function cnab400WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
   const lines = readExampleLines(path.join(resPath(), examplePath))
   const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-  lines[registro1Index] = replaceLineRange(lines[registro1Index], [174, 179], dataDeDesconto)
-  lines[registro1Index] = replaceLineRange(lines[registro1Index], [180, 192], valorDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400ValorDeDesconto1BoletoField), valorDeDesconto)
   return lines
 }
 
@@ -822,7 +829,7 @@ describe('cnab-file', (): void => {
     const valorDeDesconto = '000000000001550'
     const lines = cnab240WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [142, 142], codigoPercentual)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240CodigoDeDesconto1BoletoField), codigoPercentual)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -879,8 +886,8 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['caixa/cnab400/caixa_cnab_400.REM', [84, 84], '2'],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', [18, 18], 'B']
+    ['caixa/cnab400/caixa_cnab_400.REM', getFieldRange(CaixaCodigoDeDesconto1BoletoField), '2'],
+    ['sicredi/cnab400/sicredi_cnab_400.REM', getFieldRange(SicrediCodigoDeDesconto1BoletoField), 'B']
   ] as Array<[string, [number, number], string]>)('given document file %s with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (examplePath: string, codigoRange: [number, number], codigoPercentual: string): void => {
     // Given
     const dataDeDesconto = '101226'
