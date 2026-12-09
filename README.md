@@ -6,11 +6,11 @@ Você entrega o arquivo, e a lib descobre o banco e o formato, confere cada linh
 
 ## Por que esta lib nasceu
 
-Quem trabalha com boletos de mais de um banco provavelmente já passou por isso: o arquivo de remessa chega, parece igual ao do mês anterior, mas veio de outro banco. O nome do pagador está em outra posição, o juros usa outro código, e aquele número que num banco quer dizer duplicata, no outro quer dizer nota promissória. Cada banco escreveu o próprio manual, e cada manual tem as suas exceções.
+Quem trabalha com boletos de mais de um banco provavelmente já passou por isso: o arquivo de remessa chega, parece igual ao do mês anterior, mas veio de outro banco. O nome do pagador está em outra posição, os juros usam outro código, e aquele número que num banco quer dizer duplicata, no outro quer dizer nota promissória. Cada banco escreveu o próprio manual, e cada manual tem as suas exceções.
 
 O resultado costuma ser o mesmo: um leitor diferente para cada banco, horas lendo PDFs para achar uma posição e erros que só aparecem quando o boleto já foi registrado com o valor errado.
 
-Ela foi criada para tirar esse peso de quem integra. Ela conhece os manuais de cada banco e entrega qualquer arquivo do mesmo jeito: os mesmos campos, os mesmos tipos e os mesmos erros, seja qual for o banco de origem. Você lê um arquivo, e não um manual.
+A lib foi criada para tirar esse peso de quem integra. Ela conhece os manuais de cada banco e entrega qualquer arquivo do mesmo jeito: os mesmos campos, os mesmos tipos e os mesmos erros, seja qual for o banco de origem. Você lê um arquivo, e não um manual.
 
 ## Bancos suportados
 
@@ -69,7 +69,7 @@ Os manuais dos bancos, usados como fonte das regras, ficam em `src/cnab/bank/<ba
 
 ## Objetivos e contribuições
 
-Queremos que a lib seja um ponto de partida comum para quem trabalha com arquivos de boleto. Cada banco novo reconhecido é um banco cujos arquivos ficam mais acessíveis para quem opera essas estruturas no dia a dia, sem precisar decifrar o manual sozinho.
+Queremos que quem trabalha com arquivos de boleto consiga lê-los sem decifrar o manual de cada banco. Cada banco novo na lib é um manual a menos para decifrar.
 
 Os próximos passos são:
 
