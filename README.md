@@ -37,6 +37,7 @@ Requer Node.js 18 ou mais recente.
 ```ts
 import { openCnabFile } from '@fx55/cnab-lib-ts'
 
+// file: um File, como o de um input de upload. No backend, use openCnabFileFromLines(lines)
 const cnabFile = await openCnabFile(file)
 
 cnabFile.bank // ex: 'bradesco'
@@ -49,7 +50,7 @@ if (!result.isValid) {
 
 for (const boleto of cnabFile.read().boletos) {
   boleto.fields.nome_do_sacado // ex: 'JOAO EXEMPLO SILVA'
-  boleto.fields.valor_do_titulo // ex: 100
+  boleto.fields.valor_do_titulo // ex: 150.75
   boleto.fields.data_de_vencimento // ex: Date(2026-12-15)
 }
 ```
@@ -58,7 +59,7 @@ for (const boleto of cnabFile.read().boletos) {
 
 ## Documentação
 
-- [Conceitos](docs/conceitos.md): os termos usados pela lib, como registro, segmento, boleto e campo.
+- [Conceitos](docs/conceitos.md): os termos usados pela lib, como registro, segmento, boleto, campo e sacado.
 - Guia, para quem vai usar a lib:
   1. [Primeiros passos](docs/guia/01-primeiros-passos.md): abrir, validar e ler um arquivo.
   2. [Validando arquivos](docs/guia/02-validando-arquivos.md): erros de validação e exceções.
@@ -84,6 +85,10 @@ Sua ajuda é bem-vinda para chegar lá:
 - **Implemente:** envie uma pull request. Cada regra deve seguir o manual do banco.
 - **Mostre a fonte:** toda mudança de regra precisa de uma fonte. Inclua na pull request o manual de onde os dados foram tirados, em `src/cnab/bank/<banco>/cnab/<formato>/docs`, e diga na descrição a versão e a página de cada regra.
 - **Proteja os dados:** nunca envie arquivos reais de remessa ou retorno, nem em issues, nem em testes. Eles têm nomes, documentos e contas de pagadores. Use dados fictícios.
+
+## Licença
+
+[MIT](LICENSE)
 
 <!-- ======================================================================
 README ANTIGO: tudo daqui para baixo é o conteúdo anterior, que será
