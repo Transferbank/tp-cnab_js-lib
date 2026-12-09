@@ -24,7 +24,8 @@ import { getTipoDeDesconto } from '@cnab/bank/cnab-tipo-de-desconto-tables'
 import { CnabTipoDeDesconto } from '@cnab/type/cnab-tipo-de-desconto'
 import { getEspecieDoTitulo } from '@cnab/bank/cnab-especie-do-titulo-tables'
 import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
-import { readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
+import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function openExample(examplePath: string): CnabFile {
   const fullPath = path.join(resPath(), examplePath)
@@ -98,6 +99,14 @@ function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: st
   lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorDeDesconto1)
   const registro5Descontos = replaceLineRange('507' + ' '.repeat(397), [10, 26], valorDeDesconto2)
   lines.splice(registro7Index + 1, 0, registro5Descontos)
+  return lines
+}
+
+function bancoDoBrasil400WithRegistro7Stub(comando: string, descontoPositions: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400ComandoBoletoField), comando)
+  lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 192], descontoPositions)
   return lines
 }
 
@@ -825,12 +834,7 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comando)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDeDesconto)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorDeDesconto)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithRegistro7Stub(comando, dataDeDesconto + valorDeDesconto))
 
     // When
     const result = cnabFile.validate(true)
@@ -849,12 +853,7 @@ describe('cnab-file', (): void => {
     const comandoDeRegistro = '01'
     const dataDoDescontoPorDia = '777777'
     const valorPorDia = '0000000000150'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeRegistro)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDoDescontoPorDia)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorPorDia)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithRegistro7Stub(comandoDeRegistro, dataDoDescontoPorDia + valorPorDia))
 
     // When
     const result = cnabFile.validate(true)
@@ -874,13 +873,7 @@ describe('cnab-file', (): void => {
     const codigoDeMulta = '1'
     const dataDeMulta = '101226'
     const valorDeMulta = '000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
-    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeMulta)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 174], codigoDeMulta)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [175, 180], dataDeMulta)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [181, 192], valorDeMulta)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithRegistro7Stub(comandoDeMulta, codigoDeMulta + dataDeMulta + valorDeMulta))
 
     // When
     const result = cnabFile.validate(true)
@@ -899,12 +892,9 @@ describe('cnab-file', (): void => {
     const comandoDeRegistro = '01'
     const dataDaOperacao = '101226'
     const taxasDaOperacao = '0150002500100'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const lines = bancoDoBrasil400WithRegistro7Stub(comandoDeRegistro, dataDaOperacao + taxasDaOperacao)
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
     lines[registro7Index] = replaceLineRange(lines[registro7Index], [102, 106], modalidadeVendor)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comandoDeRegistro)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDaOperacao)
-    lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], taxasDaOperacao)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
