@@ -804,12 +804,30 @@ describe('cnab-file', (): void => {
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigoPercentual)).toBe(CnabTipoDeDesconto.PERCENTUAL)
   })
 
-  it('given banco do brasil cnab400 file with a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', (): void => {
+  it.each([
+    {
+      comando: '01',
+      descricao: 'registro de títulos'
+    },
+    {
+      comando: '31',
+      descricao: 'conceder desconto'
+    },
+    {
+      comando: '33',
+      descricao: 'retificar dados da concessão de desconto'
+    },
+    {
+      comando: '34',
+      descricao: 'alterar data para concessão de desconto'
+    }
+  ])('given banco do brasil cnab400 file with comando $comando ($descricao) and a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', ({ comando }): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
     const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], [109, 110], comando)
     lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 179], dataDeDesconto)
     lines[registro7Index] = replaceLineRange(lines[registro7Index], [180, 192], valorDeDesconto)
     const cnabFile = CnabFile.fromLines(lines)
