@@ -9,10 +9,10 @@ export class ComandoBoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB400
-  private static readonly DESCONTO_1_COMANDOS = ['01', '31', '33', '34']
-  private static readonly COMANDO_DE_REGISTRO = '01'
-  private static readonly VENDOR_MODALIDADE = '08VDR'
-  private static readonly MODALIDADE_RANGE: [number, number] = [102, 106]
+  private readonly DESCONTO_1_COMANDOS = ['01', '31', '33', '34']
+  private readonly COMANDO_DE_REGISTRO = '01'
+  private readonly VENDOR_MODALIDADE = '08VDR'
+  private readonly MODALIDADE_RANGE: [number, number] = [102, 106]
   readonly fieldKey = 'comando'
   readonly range: [number, number] = [109, 110]
   protected readonly recordType: string = '7'
@@ -23,10 +23,10 @@ export class ComandoBoletoField extends CnabField<string> {
 
   hasDesconto1(): boolean {
     const comando = this.value
-    if (comando == null || !ComandoBoletoField.DESCONTO_1_COMANDOS.includes(comando)) {
+    if (comando == null || !this.DESCONTO_1_COMANDOS.includes(comando)) {
       return false
     }
-    const isVendor = comando == ComandoBoletoField.COMANDO_DE_REGISTRO && this.extractRange(ComandoBoletoField.MODALIDADE_RANGE) == ComandoBoletoField.VENDOR_MODALIDADE
+    const isVendor = comando == this.COMANDO_DE_REGISTRO && this.extractRange(this.MODALIDADE_RANGE) == this.VENDOR_MODALIDADE
     return !isVendor
   }
 
