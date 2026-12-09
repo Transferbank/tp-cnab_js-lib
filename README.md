@@ -131,7 +131,6 @@ Biblioteca TypeScript para leitura e validação de arquivos de remessa CNAB 240
 | Sicredi                 |    ✅    |    ✅    |
 
 - ✅ Suportado: o arquivo é validado e lido.
-- ❌ Não reconhecido: bancos e formatos fora desta tabela. `openCnabFile` lança exceções para cada caso (veja [Exceções](#exceções)).
 
 ## Campos de boleto
 
@@ -533,29 +532,3 @@ class DescontoBoletoField extends CnabField<number> {
 ```
 
 No exemplo, o desconto só é validado e lido quando o boleto tem data de emissão.
-
-### Tratando erros de validação
-
-Todo erro implementa `CnabValidationError`, com `errorType` (`'line'` ou `'field'`), `lineNumber` (começando em 0) e `message`. Erros de campo (`CnabFieldValidationError`) também trazem `fieldKey`, `fieldLabel` (ex: `'Nome do sacado'`) e `range`.
-
-```ts
-import { CnabFieldValidationError } from '@fx55/cnab-lib-ts'
-
-for (const error of result.errors) {
-  if (error instanceof CnabFieldValidationError) {
-    console.log(error.fieldKey, error.fieldLabel, error.message)
-  }
-}
-```
-
-### Exceções
-
-Problemas que impedem o processamento do arquivo lançam exceções que estendem `CnabException`:
-
-| Exceção                               | Quando                                            |
-| ------------------------------------- | ------------------------------------------------- |
-| `CnabMinimumLinesNotReachedException` | O arquivo tem menos de 3 linhas                   |
-| `CnabFormatNotRecognizedException`    | A primeira linha não tem 240 nem 400 caracteres   |
-| `CnabBankCodeNotFoundException`       | O código do banco no header não é reconhecido     |
-| `CnabBankSchemaNotFoundException`     | O banco não tem suporte para o formato do arquivo |
-| `CnabInvalidFileException`            | `read()` em um arquivo que não passa na validação |

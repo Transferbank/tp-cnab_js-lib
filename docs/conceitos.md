@@ -21,9 +21,20 @@ Cada linha do arquivo é um **registro**. O tipo do registro diz o que a linha t
 
 No CNAB 240, os registros de boleto se dividem em **segmentos**, identificados por uma letra na posição 14. Cada segmento traz uma parte do boleto: o segmento P traz o título, como o valor e o vencimento, e o segmento Q traz o sacado, como o nome e o endereço.
 
+## Cabeçalho e fechamento
+
+- **Cabeçalho (header):** a primeira linha do arquivo, com os dados do banco e de quem envia o arquivo. Tem o tipo de registro `0`.
+- **Fechamento (trailer):** a última linha do arquivo, que fecha o arquivo. Tem o tipo de registro `9`.
+
+Nos manuais, essas linhas aparecem como header e trailer.
+
+No CNAB 240, os boletos ficam dentro de **lotes**, e cada lote também tem o próprio cabeçalho, com o tipo `1`, e o próprio fechamento, com o tipo `5`.
+
 ## Boleto
 
 Um boleto ocupa mais de uma linha: no CNAB 240, os segmentos P, Q e outros; no CNAB 400, o registro do boleto e os registros que o complementam, conforme o banco. A lib junta essas linhas e entrega cada boleto inteiro. Por isso, `boletoCount` conta boletos, e não linhas.
+
+Nos manuais, o boleto também é chamado de **título**. Por isso, alguns campos levam esse nome, como `valor_do_titulo` e `especie_do_titulo`.
 
 ## Campo e chave
 
@@ -37,3 +48,10 @@ Sacado é quem paga o boleto, o mesmo que pagador. Circulares do Banco Central t
 
 Um campo **opcional** pode vir vazio: a lib só valida o campo quando ele vem preenchido. 
 Um campo **obrigatório** precisa vir preenchido: vazio, ele é um erro de validação. A [referência dos campos](referencia/campos/README.md) diz quais são opcionais em cada banco e formato.
+
+## Campo lido por padrão e campo extra
+
+- **Campo lido por padrão:** aparece em toda leitura, sem configuração, como `nome_do_sacado` e `valor_do_titulo`.
+- **Campo extra:** só é validado e lido quando passado a `validate` e a `read`. A lib traz listas prontas de campos extras, como `CNAB_EMAIL_FIELDS` e `CNAB_TELEFONE_FIELDS`, e quem usa a lib também pode escrever os seus.
+
+Como usar os campos extras está no guia [Campos extras](guia/03-campos-extras.md).
