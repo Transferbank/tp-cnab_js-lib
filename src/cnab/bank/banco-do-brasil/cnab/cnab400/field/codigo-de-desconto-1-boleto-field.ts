@@ -5,12 +5,12 @@ import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
 import { ComandoBoletoField, DescontoRangeContent } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import { BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO } from '@cnab/bank/cnab-tipo-de-desconto-tables'
 
 export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1BoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
   static readonly format = CnabFormat.CNAB400
   private readonly ESPECIES_WITHOUT_DESCONTO = ['31', '32']
-  private readonly DESCONTO_POR_DIA_CODIGO = '777777'
   private readonly WITHOUT_CODIGO = ''
   readonly range: [number, number] = [174, 179]
   protected readonly recordType: string = '7'
@@ -37,6 +37,6 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
 
   protected extractRawValue(): string {
     const rawValue = super.extractRawValue()
-    return rawValue == this.DESCONTO_POR_DIA_CODIGO ? rawValue : this.WITHOUT_CODIGO
+    return rawValue == BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO ? rawValue : this.WITHOUT_CODIGO
   }
 }
