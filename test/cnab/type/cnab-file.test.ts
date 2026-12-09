@@ -1018,7 +1018,7 @@ describe('cnab-file', (): void => {
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
-  it('given itau cnab240 file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
+  it('given itau cnab240 file, which has no codigo de desconto, with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
     // Given
     const dataDeDesconto2 = '10122026'
     const valorDeDesconto2 = '000000000001550'
@@ -1350,7 +1350,7 @@ describe('cnab-file', (): void => {
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
-  it('given santander cnab400 file with a valor in the desconto 2 positions and no desconto 2 date when reading with CNAB_DESCONTOS_2_E_3_FIELDS then does not read the abatimento as desconto 2', (): void => {
+  it('given santander cnab400 file with a valor at the desconto 2 positions and no data de desconto 2 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then treats the valor as abatimento and does not read a desconto 2', (): void => {
     // Given
     const semData = '000000'
     const valorDoAbatimento = '0000000001550'
