@@ -968,12 +968,27 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    'bradesco/cnab240/bradesco_cnab_240.txt',
-    'caixa/cnab240/caixa_cnab_240.txt',
-    'santander/cnab240/santander_cnab_240.txt',
-    'sicoob/cnab240/sicoob_cnab_240.txt',
-    'sicredi/cnab240/sicredi_cnab_240.txt'
-  ])('given document file %s with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the codigo, data and valor of both descontos', (examplePath: string): void => {
+    {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+    },
+    {
+      bank: 'caixa cnab240',
+      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+    },
+    {
+      bank: 'santander cnab240',
+      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+    },
+    {
+      bank: 'sicoob cnab240',
+      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+    },
+    {
+      bank: 'sicredi cnab240',
+      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+    }
+  ])('given $bank file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the codigo, data and valor of both descontos', ({ examplePath }): void => {
     // Given
     const codigoDeDesconto2 = '1'
     const codigoDeDesconto3 = '2'
