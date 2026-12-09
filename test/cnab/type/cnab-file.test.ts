@@ -27,6 +27,11 @@ import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
 import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
 import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/fields'
 import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import * as Cnab240 from '@cnab/field/cnab240/fields'
+import * as Cnab400 from '@cnab/field/cnab400/fields'
+import * as Bradesco240 from '@cnab/bank/bradesco/cnab/cnab240/field/fields'
+import * as Caixa400 from '@cnab/bank/caixa/cnab/cnab400/field/fields'
+import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/fields'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function openExample(examplePath: string): CnabFile {
@@ -119,6 +124,22 @@ function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, co
   lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoDeDesconto1)
   lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField), codigoDeDesconto2)
   lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField), codigoDeDesconto3)
+  return lines
+}
+
+function cnab240WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), examplePath))
+  const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.ValorDeDesconto1BoletoField), valorDeDesconto)
+  return lines
+}
+
+function cnab400WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), examplePath))
+  const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.ValorDeDesconto1BoletoField), valorDeDesconto)
   return lines
 }
 
@@ -330,7 +351,8 @@ describe('cnab-file', (): void => {
         especie_do_titulo: '01',
         juros: 6.76,
         codigo_de_multa: '2',
-        multa: 2.7
+        multa: 2.7,
+        data_de_desconto_1: new Date(2026, 6, 6)
       }
     })
 
@@ -791,16 +813,39 @@ describe('cnab-file', (): void => {
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
-  it('given banco do brasil cnab240 file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', (): void => {
+  it.each([
+    {
+      bank: 'banco do brasil cnab240',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'
+    },
+    {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+    },
+    {
+      bank: 'caixa cnab240',
+      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+    },
+    {
+      bank: 'santander cnab240',
+      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+    },
+    {
+      bank: 'sicoob cnab240',
+      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+    },
+    {
+      bank: 'sicredi cnab240',
+      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+    }
+  ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath }): void => {
     // Given
     const codigoPercentual = '2'
     const dataDeDesconto = '10122026'
     const valorDeDesconto = '000000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const lines = cnab240WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoPercentual)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.DataDeDesconto1BoletoField), dataDeDesconto)
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField), valorDeDesconto)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.CodigoDeDesconto1BoletoField), codigoPercentual)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -813,6 +858,197 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
     expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigoPercentual)).toBe(CnabTipoDeDesconto.PERCENTUAL)
+  })
+
+  it('given itau cnab240 file, which has no codigo de desconto, with a desconto 1 when reading then reads the data and valor and resolves the tipo as valor fixo', (): void => {
+    // Given
+    const dataDeDesconto = '10122026'
+    const valorDeDesconto = '000000000001550'
+    const cnabFile = CnabFile.fromLines(cnab240WithDesconto1Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto, valorDeDesconto))
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields).not.toHaveProperty('codigo_de_desconto_1')
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, null)).toBe(CnabTipoDeDesconto.VALOR_FIXO)
+  })
+
+  it.each([
+    {
+      bank: 'bradesco cnab400',
+      examplePath: 'bradesco/cnab400/bradesco_cnab_400.txt'
+    },
+    {
+      bank: 'itau cnab400',
+      examplePath: 'itau/cnab400/ITAU_cnab_400.REM'
+    },
+    {
+      bank: 'santander cnab400',
+      examplePath: 'santander/cnab400/santander_cnab_400.REM'
+    },
+    {
+      bank: 'sicoob cnab400',
+      examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM'
+    }
+  ])('given $bank file with a desconto 1 without codigo de desconto when reading then reads the data and valor and resolves the tipo as valor fixo', ({ examplePath }): void => {
+    // Given
+    const dataDeDesconto = '101226'
+    const valorDeDesconto = '0000000001550'
+    const cnabFile = CnabFile.fromLines(cnab400WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto))
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields).not.toHaveProperty('codigo_de_desconto_1')
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, null)).toBe(CnabTipoDeDesconto.VALOR_FIXO)
+  })
+
+  it.each([
+    {
+      bank: 'caixa cnab400',
+      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      codigoRange: getFieldRange(Caixa400.CodigoDeDesconto1BoletoField),
+      codigoPercentual: '2'
+    },
+    {
+      bank: 'sicredi cnab400',
+      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      codigoRange: getFieldRange(Sicredi400.CodigoDeDesconto1BoletoField),
+      codigoPercentual: 'B'
+    }
+  ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath, codigoRange, codigoPercentual }): void => {
+    // Given
+    const dataDeDesconto = '101226'
+    const valorDeDesconto = '0000000001550'
+    const lines = cnab400WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
+    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+    lines[registro1Index] = replaceLineRange(lines[registro1Index], codigoRange, codigoPercentual)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(codigoPercentual)
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigoPercentual)).toBe(CnabTipoDeDesconto.PERCENTUAL)
+  })
+
+  it.each([
+    {
+      instrucao: 'primeira',
+      instrucaoRange: [157, 158] as [number, number]
+    },
+    {
+      instrucao: 'segunda',
+      instrucaoRange: [159, 160] as [number, number]
+    }
+  ])('given itau cnab400 file with instrução 30 (desconto por dia) as its $instrucao instrução de cobrança when reading then reads codigo de desconto 30 and resolves the tipo as valor por antecipação', ({ instrucaoRange }): void => {
+    // Given
+    const descontoPorDia = '30'
+    const dataDeDesconto = '101226'
+    const valorPorDia = '0000000001550'
+    const lines = cnab400WithDesconto1Stub('itau/cnab400/ITAU_cnab_400.REM', dataDeDesconto, valorPorDia)
+    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+    lines[registro1Index] = replaceLineRange(lines[registro1Index], instrucaoRange, descontoPorDia)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(descontoPorDia)
+    expect(boleto.fields.data_de_desconto_1).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
+    expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, descontoPorDia)).toBe(CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO)
+  })
+
+  it.each([
+    {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      codigoField: Bradesco240.CodigoDeDesconto1BoletoField,
+      codigo: '5'
+    },
+    {
+      bank: 'caixa cnab400',
+      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      codigoField: Caixa400.CodigoDeDesconto1BoletoField,
+      codigo: '3'
+    }
+  ])('given $bank file with codigo de desconto $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
+    // Given
+    const range = getFieldRange(codigoField)
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+    const boleto = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_1).toBe(codigo)
+  })
+
+  it.each([
+    {
+      bank: 'banco do brasil cnab240',
+      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      isCodeLine: isSegmentoP,
+      codigoField: BancoDoBrasil240.CodigoDeDesconto1BoletoField,
+      codigo: '5'
+    },
+    {
+      bank: 'sicredi cnab400',
+      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      isCodeLine: isRegistro1,
+      codigoField: Sicredi400.CodigoDeDesconto1BoletoField,
+      codigo: '3'
+    }
+  ])('given $bank file with codigo de desconto $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
+    // Given
+    const range = getFieldRange(codigoField)
+    const lines = readExampleLines(path.join(resPath(), examplePath))
+    const codeLineIndex = lines.findIndex(isCodeLine)
+    lines[codeLineIndex] = replaceLineRange(lines[codeLineIndex], range, codigo)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true)
+
+    // Then
+    expect(result).toEqual({
+      isValid: false,
+      errors: [
+        new CnabGenericFieldError({
+          message: `Campo código de desconto inválido: código ${codigo} não existe na tabela do banco`,
+          lineNumber: codeLineIndex,
+          fieldKey: 'codigo_de_desconto_1',
+          range
+        })
+      ]
+    })
+    expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
   it.each([

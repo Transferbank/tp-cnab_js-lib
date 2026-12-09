@@ -1,4 +1,5 @@
 export { CodigoDeMultaBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/codigo-de-multa-boleto-field'
+export { DataDeDesconto1BoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/data-de-desconto-1-boleto-field'
 export { EspecieDoTituloBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/especie-do-titulo-boleto-field'
 export { JurosBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/juros-boleto-field'
 export { MultaBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/multa-boleto-field'
@@ -7,3 +8,4 @@ export { ParcelaBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/parce
 export { SeuNumeroBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/seu-numero-boleto-field'
 export { TotalDeParcelasBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/total-de-parcelas-boleto-field'
 export { UsoDaEmpresaBoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/uso-da-empresa-boleto-field'
+export { ValorDeDesconto1BoletoField } from '@cnab/bank/bradesco/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
