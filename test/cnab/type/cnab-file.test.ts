@@ -850,7 +850,7 @@ describe('cnab-file', (): void => {
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, '777777')).toBe(CnabTipoDeDesconto.VALOR_POR_ANTECIPACAO)
   })
 
-  it('given banco do brasil cnab400 file with comando 35 when reading then does not read the multa held in the desconto positions as desconto', (): void => {
+  it('given banco do brasil cnab400 file with comando 35 (cobrar multa) when reading then ignores the multa held in the desconto positions', (): void => {
     // Given
     const comandoDeMulta = '35'
     const codigoDeMulta = '1'
