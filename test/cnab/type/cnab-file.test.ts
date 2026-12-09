@@ -155,6 +155,14 @@ function cnab240WithDescontos2E3Stub(examplePath: string, dataDeDesconto2: strin
   return lines
 }
 
+function santander400WithDesconto2Stub(dataDeDesconto2: string, valorDeDesconto2: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/santander_cnab_400.REM'))
+  const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.DataDeDesconto2BoletoField), dataDeDesconto2)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.ValorDeDesconto2BoletoField), valorDeDesconto2)
+  return lines
+}
+
 function createFileFromPath(filePath: string): File {
   const buffer = fs.readFileSync(filePath)
   const blob = new Blob([buffer])
@@ -1313,11 +1321,7 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto2 = '101226'
     const valorDeDesconto2 = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/santander_cnab_400.REM'))
-    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.DataDeDesconto2BoletoField), dataDeDesconto2)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.ValorDeDesconto2BoletoField), valorDeDesconto2)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(santander400WithDesconto2Stub(dataDeDesconto2, valorDeDesconto2))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -1335,11 +1339,7 @@ describe('cnab-file', (): void => {
     // Given
     const semData = '000000'
     const valorDoAbatimento = '0000000001550'
-    const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/santander_cnab_400.REM'))
-    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.DataDeDesconto2BoletoField), semData)
-    lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.ValorDeDesconto2BoletoField), valorDoAbatimento)
-    const cnabFile = CnabFile.fromLines(lines)
+    const cnabFile = CnabFile.fromLines(santander400WithDesconto2Stub(semData, valorDoAbatimento))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
