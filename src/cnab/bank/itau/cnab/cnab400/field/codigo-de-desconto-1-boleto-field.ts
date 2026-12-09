@@ -8,12 +8,13 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
   private readonly DESCONTO_POR_DIA_INSTRUCAO = '30'
   private readonly PRIMEIRA_INSTRUCAO_RANGE: [number, number] = [157, 158]
   private readonly SEGUNDA_INSTRUCAO_RANGE: [number, number] = [159, 160]
+  private readonly WITHOUT_CODIGO = ''
   readonly range: [number, number] = [157, 160]
 
   protected extractRawValue(): string {
     const primeiraInstrucao = this.extractRange(this.PRIMEIRA_INSTRUCAO_RANGE)
     const segundaInstrucao = this.extractRange(this.SEGUNDA_INSTRUCAO_RANGE)
     const hasDescontoPorDia = primeiraInstrucao == this.DESCONTO_POR_DIA_INSTRUCAO || segundaInstrucao == this.DESCONTO_POR_DIA_INSTRUCAO
-    return hasDescontoPorDia ? this.DESCONTO_POR_DIA_INSTRUCAO : ''
+    return hasDescontoPorDia ? this.DESCONTO_POR_DIA_INSTRUCAO : this.WITHOUT_CODIGO
   }
 }
