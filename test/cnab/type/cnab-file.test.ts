@@ -30,7 +30,9 @@ import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/
 import * as Cnab240 from '@cnab/field/cnab240/fields'
 import * as Cnab400 from '@cnab/field/cnab400/fields'
 import * as Bradesco240 from '@cnab/bank/bradesco/cnab/cnab240/field/fields'
+import * as Bradesco400 from '@cnab/bank/bradesco/cnab/cnab400/field/fields'
 import * as Caixa400 from '@cnab/bank/caixa/cnab/cnab400/field/fields'
+import * as Santander400 from '@cnab/bank/santander/cnab/cnab400/field/fields'
 import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/fields'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
@@ -140,6 +142,24 @@ function cnab400WithDesconto1Stub(examplePath: string, dataDeDesconto: string, v
   const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
   lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.DataDeDesconto1BoletoField), dataDeDesconto)
   lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.ValorDeDesconto1BoletoField), valorDeDesconto)
+  return lines
+}
+
+function cnab240WithDescontos2E3Stub(examplePath: string, dataDeDesconto2: string, valorDeDesconto2: string, dataDeDesconto3: string, valorDeDesconto3: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), examplePath))
+  const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.DataDeDesconto2BoletoField), dataDeDesconto2)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.ValorDeDesconto2BoletoField), valorDeDesconto2)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.DataDeDesconto3BoletoField), dataDeDesconto3)
+  lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.ValorDeDesconto3BoletoField), valorDeDesconto3)
+  return lines
+}
+
+function santander400WithDesconto2Stub(dataDeDesconto2: string, valorDeDesconto2: string): string[] {
+  const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/santander_cnab_400.REM'))
+  const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.DataDeDesconto2BoletoField), dataDeDesconto2)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.ValorDeDesconto2BoletoField), valorDeDesconto2)
   return lines
 }
 
@@ -949,6 +969,137 @@ describe('cnab-file', (): void => {
 
   it.each([
     {
+      bank: 'bradesco cnab240',
+      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+    },
+    {
+      bank: 'caixa cnab240',
+      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+    },
+    {
+      bank: 'santander cnab240',
+      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+    },
+    {
+      bank: 'sicoob cnab240',
+      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+    },
+    {
+      bank: 'sicredi cnab240',
+      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+    }
+  ])('given $bank file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the codigo, data and valor of both descontos', ({ examplePath }): void => {
+    // Given
+    const codigoDeDesconto2 = '1'
+    const codigoDeDesconto3 = '2'
+    const dataDeDesconto2 = '10122026'
+    const valorDeDesconto2 = '000000000001550'
+    const dataDeDesconto3 = '12122026'
+    const valorDeDesconto3 = '000000000000300'
+    const lines = cnab240WithDescontos2E3Stub(examplePath, dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3)
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto2BoletoField), codigoDeDesconto2)
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto3BoletoField), codigoDeDesconto3)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_2).toBe(codigoDeDesconto2)
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boleto.fields.codigo_de_desconto_3).toBe(codigoDeDesconto3)
+    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boleto.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given itau cnab240 file, which has no codigo de desconto, with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
+    // Given
+    const dataDeDesconto2 = '10122026'
+    const valorDeDesconto2 = '000000000001550'
+    const dataDeDesconto3 = '12122026'
+    const valorDeDesconto3 = '000000000000300'
+    const cnabFile = CnabFile.fromLines(cnab240WithDescontos2E3Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3))
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boletoWithSegmentoR = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[1]
+    const boletoWithSegmentoRWithoutExtraFields = cnabFile.read().boletos[1]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boletoWithSegmentoR.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boletoWithSegmentoR.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boletoWithSegmentoR.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boletoWithSegmentoR.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithSegmentoRWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given bradesco cnab400 file with descontos 2 and 3 in the registro 2 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
+    // Given
+    const dataDeDesconto2 = '101226'
+    const valorDeDesconto2 = '0000000001550'
+    const dataDeDesconto3 = '121226'
+    const valorDeDesconto3 = '0000000000300'
+    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab400/bradesco_cnab_400.txt'))
+    const registro2Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '2'))
+    lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.DataDeDesconto2BoletoField), dataDeDesconto2)
+    lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.ValorDeDesconto2BoletoField), valorDeDesconto2)
+    lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.DataDeDesconto3BoletoField), dataDeDesconto3)
+    lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.ValorDeDesconto3BoletoField), valorDeDesconto3)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boleto.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given sicredi cnab400 file with descontos 2 and 3 in a registro 7 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
+    // Given
+    const dataDeDesconto2 = '101226'
+    const valorDeDesconto2 = '0000000001550'
+    const dataDeDesconto3 = '121226'
+    const valorDeDesconto3 = '0000000000300'
+    let registro7Descontos = '7' + ' '.repeat(399)
+    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.DataDeDesconto2BoletoField), dataDeDesconto2)
+    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto2BoletoField), valorDeDesconto2)
+    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.DataDeDesconto3BoletoField), dataDeDesconto3)
+    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto3BoletoField), valorDeDesconto3)
+    const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab400/sicredi_cnab_400.REM'))
+    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
+    lines.splice(registro1Index + 1, 0, registro7Descontos)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boleto.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it.each([
+    {
       instrucao: 'primeira',
       instrucaoRange: [157, 158] as [number, number]
     },
@@ -1179,6 +1330,40 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
     expect(boleto.fields.valor_de_desconto_3).toBe(3)
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given santander cnab400 file with a dated desconto 2 in the registro 1 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of the desconto 2', (): void => {
+    // Given
+    const dataDeDesconto2 = '101226'
+    const valorDeDesconto2 = '0000000001550'
+    const cnabFile = CnabFile.fromLines(santander400WithDesconto2Stub(dataDeDesconto2, valorDeDesconto2))
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
+  it('given santander cnab400 file with a valor at the desconto 2 positions and no data de desconto 2 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then treats the valor as abatimento and does not read a desconto 2', (): void => {
+    // Given
+    const semData = '000000'
+    const valorDoAbatimento = '0000000001550'
+    const cnabFile = CnabFile.fromLines(santander400WithDesconto2Stub(semData, valorDoAbatimento))
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields).not.toHaveProperty('data_de_desconto_2')
+    expect(boleto.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it('given banco do brasil cnab400 file with descontos 2 and 3 in a registro 5 of service type 07 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads both descontos', (): void => {

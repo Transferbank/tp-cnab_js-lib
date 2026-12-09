@@ -6,12 +6,6 @@ import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { CodigoDeDesconto1BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-1-boleto-field'
-import { CodigoDeDesconto2BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-2-boleto-field'
-import { CodigoDeDesconto3BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-3-boleto-field'
-import { DataDeDesconto2BoletoField } from '@cnab/field/cnab240/data-de-desconto-2-boleto-field'
-import { DataDeDesconto3BoletoField } from '@cnab/field/cnab240/data-de-desconto-3-boleto-field'
-import { ValorDeDesconto2BoletoField } from '@cnab/field/cnab240/valor-de-desconto-2-boleto-field'
-import { ValorDeDesconto3BoletoField } from '@cnab/field/cnab240/valor-de-desconto-3-boleto-field'
 
 class SantanderCodigoDeDesconto1BoletoField extends CodigoDeDesconto1BoletoField {
   static readonly bank = CnabBank.SANTANDER
@@ -59,41 +53,5 @@ describe('desconto fields of CNAB 240', (): void => {
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
     expect(field.value).toBeNull()
-  })
-
-  it('given a segment R with descontos 2 and 3 when reading then reads each one from its own positions', (): void => {
-    // Given
-    const segmentoR = findFirstCnab240SegmentLine(exampleLines(), 'R')
-    assert(segmentoR != null, 'Linha não encontrada')
-    const descontoValues: Array<[[number, number], string]> = [
-      [[18, 18], '3'],
-      [[19, 26], '10122026'],
-      [[27, 41], '000000000001550'],
-      [[42, 42], '4'],
-      [[43, 50], '12122026'],
-      [[51, 65], '000000000000300']
-    ]
-    const line = descontoValues.reduce((filledLine, [range, value]) => replaceLineRange(filledLine, range, value), segmentoR)
-
-    // When
-    const descontos = {
-      codigo2: new CodigoDeDesconto2BoletoField(line, 4).value,
-      data2: new DataDeDesconto2BoletoField(line, 4).value,
-      valor2: new ValorDeDesconto2BoletoField(line, 4).value,
-      codigo3: new CodigoDeDesconto3BoletoField(line, 4).value,
-      data3: new DataDeDesconto3BoletoField(line, 4).value,
-      valor3: new ValorDeDesconto3BoletoField(line, 4).value
-    }
-
-    // Then
-    expect(descontos).toEqual({
-      codigo2: '3',
-      data2: new Date(2026, 11, 10),
-      valor2: 15.5,
-      codigo3: '4',
-      data3: new Date(2026, 11, 12),
-      valor3: 3
-    })
-    expect(new ValorDeDesconto2BoletoField(segmentoP(), 2).shouldValidate()).toBe(false)
   })
 })
