@@ -860,7 +860,7 @@ describe('cnab-file', (): void => {
     expect(getTipoDeDesconto(cnabFile.bank, cnabFile.format, codigoPercentual)).toBe(CnabTipoDeDesconto.PERCENTUAL)
   })
 
-  it('given itau cnab240 file with a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', (): void => {
+  it('given itau cnab240 file, which has no codigo de desconto, with a desconto 1 when reading then reads the data and valor and resolves the tipo as valor fixo', (): void => {
     // Given
     const dataDeDesconto = '10122026'
     const valorDeDesconto = '000000000001550'
@@ -895,7 +895,7 @@ describe('cnab-file', (): void => {
       bank: 'sicoob cnab400',
       examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM'
     }
-  ])('given $bank file with a desconto 1 when reading then reads the data and valor of the desconto as valor fixo', ({ examplePath }): void => {
+  ])('given $bank file with a desconto 1 without codigo de desconto when reading then reads the data and valor and resolves the tipo as valor fixo', ({ examplePath }): void => {
     // Given
     const dataDeDesconto = '101226'
     const valorDeDesconto = '0000000001550'
@@ -949,14 +949,14 @@ describe('cnab-file', (): void => {
 
   it.each([
     {
-      instrucao: 'first',
+      instrucao: 'primeira',
       instrucaoRange: [157, 158] as [number, number]
     },
     {
-      instrucao: 'second',
+      instrucao: 'segunda',
       instrucaoRange: [159, 160] as [number, number]
     }
-  ])('given itau cnab400 file with instrução 30 in the $instrucao instrução when reading then reads a desconto per day of antecipação', ({ instrucaoRange }): void => {
+  ])('given itau cnab400 file with instrução 30 (desconto por dia) as its $instrucao instrução de cobrança when reading then reads codigo de desconto 30 and resolves the tipo as valor por antecipação', ({ instrucaoRange }): void => {
     // Given
     const descontoPorDia = '30'
     const dataDeDesconto = '101226'
