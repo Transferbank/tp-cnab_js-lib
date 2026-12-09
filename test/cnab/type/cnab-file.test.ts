@@ -969,7 +969,11 @@ describe('cnab-file', (): void => {
     // Given
     const codigoDeDesconto2 = '1'
     const codigoDeDesconto3 = '2'
-    const lines = cnab240WithDescontos2E3Stub(examplePath, '10122026', '000000000001550', '12122026', '000000000000300')
+    const dataDeDesconto2 = '10122026'
+    const valorDeDesconto2 = '000000000001550'
+    const dataDeDesconto3 = '12122026'
+    const valorDeDesconto3 = '000000000000300'
+    const lines = cnab240WithDescontos2E3Stub(examplePath, dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3)
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto2BoletoField), codigoDeDesconto2)
     lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto3BoletoField), codigoDeDesconto3)
@@ -993,7 +997,11 @@ describe('cnab-file', (): void => {
 
   it('given itau cnab240 file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
     // Given
-    const cnabFile = CnabFile.fromLines(cnab240WithDescontos2E3Stub('itau/cnab240/itau_cnab_240.txt', '10122026', '000000000001550', '12122026', '000000000000300'))
+    const dataDeDesconto2 = '10122026'
+    const valorDeDesconto2 = '000000000001550'
+    const dataDeDesconto3 = '12122026'
+    const valorDeDesconto3 = '000000000000300'
+    const cnabFile = CnabFile.fromLines(cnab240WithDescontos2E3Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
