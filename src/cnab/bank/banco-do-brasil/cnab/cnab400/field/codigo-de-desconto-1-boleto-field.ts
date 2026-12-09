@@ -11,6 +11,7 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
   static readonly format = CnabFormat.CNAB400
   private readonly ESPECIES_WITHOUT_DESCONTO = ['31', '32']
   private readonly DESCONTO_POR_DIA_CODIGO = '777777'
+  private readonly WITHOUT_CODIGO = ''
   readonly range: [number, number] = [174, 179]
   protected readonly recordType: string = '7'
 
@@ -36,6 +37,6 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
 
   protected extractRawValue(): string {
     const rawValue = super.extractRawValue()
-    return rawValue == this.DESCONTO_POR_DIA_CODIGO ? rawValue : ''
+    return rawValue == this.DESCONTO_POR_DIA_CODIGO ? rawValue : this.WITHOUT_CODIGO
   }
 }
