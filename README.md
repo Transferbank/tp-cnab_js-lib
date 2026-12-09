@@ -12,6 +12,13 @@ O resultado costuma ser o mesmo: um leitor diferente para cada banco, horas lend
 
 A lib foi criada para tirar esse peso de quem integra. Ela conhece os manuais de cada banco e entrega qualquer arquivo do mesmo jeito: os mesmos campos, os mesmos tipos e os mesmos erros, seja qual for o banco de origem. Você lê um arquivo, e não um manual.
 
+## Arquivos suportados
+
+| Arquivo | Leitura e validação | Escrita |
+| ------- | :-----------------: | :-----: |
+| Remessa |         ✅          |   ❌    |
+| Retorno | em desenvolvimento  |   ❌    |
+
 ## Bancos suportados
 
 | Banco                   | CNAB 240 | CNAB 400 |
