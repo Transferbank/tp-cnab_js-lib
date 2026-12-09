@@ -27,14 +27,11 @@ import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
 import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
 import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/fields'
 import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
-import { CodigoDeDesconto1BoletoField as Cnab240CodigoDeDesconto1BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-1-boleto-field'
-import { DataDeDesconto1BoletoField as Cnab240DataDeDesconto1BoletoField } from '@cnab/field/cnab240/data-de-desconto-1-boleto-field'
-import { ValorDeDesconto1BoletoField as Cnab240ValorDeDesconto1BoletoField } from '@cnab/field/cnab240/valor-de-desconto-1-boleto-field'
-import { DataDeDesconto1BoletoField as Cnab400DataDeDesconto1BoletoField } from '@cnab/field/cnab400/data-de-desconto-1-boleto-field'
-import { ValorDeDesconto1BoletoField as Cnab400ValorDeDesconto1BoletoField } from '@cnab/field/cnab400/valor-de-desconto-1-boleto-field'
-import { CodigoDeDesconto1BoletoField as BradescoCodigoDeDesconto1BoletoField } from '@cnab/bank/bradesco/cnab/cnab240/field/codigo-de-desconto-1-boleto-field'
-import { CodigoDeDesconto1BoletoField as CaixaCodigoDeDesconto1BoletoField } from '@cnab/bank/caixa/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
-import { CodigoDeDesconto1BoletoField as SicrediCodigoDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
+import * as Cnab240 from '@cnab/field/cnab240/fields'
+import * as Cnab400 from '@cnab/field/cnab400/fields'
+import * as Bradesco240 from '@cnab/bank/bradesco/cnab/cnab240/field/fields'
+import * as Caixa400 from '@cnab/bank/caixa/cnab/cnab400/field/fields'
+import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/fields'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function openExample(examplePath: string): CnabFile {
@@ -133,16 +130,16 @@ function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, co
 function cnab240WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
   const lines = readExampleLines(path.join(resPath(), examplePath))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240DataDeDesconto1BoletoField), dataDeDesconto)
-  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240ValorDeDesconto1BoletoField), valorDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.ValorDeDesconto1BoletoField), valorDeDesconto)
   return lines
 }
 
 function cnab400WithDesconto1Stub(examplePath: string, dataDeDesconto: string, valorDeDesconto: string): string[] {
   const lines = readExampleLines(path.join(resPath(), examplePath))
   const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400DataDeDesconto1BoletoField), dataDeDesconto)
-  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400ValorDeDesconto1BoletoField), valorDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.DataDeDesconto1BoletoField), dataDeDesconto)
+  lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Cnab400.ValorDeDesconto1BoletoField), valorDeDesconto)
   return lines
 }
 
@@ -848,7 +845,7 @@ describe('cnab-file', (): void => {
     const valorDeDesconto = '000000000001550'
     const lines = cnab240WithDesconto1Stub(examplePath, dataDeDesconto, valorDeDesconto)
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
-    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240CodigoDeDesconto1BoletoField), codigoPercentual)
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.CodigoDeDesconto1BoletoField), codigoPercentual)
     const cnabFile = CnabFile.fromLines(lines)
 
     // When
@@ -920,13 +917,13 @@ describe('cnab-file', (): void => {
     {
       bank: 'caixa cnab400',
       examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
-      codigoRange: getFieldRange(CaixaCodigoDeDesconto1BoletoField),
+      codigoRange: getFieldRange(Caixa400.CodigoDeDesconto1BoletoField),
       codigoPercentual: '2'
     },
     {
       bank: 'sicredi cnab400',
       examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
-      codigoRange: getFieldRange(SicrediCodigoDeDesconto1BoletoField),
+      codigoRange: getFieldRange(Sicredi400.CodigoDeDesconto1BoletoField),
       codigoPercentual: 'B'
     }
   ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath, codigoRange, codigoPercentual }): void => {
@@ -986,14 +983,14 @@ describe('cnab-file', (): void => {
       bank: 'bradesco cnab240',
       examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt',
       isCodeLine: isSegmentoP,
-      codigoField: BradescoCodigoDeDesconto1BoletoField,
+      codigoField: Bradesco240.CodigoDeDesconto1BoletoField,
       codigo: '5'
     },
     {
       bank: 'caixa cnab400',
       examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
       isCodeLine: isRegistro1,
-      codigoField: CaixaCodigoDeDesconto1BoletoField,
+      codigoField: Caixa400.CodigoDeDesconto1BoletoField,
       codigo: '3'
     }
   ])('given $bank file with codigo de desconto $codigo when validating then accepts the code from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
@@ -1025,7 +1022,7 @@ describe('cnab-file', (): void => {
       bank: 'sicredi cnab400',
       examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
       isCodeLine: isRegistro1,
-      codigoField: SicrediCodigoDeDesconto1BoletoField,
+      codigoField: Sicredi400.CodigoDeDesconto1BoletoField,
       codigo: '3'
     }
   ])('given $bank file with codigo de desconto $codigo when validating then rejects the code missing from its bank table', ({ examplePath, isCodeLine, codigoField, codigo }): void => {
