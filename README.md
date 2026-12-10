@@ -70,7 +70,8 @@ for (const boleto of cnabFile.read().boletos) {
 - Guia, para quem vai usar a lib:
   1. [Primeiros passos](docs/guia/01-primeiros-passos.md): abrir, validar e ler um arquivo.
   2. [Validando arquivos](docs/guia/02-validando-arquivos.md): erros de validação e exceções.
-  3. [Campos extras](docs/guia/03-campos-extras.md): ler campos além dos lidos por padrão.
+  3. [Lendo arquivos](docs/guia/03-lendo-arquivos.md): o que a leitura devolve e como os valores chegam.
+  4. [Campos extras](docs/guia/04-campos-extras.md): ler campos além dos lidos por padrão.
 - [Referência dos campos](docs/referencia/campos/README.md): cada campo, com as regras por banco e formato.
 
 Os manuais dos bancos, usados como fonte das regras, ficam em `src/cnab/bank/<banco>/cnab/<formato>/docs`.

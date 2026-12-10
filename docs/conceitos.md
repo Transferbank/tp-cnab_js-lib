@@ -54,4 +54,4 @@ Um campo **obrigatório** precisa vir preenchido: vazio, ele é um erro de valid
 - **Campo lido por padrão:** aparece em toda leitura, sem configuração, como `nome_do_sacado` e `valor_do_titulo`.
 - **Campo extra:** só é validado e lido quando passado a `validate` e a `read`. A lib traz listas prontas de campos extras, como `CNAB_EMAIL_FIELDS` e `CNAB_TELEFONE_FIELDS`, e quem usa a lib também pode escrever os seus.
 
-Como usar os campos extras está no guia [Campos extras](guia/03-campos-extras.md).
+Como usar os campos extras está no guia [Campos extras](guia/04-campos-extras.md).

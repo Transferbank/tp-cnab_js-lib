@@ -95,7 +95,7 @@ for (const boleto of cnab.boletos) {
 
 Cada boleto traz em `fields` os valores dos campos, pela [chave](../conceitos.md#campo-e-chave) de cada campo. Os valores já vêm convertidos em texto (`string`), número (`number`) ou data (`Date`). O valor do título vem em reais, com centavos. Um campo vazio no arquivo, ou, em alguns campos, preenchido só com zeros, não aparece em `fields`.
 
-As chaves e as regras de cada campo estão na [referência dos campos](../referencia/campos/README.md). Para ler campos além dos [lidos por padrão](../conceitos.md#campo-lido-por-padrão-e-campo-extra), veja o guia [Campos extras](03-campos-extras.md).
+As chaves e as regras de cada campo estão na [referência dos campos](../referencia/campos/README.md). Para ler campos além dos [lidos por padrão](../conceitos.md#campo-lido-por-padrão-e-campo-extra), veja o guia [Campos extras](04-campos-extras.md).
 
 ### Valores que dependem de um código
 
