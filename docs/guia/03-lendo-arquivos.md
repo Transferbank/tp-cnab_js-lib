@@ -1,10 +1,10 @@
 # Lendo arquivos
 
-Este guia mostra o que a leitura devolve, como cada boleto é montado e como os valores chegam. Para o uso básico de `read()`, veja [Primeiros passos](01-primeiros-passos.md).
+Este guia mostra o que a leitura devolve, como os valores chegam, quando um campo não aparece e como interpretar os valores que dependem de um código. Para o uso básico de `read()`, veja [Primeiros passos](01-primeiros-passos.md).
 
 ## O que `read()` devolve
 
-`read()` devolve um `Cnab`. Nele, `boletos` é uma lista de `CnabBoleto`, e os valores dos campos de cada um ficam acessíveis em `fields`:
+`read()` devolve um `Cnab`. Nele, `boletos` é uma lista de `CnabBoleto`, e os valores dos campos de cada um ficam acessíveis em `fields`. Os boletos vêm na mesma ordem do arquivo:
 
 ```ts
 const cnab = cnabFile.read()
@@ -24,8 +24,6 @@ console.log(cnab.boletos[0].fields)
 ```
 
 Cada chave é um campo do boleto, e o valor já vem convertido: texto, número ou data. As seções abaixo explicam cada tipo e quando uma chave não aparece.
-
-Os boletos vêm na mesma ordem do arquivo.
 
 ## Como um boleto é montado
 
@@ -60,7 +58,7 @@ No documento do sacado, a lib tira só os zeros que preenchem o campo: o CPF che
 
 ### Números com casas decimais
 
-O arquivo grava os números sem vírgula, com as casas decimais implícitas. A lib divide pelo número de casas do campo:
+O arquivo grava os números sem vírgula, com as casas decimais implícitas. A lib põe a vírgula conforme o número de casas do campo:
 
 | Campo                              | No arquivo        | Casas | Em `fields` |
 | ---------------------------------- | ----------------- | :---: | ----------- |
