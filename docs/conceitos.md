@@ -6,14 +6,16 @@ Arquivo de **remessa** é o que a empresa que emite os boletos envia ao banco: o
 
 Por enquanto, a lib lê e valida arquivos de remessa. A leitura do retorno está em desenvolvimento.
 
-## Formato
+## Formato e layout
 
 Os arquivos seguem um de dois formatos, que diferem na idade, no padrão e na organização:
 
 - **CNAB 400:** o mais antigo. Cada linha tem 400 caracteres, e não há um padrão comum: cada banco define o próprio layout. O arquivo tem um cabeçalho, as linhas dos boletos e um fechamento.
 - **CNAB 240:** o mais novo, criado pela FEBRABAN como padrão para todos os bancos. Cada linha tem 240 caracteres, e o arquivo é organizado em lotes, com os boletos divididos em segmentos. Os bancos seguem o padrão, mas cada um tem as suas variações.
 
-A lib descobre o formato pelo tamanho da primeira linha. Cada banco tem um manual para cada formato, e as posições dos dados mudam de um formato para o outro.
+A lib descobre o formato pelo tamanho da primeira linha.
+
+O **layout** é o desenho das linhas de um banco num formato: quais campos existem, em que linha e em que posições. Ele está no manual que cada banco publica para cada formato. A lib lê 14 layouts: 7 bancos, nos dois formatos.
 
 ## Registro e segmento
 
@@ -34,15 +36,63 @@ No CNAB 240, os boletos ficam dentro de **lotes**, e cada lote também tem o pr�
 
 Um boleto ocupa mais de uma linha: no CNAB 240, os segmentos P, Q e outros; no CNAB 400, o registro do boleto e os registros que o complementam, conforme o banco. A lib junta essas linhas e entrega cada boleto inteiro. Por isso, `boletoCount` conta boletos, e não linhas.
 
-Nos manuais, o boleto também é chamado de **título**. Por isso, alguns campos levam esse nome, como `valor_do_titulo` e `especie_do_titulo`.
+Nos manuais, o boleto também é chamado de **título**. Por isso, alguns campos levam esse nome, como `valor_do_titulo` e [`especie_do_titulo`](#espécie-do-título).
 
 ## Campo e chave
 
 Um **campo** é um dado do boleto, guardado num trecho fixo de posições de um registro, como o valor do título nas posições 86 a 100 do segmento P. A **chave** é o nome do campo na lib, como `valor_do_titulo`. É por ela que o valor aparece em `fields` e que os erros de validação apontam o campo.
 
+## Código e significado
+
+Alguns campos guardam um **código**: um número ou uma letra que o banco usa no lugar do **significado**.
+
+O mesmo código pode ter significados diferentes, conforme o banco e o formato. No código de juros, por exemplo:
+
+| Arquivo      | Código | Significado |
+| ------------ | :----: | ----------- |
+| Bradesco 240 |  `3`   | isento      |
+| Caixa 400    |  `3`   | taxa mensal |
+
+Por isso, a lib entrega o código como ele vem no arquivo e traz funções que o traduzem. No código da lib, o significado se chama **tipo**, como em `getTipoDeJuros`. Como usar está em [Valores que dependem de um código](guia/03-lendo-arquivos.md#valores-que-dependem-de-um-código).
+
+## Espécie do título
+
+A **espécie do título** diz o que deu origem à cobrança, como uma duplicata, uma nota promissória ou uma mensalidade escolar. No arquivo, ela vem como um [código](#código-e-significado), e cada banco e formato tem a sua tabela. O código `02`, por exemplo, muda até dentro do mesmo banco:
+
+| Arquivo      | Código | Espécie             |
+| ------------ | :----: | ------------------- |
+| Bradesco 240 |  `02`  | duplicata mercantil |
+| Bradesco 400 |  `02`  | nota promissória    |
+
+A lib traduz o código com `getEspecieDoTitulo`.
+
+As tabelas de cada banco e as regras do campo estão na referência: [Espécie do título](referencia/campos/remessa/especie-do-titulo.md).
+
+## Nosso número e seu número
+
+Um boleto tem dois números, e os nomes são do ponto de vista do banco:
+
+| Nome             | O que identifica                                                             | Campo          | Leitura                                              |
+| ---------------- | ---------------------------------------------------------------------------- | -------------- | ---------------------------------------------------- |
+| **Nosso número** | o boleto no banco                                                            | `nosso_numero` | por padrão                                           |
+| **Seu número**   | o documento cobrado, no controle da empresa, como o número de uma nota fiscal | `seu_numero`   | [campo extra](#campo-lido-por-padrão-e-campo-extra) |
+
+Para identificar um boleto, use o nosso número. O seu número é escrito por quem emite o boleto e pode se repetir, como nas parcelas de uma mesma nota.
+
+As regras dos dois campos estão na referência: [Título](referencia/campos/remessa/titulo.md).
+
 ## Sacado
 
 Sacado é quem paga o boleto, o mesmo que pagador. Circulares do Banco Central trocaram o nome sacado por pagador, e os manuais dos bancos passaram a usar pagador, mas sacado ainda aparece em vários trechos. A lib usa sacado nos nomes dos campos: os dados de quem paga terminam em `_do_sacado`, como `nome_do_sacado`, `documento_do_sacado` e `endereco_do_sacado`.
+
+## Preenchimento e campo vazio
+
+Cada campo tem um tamanho fixo no arquivo. Quando o valor é menor que o campo, o que sobra é preenchido:
+
+- **Texto:** com espaços, quase sempre à direita, como `'MARIA     '` num campo de 10 posições.
+- **Número:** com zeros à esquerda, como `0000015075` num campo de 10 posições.
+
+Um campo está **vazio** quando só tem espaços. Nas datas e nos valores de juros, multa e descontos, um campo só com zeros também conta como vazio.
 
 ## Campo opcional e campo obrigatório
 

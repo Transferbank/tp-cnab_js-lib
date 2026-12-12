@@ -40,7 +40,7 @@ const cnabFile = openCnabFileFromLines(lines)
 
 Leia o arquivo em `latin1` e tire as linhas vazias, como no exemplo. É o que `openCnabFile` faz por dentro, e assim cada linha chega à lib com o tamanho certo.
 
-Ao abrir, a lib descobre o banco, o [formato](../conceitos.md#formato) e a quantidade de [boletos](../conceitos.md#boleto) pelo próprio conteúdo do arquivo:
+Ao abrir, a lib descobre o banco, o [formato](../conceitos.md#formato-e-layout) e a quantidade de [boletos](../conceitos.md#boleto) pelo próprio conteúdo do arquivo:
 
 ```ts
 cnabFile.bank // ex: CnabBank.BRADESCO
@@ -72,7 +72,7 @@ Por padrão, a validação para no primeiro erro. Para receber todos os erros do
 const result = cnabFile.validate(true)
 ```
 
-Se um campo vazio é erro ou não depende do campo:
+Se um [campo vazio](../conceitos.md#preenchimento-e-campo-vazio) é erro ou não depende do campo:
 
 - **[Campo opcional](../conceitos.md#campo-opcional-e-campo-obrigatório):** o vazio é aceito. O campo só é validado quando vem preenchido.
 - **[Campo obrigatório](../conceitos.md#campo-opcional-e-campo-obrigatório):** o vazio é um erro, como em `nome_do_sacado` ou `valor_do_titulo`.

@@ -33,7 +33,7 @@ Um [boleto](../conceitos.md#boleto) ocupa mais de uma linha do arquivo. A lib ju
 
 ### Texto
 
-O texto chega sem os espaços que completam o campo. O resto não muda: os espaços entre as palavras, as letras e os acentos ficam como estão no arquivo.
+O texto chega sem os espaços que [completam o campo](../conceitos.md#preenchimento-e-campo-vazio). O resto não muda: os espaços entre as palavras, as letras e os acentos ficam como estão no arquivo.
 
 | No arquivo                                   | Em `fields`            |
 | -------------------------------------------- | ---------------------- |
@@ -41,7 +41,7 @@ O texto chega sem os espaços que completam o campo. O resto não muda: os espa�
 
 ### Números que são texto
 
-Alguns campos são escritos só com dígitos, mas não são quantidades: são códigos que identificam algo, como um CEP, um CPF, o nosso número do boleto ou a espécie do título (`'01'`, `'02'`). Ninguém soma ou compara esses valores como números, e um zero à esquerda faz parte do código: o CEP `01310100` não é o mesmo que `1310100`. Por isso, a lib entrega esses campos como texto.
+Alguns campos são escritos só com dígitos, mas não são quantidades: são identificadores, como um CEP, um CPF ou o [nosso número](../conceitos.md#nosso-número-e-seu-número) do boleto, ou [códigos](../conceitos.md#código-e-significado), como a [espécie do título](../conceitos.md#espécie-do-título) (`'01'`, `'02'`). Ninguém soma ou compara esses valores como números, e um zero à esquerda faz parte do valor: o CEP `01310100` não é o mesmo que `1310100`. Por isso, a lib entrega esses campos como texto.
 
 Os zeros à esquerda continuam no valor lido:
 
@@ -86,15 +86,15 @@ Uma data impossível, como 31/02, nunca vira outra data. Conforme o campo e o ba
 
 Uma chave fora de `fields` não quer dizer zero. Quer dizer que o valor não veio ou não se aplica ao boleto. Isso acontece quando:
 
-- o campo veio vazio no arquivo;
+- o campo veio [vazio](../conceitos.md#preenchimento-e-campo-vazio) no arquivo;
 - o campo veio só com zeros, nas datas e nos valores de juros, multa e descontos;
 - a data é inválida, num campo em que o manual do banco manda tratá-la como não informada;
-- o layout do banco não tem o campo, como `codigo_de_desconto_1` no Itaú CNAB 240;
-- uma regra do boleto inteiro diz que o campo não vale, como os juros, a multa e os descontos dos boletos de espécie `31` e `32` do Banco do Brasil.
+- o [layout](../conceitos.md#formato-e-layout) do banco não tem o campo, como `codigo_de_desconto_1` no Itaú CNAB 240;
+- uma regra do boleto inteiro diz que o campo não vale, como os juros, a multa e os descontos dos boletos de [espécie](../conceitos.md#espécie-do-título) `31` (cartão de crédito) e `32` (proposta) do Banco do Brasil.
 
 ## Valores que dependem de um código
 
-O valor de alguns campos depende de um código que vem no próprio boleto: o mesmo número pode ser um valor em reais ou um percentual, conforme esse código.
+O valor de alguns campos depende de um [código](../conceitos.md#código-e-significado) que vem no próprio boleto: o mesmo número pode ser um valor em reais ou um percentual, conforme esse código.
 
 Para saber o que o código quer dizer, a lib traz uma função por campo. Cada função recebe o banco, o formato e o código lido, e devolve o tipo do valor:
 
