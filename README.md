@@ -366,40 +366,7 @@ No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (bo
 
 ### Campos extras da lib
 
-| Chave                  | Descrição                                                      | Tipo       | Constante                     |
-| ---------------------- | -------------------------------------------------------------- | ---------- | ----------------------------- |
-| `emails_do_sacado`     | E-mails do sacado                                              | `string[]` | `CNAB_EMAIL_FIELDS`           |
-| `ddd_do_sacado`        | DDD do celular do sacado                                       | `string`   | `CNAB_TELEFONE_FIELDS`        |
-| `celular_do_sacado`    | Número do celular do sacado                                    | `string`   | `CNAB_TELEFONE_FIELDS`        |
-| `seu_numero`           | Número do documento cobrado, como a nota fiscal ou a duplicata | `string`   | `CNAB_SEU_NUMERO_FIELDS`      |
-| `uso_da_empresa`       | Campo livre para a empresa identificar o boleto no seu sistema | `string`   | `CNAB_USO_DA_EMPRESA_FIELDS`  |
-| `parcela`              | Número da parcela do boleto                                    | `number`   | `CNAB_PARCELA_FIELDS`         |
-| `total_de_parcelas`    | Total de parcelas                                              | `number`   | `CNAB_PARCELA_FIELDS`         |
-| `data_de_juros`        | Data de início dos juros                                       | `Date`     | `CNAB_DATA_DE_JUROS_FIELDS`   |
-| `data_de_multa`        | Data de início da multa                                        | `Date`     | `CNAB_DATA_DE_MULTA_FIELDS`   |
-| `codigo_de_desconto_2` | Código do segundo desconto do banco                            | `string`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-| `data_de_desconto_2`   | Data limite do segundo desconto                                | `Date`     | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-| `valor_de_desconto_2`  | Valor ou percentual do segundo desconto                        | `number`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-| `codigo_de_desconto_3` | Código do terceiro desconto do banco                           | `string`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-| `data_de_desconto_3`   | Data limite do terceiro desconto                               | `Date`     | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-| `valor_de_desconto_3`  | Valor ou percentual do terceiro desconto                       | `number`   | `CNAB_DESCONTOS_2_E_3_FIELDS` |
-
-Os campos extras da lib são sempre **opcionais**: nos layouts sem eles, e quando vêm vazios, eles não aparecem em `fields`. Um campo preenchido com conteúdo inválido continua sendo erro de validação.
-
 #### Campos de contato
-
-Os campos de contato do pagador não fazem parte dos campos lidos por padrão. Para lê-los, passe as constantes como campos extras:
-
-```ts
-import { CNAB_EMAIL_FIELDS, CNAB_TELEFONE_FIELDS } from '@fx55/cnab-lib-ts'
-
-const cnab = cnabFile.read([...CNAB_EMAIL_FIELDS, ...CNAB_TELEFONE_FIELDS])
-```
-
-- `CNAB_EMAIL_FIELDS`: e-mail do pagador;
-- `CNAB_TELEFONE_FIELDS`: DDD e celular do pagador.
-
-Cada constante traz o campo de cada layout que o tem, e cada arquivo lê só o do seu banco e formato:
 
 | Banco           | Formato  | E-mail | DDD e celular |
 | --------------- | :------: | :----: | :-----------: |
@@ -411,20 +378,6 @@ Cada constante traz o campo de cada layout que o tem, e cada arquivo lê só o d
 | Itaú            | CNAB 400 |   ⚠️   |      ❌       |
 
 #### Seu Número e Uso da Empresa
-
-O Seu Número e o Uso da Empresa ligam o boleto ao sistema de quem o emitiu. Eles não fazem parte da leitura padrão: para lê-los, passe uma das constantes como campos extras.
-
-```ts
-import { CNAB_IDENTIFICATION_FIELDS } from '@fx55/cnab-lib-ts'
-
-const cnab = cnabFile.read(CNAB_IDENTIFICATION_FIELDS)
-```
-
-- `CNAB_IDENTIFICATION_FIELDS`: Seu Número e Uso da Empresa;
-- `CNAB_SEU_NUMERO_FIELDS`: só o Seu Número;
-- `CNAB_USO_DA_EMPRESA_FIELDS`: só o Uso da Empresa.
-
-Cada constante traz o campo de cada layout que o tem, e cada arquivo lê só o do seu banco e formato. Os valores vêm como estão no arquivo, sem validação de formato.
 
 | Banco           | Formato  | Seu Número | Uso da Empresa | Parcela e total |
 | --------------- | :------: | :--------: | :------------: | :-------------: |
@@ -442,8 +395,6 @@ Cada constante traz o campo de cada layout que o tem, e cada arquivo lê só o d
 | Sicoob          | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
 | Sicredi         | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
 | Sicredi         | CNAB 400 |     ⚠️     |       ❌       |       ⚠️        |
-
-O Seu Número e o Uso da Empresa são escritos por quem emite o boleto e não são únicos por boleto em todos os emissores. Para identificar um boleto, use o Nosso Número.
 
 #### Parcela
 

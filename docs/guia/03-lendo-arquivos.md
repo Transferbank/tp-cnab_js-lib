@@ -41,7 +41,7 @@ O texto chega sem os espaços que [completam o campo](../conceitos.md#preenchime
 
 ### Números que são texto
 
-Alguns campos são escritos só com dígitos, mas não são quantidades: são identificadores, como um CEP, um CPF ou o [nosso número](../conceitos.md#nosso-número-e-seu-número) do boleto, ou [códigos](../conceitos.md#código-e-significado), como a [espécie do título](../conceitos.md#espécie-do-título) (`'01'`, `'02'`). Ninguém soma ou compara esses valores como números, e um zero à esquerda faz parte do valor: o CEP `01310100` não é o mesmo que `1310100`. Por isso, a lib entrega esses campos como texto.
+Alguns campos são escritos só com dígitos, mas não são quantidades: são identificadores, como um CEP, um CPF ou o [nosso número](../conceitos.md#nosso-número-seu-número-e-uso-da-empresa) do boleto, ou [códigos](../conceitos.md#código-e-significado), como a [espécie do título](../conceitos.md#espécie-do-título) (`'01'`, `'02'`). Ninguém soma ou compara esses valores como números, e um zero à esquerda faz parte do valor: o CEP `01310100` não é o mesmo que `1310100`. Por isso, a lib entrega esses campos como texto.
 
 Os zeros à esquerda continuam no valor lido:
 

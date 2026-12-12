@@ -68,18 +68,32 @@ A lib traduz o código com `getEspecieDoTitulo`.
 
 As tabelas de cada banco e as regras do campo estão na referência: [Espécie do título](referencia/campos/remessa/especie-do-titulo.md).
 
-## Nosso número e seu número
+## Nosso número, seu número e uso da empresa
 
-Um boleto tem dois números, e os nomes são do ponto de vista do banco:
+São três formas de identificar um boleto. "Nosso" e "seu" são do ponto de vista do banco:
 
-| Nome             | O que identifica                                                             | Campo          | Leitura                                              |
-| ---------------- | ---------------------------------------------------------------------------- | -------------- | ---------------------------------------------------- |
-| **Nosso número** | o boleto no banco                                                            | `nosso_numero` | por padrão                                           |
-| **Seu número**   | o documento cobrado, no controle da empresa, como o número de uma nota fiscal | `seu_numero`   | [campo extra](#campo-lido-por-padrão-e-campo-extra) |
+| Nome               | O que identifica                                                                     | Campo            | Leitura                                             |
+| ------------------ | ------------------------------------------------------------------------------------ | ---------------- | --------------------------------------------------- |
+| **Nosso número**   | o boleto no banco                                                                    | `nosso_numero`   | por padrão                                          |
+| **Seu número**     | o documento cobrado, no controle da empresa, como o número de uma nota fiscal        | `seu_numero`     | [campo extra](#campo-lido-por-padrão-e-campo-extra) |
+| **Uso da empresa** | o que a empresa quiser: é um espaço livre para ela achar o boleto no próprio sistema | `uso_da_empresa` | campo extra                                         |
 
-Para identificar um boleto, use o nosso número. O seu número é escrito por quem emite o boleto e pode se repetir, como nas parcelas de uma mesma nota.
+Para identificar um boleto, use o nosso número. O seu número e o uso da empresa são escritos por quem emite o boleto e podem se repetir, como nas parcelas de uma mesma nota.
 
-As regras dos dois campos estão na referência: [Título](referencia/campos/remessa/titulo.md).
+Nos manuais, o uso da empresa também aparece como "número de controle do participante" ou "identificação do título na empresa".
+
+As regras dos três campos estão na referência: [Título](referencia/campos/remessa/titulo.md).
+
+## Descontos
+
+Um boleto pode ter até três **descontos**, conforme o banco e o formato. Cada um tem o seu valor e a sua data limite: quem paga até essa data tem direito ao desconto.
+
+- **Desconto 1:** lido por padrão.
+- **Descontos 2 e 3:** lidos como [campo extra](#campo-lido-por-padrão-e-campo-extra).
+
+O valor pode ser em reais ou em percentual, conforme o [código](#código-e-significado) de cada desconto.
+
+As regras de cada banco estão na referência: [Descontos](referencia/campos/remessa/descontos.md).
 
 ## Sacado
 
@@ -92,7 +106,7 @@ Cada campo tem um tamanho fixo no arquivo. Quando o valor é menor que o campo, 
 - **Texto:** com espaços, quase sempre à direita, como `'MARIA     '` num campo de 10 posições.
 - **Número:** com zeros à esquerda, como `0000015075` num campo de 10 posições.
 
-Um campo está **vazio** quando só tem espaços. Nas datas e nos valores de juros, multa e descontos, um campo só com zeros também conta como vazio.
+Um campo está **vazio** quando só tem espaços. Em alguns campos, só zeros também contam como vazio. É o caso do nosso número, do seu número, do telefone e das datas e valores de juros, multa e descontos.
 
 ## Campo opcional e campo obrigatório
 
