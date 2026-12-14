@@ -147,16 +147,6 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 
 | Chave                  | Descrição                                | Tipo     |
 | ---------------------- | ---------------------------------------- | -------- |
-| `nome_do_sacado`       | Nome do sacado                           | `string` |
-| `documento_do_sacado`  | Documento (CPF/CNPJ) do sacado           | `string` |
-| `data_de_vencimento`   | Data de vencimento                       | `Date`   |
-| `valor_do_titulo`      | Valor do título, em reais                | `number` |
-| `endereco_do_sacado`   | Endereço do sacado                       | `string` |
-| `bairro_do_sacado`     | Bairro do sacado                         | `string` |
-| `cep_do_sacado`        | CEP do sacado                            | `string` |
-| `cidade_do_sacado`     | Cidade do sacado                         | `string` |
-| `uf_do_sacado`         | UF do sacado                             | `string` |
-| `nosso_numero`         | Número do boleto no banco                | `string` |
 | `codigo_de_juros`      | Código de juros do banco                 | `string` |
 | `juros`                | Valor ou taxa de juros                   | `number` |
 | `codigo_de_multa`      | Código de multa do banco                 | `string` |
@@ -173,22 +163,22 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 - ❌ inexistente: o layout não tem o campo, e ele nunca aparece em `fields`
 - 📌 valor fixo: o layout não tem o campo porque o banco sempre usa o mesmo valor; o campo não aparece em `fields`, e a função de tradução devolve esse valor
 
-| Banco e formato     | Nome | Documento | Vencimento | Valor | Endereço | Bairro | CEP | Cidade | UF  | Nosso Número | Código de juros | Juros | Código de multa | Multa | Espécie |
-| ------------------- | :--: | :-------: | :--------: | :---: | :------: | :----: | :-: | :----: | :-: | :----------: | :-------------: | :---: | :-------------: | :---: | :-----: |
-| Banco do Brasil 240 |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Banco do Brasil 400 |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       📌        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Bradesco 240        |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Bradesco 400        |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ❌   | ✅  |   ❌   | ❌  |      ⚠️      |       📌        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Caixa 240           |  ✅  |    ✅     |     ✅     |  ✅   |    ⚠️    |   ⚠️   | ⚠️  |   ⚠️   | ⚠️  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Caixa 400           |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       📌        |  ⚠️   |   ✅    |
-| Itaú 240            |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       📌        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Itaú 400            |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       📌        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Santander 240       |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Santander 400       |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       📌        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Sicoob 240          |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Sicoob 400          |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ✅   | ✅  |   ✅   | ✅  |      ⚠️      |       📌        |  ⚠️   |       📌        |  ⚠️   |   ✅    |
-| Sicredi 240         |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ❌   | ✅  |   ✅   | ✅  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
-| Sicredi 400         |  ✅  |    ✅     |     ✅     |  ✅   |    ✅    |   ❌   | ✅  |   ❌   | ❌  |      ⚠️      |       ⚠️        |  ⚠️   |       ⚠️        |  ⚠️   |   ✅    |
+| Banco e formato     | Código de juros | Juros | Código de multa | Multa | Espécie |
+| ------------------- | :-------------: | :---: | :-------------: | :---: | :-----: |
+| Banco do Brasil 240 | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Banco do Brasil 400 | 📌               | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Bradesco 240        | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Bradesco 400        | 📌               | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Caixa 240           | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Caixa 400           | ⚠️              | ⚠️    | 📌               | ⚠️    | ✅       |
+| Itaú 240            | 📌               | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Itaú 400            | 📌               | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Santander 240       | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Santander 400       | 📌               | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Sicoob 240          | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Sicoob 400          | 📌               | ⚠️    | 📌               | ⚠️    | ✅       |
+| Sicredi 240         | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
+| Sicredi 400         | ⚠️              | ⚠️    | ⚠️              | ⚠️    | ✅       |
 
 #### Juros e multa
 
@@ -363,60 +353,3 @@ for (const boleto of cnabFile.read().boletos) {
 ```
 
 No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa e não concedem desconto: nesses boletos, os campos de juros, de multa e de desconto não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros`, `getTipoDeMulta` e `getTipoDeDesconto` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).
-
-### Campos extras da lib
-
-#### Campos de contato
-
-| Banco           | Formato  | E-mail | DDD e celular |
-| --------------- | :------: | :----: | :-----------: |
-| Banco do Brasil | CNAB 240 |   ⚠️   |      ⚠️       |
-| Banco do Brasil | CNAB 400 |   ⚠️   |      ❌       |
-| Bradesco        | CNAB 240 |   ⚠️   |      ⚠️       |
-| Caixa           | CNAB 240 |   ⚠️   |      ⚠️       |
-| Caixa           | CNAB 400 |   ⚠️   |      ⚠️       |
-| Itaú            | CNAB 400 |   ⚠️   |      ❌       |
-
-#### Seu Número e Uso da Empresa
-
-| Banco           | Formato  | Seu Número | Uso da Empresa | Parcela e total |
-| --------------- | :------: | :--------: | :------------: | :-------------: |
-| Banco do Brasil | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Banco do Brasil | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Bradesco        | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Bradesco        | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Caixa           | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Caixa           | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Itaú            | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Itaú            | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Santander       | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Santander       | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Sicoob          | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Sicoob          | CNAB 400 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Sicredi         | CNAB 240 |     ⚠️     |       ⚠️       |       ⚠️        |
-| Sicredi         | CNAB 400 |     ⚠️     |       ❌       |       ⚠️        |
-
-#### Parcela
-
-Nenhum layout CNAB tem um campo de parcela comum a todos os bancos. Quem emite o boleto costuma escrever a parcela no fim do Uso da Empresa ou do Seu Número, separada do número do documento. Os campos `parcela` e `total_de_parcelas` procuram esse final nos dois campos, primeiro no Uso da Empresa e depois no Seu Número. Os dois são lidos do primeiro campo em que um formato é encontrado, para que a parcela de um campo nunca se misture com o total de outro.
-
-```ts
-import { CNAB_PARCELA_FIELDS } from '@fx55/cnab-lib-ts'
-
-const cnab = cnabFile.read(CNAB_PARCELA_FIELDS)
-```
-
-Formatos reconhecidos:
-
-| Formato no fim do campo | Exemplo        | `parcela` | `total_de_parcelas` |
-| ----------------------- | -------------- | --------- | ------------------- |
-| Espaço, `N/T`           | `12345 1/3`    | `1`       | `3`                 |
-| Traço, `N/T`            | `123456-1/3`   | `1`       | `3`                 |
-| Traço, `N`, espaço, `T` | `123456-2 5`   | `2`       | `5`                 |
-| Traço, `N`              | `XX12345-01`   | `1`       | —                   |
-| Ponto, `N`              | `12.345678.01` | `1`       | —                   |
-| Barra, `N`              | `XX:123/2`     | `2`       | —                   |
-
-Os dois campos vêm como número inteiro, sem zeros à esquerda. `total_de_parcelas` só aparece quando o formato encontrado traz o total. Quando nenhum formato é encontrado nos dois campos de origem, nenhum dos dois aparece em `fields`.
-
-A parcela é uma interpretação do texto que quem emitiu o boleto escreveu, e não um dado do banco. Para identificar a parcela com segurança, guarde a relação entre o Nosso Número e a parcela no sistema que gera a remessa.
