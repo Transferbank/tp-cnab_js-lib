@@ -30,8 +30,8 @@ O seu número e o uso da empresa não servem para isso, porque podem se repetir 
 
 Dois cuidados ao usar o nosso número:
 
-- **Pode não vir na remessa.** Em vários bancos, quem gera o nosso número pode ser o banco. Nesse caso, a empresa envia o campo com zeros ou espaços, e o banco informa o número depois, no arquivo de retorno. Na remessa, `nosso_numero` não aparece em `fields`.
-- **O formato muda de banco para banco.** O tamanho e o que vai dentro do número seguem o manual de cada banco: alguns incluem o número do convênio, a carteira ou o dígito verificador. Compare nossos números só entre boletos do mesmo banco.
+- **Pode não vir na remessa.** Em vários bancos, quem gera o nosso número pode ser o banco. Nesse caso, a empresa envia o campo com zeros ou espaços, e o banco informa o número depois, no [arquivo de retorno](../../../../conceitos.md#remessa-e-retorno). Na remessa, `nosso_numero` não aparece em `fields`.
+- **O formato muda de banco para banco.** O tamanho e o que vai dentro do número seguem o manual de cada banco: alguns incluem o número do convênio (o contrato de cobrança da empresa com o banco), a carteira (a modalidade de cobrança contratada) ou o dígito verificador. Compare nossos números só entre boletos do mesmo banco.
 
 ## `seu_numero`
 
