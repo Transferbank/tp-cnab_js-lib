@@ -52,7 +52,7 @@ Os três são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obriga
 
 ## Espécies 31 e 32 do Banco do Brasil
 
-Na [espécie](../especie-do-titulo/README.md) `31` (cartão de crédito) e `32` (boleto de proposta) do Banco do Brasil CNAB 240 e 400, o boleto não cobra multa. Nesses boletos, a lib não valida nem lê o código, o valor e a data da multa, e eles não aparecem em `fields`.
+Na [espécie](../especie-do-titulo/codigo.md#espécies-que-mudam-outros-campos) `31` (cartão de crédito) e `32` (boleto de proposta) do Banco do Brasil CNAB 240 e 400, o boleto não cobra multa. Nesses boletos, a lib não valida nem lê o código, o valor e a data da multa, e eles não aparecem em `fields`.
 
 Nesses boletos, o tipo que `getTipoDeMulta` devolve não vale.
 

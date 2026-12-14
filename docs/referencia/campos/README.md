@@ -7,7 +7,7 @@ Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos 
 - **[Sacado](../../conceitos.md#sacado):** [visão geral](remessa/sacado/README.md), [nome](remessa/sacado/nome.md), [documento](remessa/sacado/documento.md), [endereço](remessa/sacado/endereco.md) e [contato](remessa/sacado/contato.md)
 - **[Título](../../conceitos.md#boleto):** [visão geral](remessa/titulo/README.md), [vencimento e valor](remessa/titulo/vencimento-e-valor.md), [identificação](remessa/titulo/identificacao.md) e [parcela](remessa/titulo/parcela.md)
 - **Juros, multa e descontos:** juros ([visão geral](remessa/juros/README.md), [código](remessa/juros/codigo.md), [valor](remessa/juros/valor.md) e [data](remessa/juros/data.md)), multa ([visão geral](remessa/multa/README.md), [código](remessa/multa/codigo.md), [valor](remessa/multa/valor.md) e [data](remessa/multa/data.md)) e [descontos](remessa/descontos/README.md)
-- **[Espécie](../../conceitos.md#espécie-do-título):** [espécie do título](remessa/especie-do-titulo/README.md)
+- **[Espécie](../../conceitos.md#espécie-do-título):** [visão geral](remessa/especie-do-titulo/README.md), [código](remessa/especie-do-titulo/codigo.md), [tipos](remessa/especie-do-titulo/tipos.md) e os códigos de cada banco: [Banco do Brasil](remessa/especie-do-titulo/banco-do-brasil.md), [Bradesco](remessa/especie-do-titulo/bradesco.md), [Caixa](remessa/especie-do-titulo/caixa.md), [Itaú](remessa/especie-do-titulo/itau.md), [Santander](remessa/especie-do-titulo/santander.md), [Sicoob](remessa/especie-do-titulo/sicoob.md) e [Sicredi](remessa/especie-do-titulo/sicredi.md)
 
 Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
 
@@ -41,7 +41,7 @@ Cada coluna da tabela diz:
 | [`documento_do_sacado`](remessa/sacado/documento.md#documento_do_sacado)        | `string`   | padrão                               | 14 de 14 |
 | [`emails_do_sacado`](remessa/sacado/contato.md#emails_do_sacado)                | `string[]` | extra: `CNAB_EMAIL_FIELDS`           | 6 de 14  |
 | [`endereco_do_sacado`](remessa/sacado/endereco.md#endereco_do_sacado)           | `string`   | padrão                               | 14 de 14 |
-| [`especie_do_titulo`](remessa/especie-do-titulo/README.md#especie_do_titulo)    | `string`   | padrão                               | 14 de 14 |
+| [`especie_do_titulo`](remessa/especie-do-titulo/codigo.md#especie_do_titulo)    | `string`   | padrão                               | 14 de 14 |
 | [`juros`](remessa/juros/valor.md#juros)                                         | `number`   | padrão                               | 14 de 14 |
 | [`multa`](remessa/multa/valor.md#multa)                                         | `number`   | padrão                               | 14 de 14 |
 | [`nome_do_sacado`](remessa/sacado/nome.md#nome_do_sacado)                       | `string`   | padrão                               | 14 de 14 |

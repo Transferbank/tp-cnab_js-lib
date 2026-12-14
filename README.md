@@ -150,7 +150,6 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 | `codigo_de_desconto_1` | Código do primeiro desconto do banco     | `string` |
 | `data_de_desconto_1`   | Data limite do primeiro desconto         | `Date`   |
 | `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto | `number` |
-| `especie_do_titulo`    | Código da espécie do título              | `string` |
 
 #### Descontos
 
@@ -227,18 +226,3 @@ A lib não aplica as outras regras dos manuais sobre os descontos. Fica com quem
 - **Comandos do Banco do Brasil 400:** as posições do primeiro desconto também guardam outros dados, conforme o comando. Por isso, o primeiro desconto só é lido nos comandos `01` (fora da modalidade Vendor `08VDR`), `31`, `33` e `34`.
 - **Desconto por dia do Banco do Brasil 400:** com o código `777777`, o banco não aceita descontos 2 e 3.
 - **Desconto por dia do Bradesco 400 e do Sicredi 400:** fica nas posições 83–92 e não é lido. No Sicredi 400, o manual diz que ele não é considerado quando o boleto tem os descontos 1, 2 ou 3.
-
-#### Espécie do título
-
-`especie_do_titulo` traz o código do tipo de documento cobrado: duplicata, nota promissória, boleto de proposta etc. No CNAB 240 fica no segmento P de todos os bancos; no CNAB 400, no registro de detalhe, com duas posições, menos no Sicredi, que usa uma letra. O mesmo código muda de significado entre bancos e até entre formatos do mesmo banco (no Banco do Brasil, `02` é duplicata mercantil no 240 e nota promissória no 400), por isso use `getEspecieDoTitulo` para traduzi-lo. O campo é obrigatório: vazio ou com um código que não está na tabela do banco, é erro de validação. O código "Outros" das tabelas (`99` na maioria dos bancos) é traduzido como `OUTRO`; um código fora da tabela devolve `null`.
-
-```ts
-import { getEspecieDoTitulo } from '@fx55/cnab-lib-ts'
-
-for (const boleto of cnabFile.read().boletos) {
-  const codigo = (boleto.fields.especie_do_titulo as string | undefined) ?? null
-  getEspecieDoTitulo(cnabFile.bank, cnabFile.format, codigo) // ex: CnabEspecieDoTitulo.DUPLICATA_MERCANTIL
-}
-```
-
-No Banco do Brasil, os boletos de espécie `31` (cartão de crédito) e `32` (boleto de proposta) não cobram juros nem multa e não concedem desconto: nesses boletos, os campos de juros, de multa e de desconto não são validados nem aparecem na leitura. Por isso, o tipo devolvido por `getTipoDeJuros`, `getTipoDeMulta` e `getTipoDeDesconto` não se aplica a eles, nem o tipo fixo de juros do Banco do Brasil 400 (`VALOR_POR_DIA`).

@@ -51,7 +51,7 @@ Os três são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obriga
 
 ## Espécies 31 e 32 do Banco do Brasil
 
-Na [espécie](../especie-do-titulo/README.md) `31` (cartão de crédito) e `32` (boleto de proposta) do Banco do Brasil, o boleto não cobra juros. Nesses boletos, a lib não valida nem lê os campos de juros, e eles não aparecem em `fields`:
+Na [espécie](../especie-do-titulo/codigo.md#espécies-que-mudam-outros-campos) `31` (cartão de crédito) e `32` (boleto de proposta) do Banco do Brasil, o boleto não cobra juros. Nesses boletos, a lib não valida nem lê os campos de juros, e eles não aparecem em `fields`:
 
 - **CNAB 240:** código, valor e data;
 - **CNAB 400:** valor, o único campo de juros do layout.
