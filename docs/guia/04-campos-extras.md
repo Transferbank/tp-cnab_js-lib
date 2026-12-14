@@ -32,23 +32,23 @@ A mesma lista serve para qualquer arquivo. Cada uma traz os campos de todos os b
 
 ## Campos disponíveis
 
-| Lista                         | Chave                                                               | O que traz                                                                                  | Tipo       |
-| ----------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------- |
-| `CNAB_EMAIL_FIELDS`           | [`emails_do_sacado`](../referencia/campos/remessa/sacado.md)        | e-mails do sacado                                                                           | `string[]` |
-| `CNAB_TELEFONE_FIELDS`        | [`ddd_do_sacado`](../referencia/campos/remessa/sacado.md)           | DDD do celular do sacado                                                                    | `string`   |
-| `CNAB_TELEFONE_FIELDS`        | [`celular_do_sacado`](../referencia/campos/remessa/sacado.md)       | número do celular do sacado                                                                 | `string`   |
-| `CNAB_SEU_NUMERO_FIELDS`      | [`seu_numero`](../referencia/campos/remessa/titulo.md)              | [seu número](../conceitos.md#nosso-número-seu-número-e-uso-da-empresa)                      | `string`   |
-| `CNAB_USO_DA_EMPRESA_FIELDS`  | [`uso_da_empresa`](../referencia/campos/remessa/titulo.md)          | [uso da empresa](../conceitos.md#nosso-número-seu-número-e-uso-da-empresa)                  | `string`   |
-| `CNAB_PARCELA_FIELDS`         | [`parcela`](../referencia/campos/remessa/titulo.md)                 | número da parcela                                                                           | `number`   |
-| `CNAB_PARCELA_FIELDS`         | [`total_de_parcelas`](../referencia/campos/remessa/titulo.md)       | total de parcelas                                                                           | `number`   |
-| `CNAB_DATA_DE_JUROS_FIELDS`   | [`data_de_juros`](../referencia/campos/remessa/juros.md)            | data de início dos juros                                                                    | `Date`     |
-| `CNAB_DATA_DE_MULTA_FIELDS`   | [`data_de_multa`](../referencia/campos/remessa/multa.md)            | data de início da multa                                                                     | `Date`     |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`codigo_de_desconto_2`](../referencia/campos/remessa/descontos.md) | [código](../conceitos.md#código-e-significado) do [desconto 2](../conceitos.md#descontos)   | `string`   |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`data_de_desconto_2`](../referencia/campos/remessa/descontos.md)   | data limite do desconto 2                                                                   | `Date`     |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`valor_de_desconto_2`](../referencia/campos/remessa/descontos.md)  | [valor ou percentual](03-lendo-arquivos.md#valores-que-dependem-de-um-código) do desconto 2 | `number`   |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`codigo_de_desconto_3`](../referencia/campos/remessa/descontos.md) | código do desconto 3                                                                        | `string`   |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`data_de_desconto_3`](../referencia/campos/remessa/descontos.md)   | data limite do desconto 3                                                                   | `Date`     |
-| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`valor_de_desconto_3`](../referencia/campos/remessa/descontos.md)  | [valor ou percentual](03-lendo-arquivos.md#valores-que-dependem-de-um-código) do desconto 3 | `number`   |
+| Lista                         | Chave                                                                      | O que traz                                                                                  | Tipo       |
+| ----------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------- |
+| `CNAB_EMAIL_FIELDS`           | [`emails_do_sacado`](../referencia/campos/remessa/sacado/contato.md)       | e-mails do sacado                                                                           | `string[]` |
+| `CNAB_TELEFONE_FIELDS`        | [`ddd_do_sacado`](../referencia/campos/remessa/sacado/contato.md)          | DDD do celular do sacado                                                                    | `string`   |
+| `CNAB_TELEFONE_FIELDS`        | [`celular_do_sacado`](../referencia/campos/remessa/sacado/contato.md)      | número do celular do sacado                                                                 | `string`   |
+| `CNAB_SEU_NUMERO_FIELDS`      | [`seu_numero`](../referencia/campos/remessa/titulo/README.md)              | [seu número](../conceitos.md#nosso-número-seu-número-e-uso-da-empresa)                      | `string`   |
+| `CNAB_USO_DA_EMPRESA_FIELDS`  | [`uso_da_empresa`](../referencia/campos/remessa/titulo/README.md)          | [uso da empresa](../conceitos.md#nosso-número-seu-número-e-uso-da-empresa)                  | `string`   |
+| `CNAB_PARCELA_FIELDS`         | [`parcela`](../referencia/campos/remessa/titulo/parcela.md)                | número da parcela                                                                           | `number`   |
+| `CNAB_PARCELA_FIELDS`         | [`total_de_parcelas`](../referencia/campos/remessa/titulo/parcela.md)      | total de parcelas                                                                           | `number`   |
+| `CNAB_DATA_DE_JUROS_FIELDS`   | [`data_de_juros`](../referencia/campos/remessa/juros/README.md)            | data de início dos juros                                                                    | `Date`     |
+| `CNAB_DATA_DE_MULTA_FIELDS`   | [`data_de_multa`](../referencia/campos/remessa/multa/README.md)            | data de início da multa                                                                     | `Date`     |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`codigo_de_desconto_2`](../referencia/campos/remessa/descontos/README.md) | [código](../conceitos.md#código-e-significado) do [desconto 2](../conceitos.md#descontos)   | `string`   |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`data_de_desconto_2`](../referencia/campos/remessa/descontos/README.md)   | data limite do desconto 2                                                                   | `Date`     |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`valor_de_desconto_2`](../referencia/campos/remessa/descontos/README.md)  | [valor ou percentual](03-lendo-arquivos.md#valores-que-dependem-de-um-código) do desconto 2 | `number`   |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`codigo_de_desconto_3`](../referencia/campos/remessa/descontos/README.md) | código do desconto 3                                                                        | `string`   |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`data_de_desconto_3`](../referencia/campos/remessa/descontos/README.md)   | data limite do desconto 3                                                                   | `Date`     |
+| `CNAB_DESCONTOS_2_E_3_FIELDS` | [`valor_de_desconto_3`](../referencia/campos/remessa/descontos/README.md)  | [valor ou percentual](03-lendo-arquivos.md#valores-que-dependem-de-um-código) do desconto 3 | `number`   |
 
 Para ler o seu número e o uso da empresa de uma vez, use `CNAB_IDENTIFICATION_FIELDS`, que junta as duas listas.
 

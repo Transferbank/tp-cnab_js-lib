@@ -115,9 +115,9 @@ O layout do Itaú não tem código de juros, e os juros são sempre um valor por
 
 As regras de cada campo estão na referência:
 
-- [Juros](../referencia/campos/remessa/juros.md): `getTipoDeJuros`
-- [Multa](../referencia/campos/remessa/multa.md): `getTipoDeMulta`
-- [Descontos](../referencia/campos/remessa/descontos.md): `getTipoDeDesconto`
+- [Juros](../referencia/campos/remessa/juros/README.md): `getTipoDeJuros`
+- [Multa](../referencia/campos/remessa/multa/README.md): `getTipoDeMulta`
+- [Descontos](../referencia/campos/remessa/descontos/README.md): `getTipoDeDesconto`
 
 ## Lendo campos extras
 
