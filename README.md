@@ -147,101 +147,10 @@ Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de valida
 
 | Chave                  | Descrição                                | Tipo     |
 | ---------------------- | ---------------------------------------- | -------- |
-| `codigo_de_multa`      | Código de multa do banco                 | `string` |
-| `multa`                | Valor ou percentual de multa             | `number` |
 | `codigo_de_desconto_1` | Código do primeiro desconto do banco     | `string` |
 | `data_de_desconto_1`   | Data limite do primeiro desconto         | `Date`   |
 | `valor_de_desconto_1`  | Valor ou percentual do primeiro desconto | `number` |
 | `especie_do_titulo`    | Código da espécie do título              | `string` |
-
-#### Campos por banco e formato
-
-- ✅ obrigatório: vazio no arquivo é erro de validação
-- ⚠️ opcional: pode vir vazio; nesse caso o valor é nulo e o campo não aparece em `fields`
-- ❌ inexistente: o layout não tem o campo, e ele nunca aparece em `fields`
-- 📌 valor fixo: o layout não tem o campo porque o banco sempre usa o mesmo valor; o campo não aparece em `fields`, e a função de tradução devolve esse valor
-
-| Banco e formato     | Código de multa | Multa | Espécie |
-| ------------------- | :-------------: | :---: | :-----: |
-| Banco do Brasil 240 |       ⚠️        |  ⚠️   |   ✅    |
-| Banco do Brasil 400 |       ⚠️        |  ⚠️   |   ✅    |
-| Bradesco 240        |       ⚠️        |  ⚠️   |   ✅    |
-| Bradesco 400        |       ⚠️        |  ⚠️   |   ✅    |
-| Caixa 240           |       ⚠️        |  ⚠️   |   ✅    |
-| Caixa 400           |       📌        |  ⚠️   |   ✅    |
-| Itaú 240            |       ⚠️        |  ⚠️   |   ✅    |
-| Itaú 400            |       ⚠️        |  ⚠️   |   ✅    |
-| Santander 240       |       ⚠️        |  ⚠️   |   ✅    |
-| Santander 400       |       ⚠️        |  ⚠️   |   ✅    |
-| Sicoob 240          |       ⚠️        |  ⚠️   |   ✅    |
-| Sicoob 400          |       📌        |  ⚠️   |   ✅    |
-| Sicredi 240         |       ⚠️        |  ⚠️   |   ✅    |
-| Sicredi 400         |       ⚠️        |  ⚠️   |   ✅    |
-
-#### Multa
-
-Os campos de multa são sempre lidos pelo sistema. A multa é cobrada uma vez só; os juros, que crescem a cada dia de atraso, estão em [Juros](docs/referencia/campos/remessa/juros/README.md). De acordo com os manuais, `codigo_de_multa` define como o valor em `multa` deve ser lido: em reais ou como percentual. Cada banco define seus próprios códigos. Utilize `getTipoDeMulta` para traduzir o código extraído do campo.
-
-| Tipo de multa | Significado de `multa`                      |
-| ------------- | ------------------------------------------- |
-| `VALOR_FIXO`  | valor em reais cobrado uma vez              |
-| `PERCENTUAL`  | percentual sobre o valor do título          |
-| `ISENTO`      | o boleto não cobra multa                    |
-| `OUTRO`       | código sem um desses tipos como equivalente |
-
-```ts
-import { getTipoDeMulta } from '@fx55/cnab-lib-ts'
-
-for (const boleto of cnabFile.read().boletos) {
-  const codigoDeMulta = (boleto.fields.codigo_de_multa as string | undefined) ?? null
-  getTipoDeMulta(cnabFile.bank, cnabFile.format, codigoDeMulta) // ex: CnabTipoDeMulta.PERCENTUAL
-}
-```
-
-Um código que não está na tabela do banco é erro de validação. Quando o código é `null`, a função devolve `null`: o arquivo não informou o tipo, e quem decide é o banco, pelas regras do manual.
-
-Em geral, o código `0` é tratado como código não informado. A exceção são os layouts onde o manual define `0` como "sem multa": neles, o campo traz `'0'` e a função devolve `ISENTO`. São eles:
-
-- Bradesco CNAB 400, Caixa CNAB 240, Itaú CNAB 240 e 400, Sicoob CNAB 240
-
-A exceção são os layouts em que o tipo é fixo. Eles não têm o campo de código porque o banco sempre cobra do mesmo jeito; não é falta de suporte da lib. Nesses layouts, a função devolve o tipo fixo:
-
-| Banco e formato | Multa        |
-| --------------- | ------------ |
-| Caixa 400       | `VALOR_FIXO` |
-| Sicoob 400      | `PERCENTUAL` |
-| Sicredi 400     | `PERCENTUAL` |
-
-O Sicredi CNAB 400 tem o código de multa, mas o manual diz que o código vazio vale como percentual.
-
-A data de início da multa não faz parte da leitura padrão: para lê-la, passe `CNAB_DATA_DE_MULTA_FIELDS` como campos extras.
-
-```ts
-import { CNAB_DATA_DE_MULTA_FIELDS } from '@fx55/cnab-lib-ts'
-
-const cnab = cnabFile.read(CNAB_DATA_DE_MULTA_FIELDS)
-```
-
-Quando a data vem vazia, o arquivo deixou para o banco decidir quando a multa passa a valer. Nos layouts sem campo de data, o banco cobra desde o primeiro dia de atraso.
-
-| Banco e formato     | Com a data vazia, a multa vale         |
-| ------------------- | -------------------------------------- |
-| Banco do Brasil 240 | o manual não diz                       |
-| Banco do Brasil 400 | o manual não diz                       |
-| Bradesco 240        | após o vencimento                      |
-| Bradesco 400        | sem campo de data                      |
-| Caixa 240           | após o vencimento                      |
-| Caixa 400           | após o vencimento                      |
-| Itaú 240            | o manual não diz                       |
-| Itaú 400            | o manual não diz                       |
-| Santander 240       | após o vencimento                      |
-| Santander 400       | após o vencimento                      |
-| Sicoob 240          | a partir do dia seguinte ao vencimento |
-| Sicoob 400          | sem campo de data                      |
-| Sicredi 240         | a partir do dia seguinte ao vencimento |
-| Sicredi 400         | a partir do dia seguinte ao vencimento |
-
-Alguns manuais tratam a data inválida como não informada: na multa, Santander 240 e Sicredi 240 e 400. Nesses layouts, o campo fica de fora do boleto e vale a regra da data vazia. Nos outros, a data inválida é erro de validação.
 
 #### Descontos
 
