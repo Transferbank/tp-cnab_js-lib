@@ -139,7 +139,7 @@ Biblioteca TypeScript para leitura e validação de arquivos de remessa CNAB 240
 Os campos do boleto são de dois tipos:
 
 - **Canônicos:** lidos por padrão em toda leitura. Verificar o catálogo em [`cnab-bank-schemas.ts`](src/cnab/bank/cnab-bank-schemas.ts).
-- **Extras:** lidos só quando passados em `validate` e `read`, no parâmetro `extraFields`. A lib oferece constantes prontas com campos extras, e quem usa a lib também pode escrever os seus (veja [Campos extras](#campos-extras)).
+- **Extras:** lidos só quando passados em `validate` e `read`, no parâmetro `extraFields`. A lib oferece constantes prontas com campos extras, e quem usa a lib também pode escrever os seus (veja os guias [Campos extras](docs/guia/04-campos-extras.md) e [Escrevendo campos](docs/guia/05-escrevendo-campos.md)).
 
 Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de validação e na leitura dos boletos.
 
@@ -420,68 +420,3 @@ Formatos reconhecidos:
 Os dois campos vêm como número inteiro, sem zeros à esquerda. `total_de_parcelas` só aparece quando o formato encontrado traz o total. Quando nenhum formato é encontrado nos dois campos de origem, nenhum dos dois aparece em `fields`.
 
 A parcela é uma interpretação do texto que quem emitiu o boleto escreveu, e não um dado do banco. Para identificar a parcela com segurança, guarde a relação entre o Nosso Número e a parcela no sistema que gera a remessa.
-
-## Como usar
-
-### Campos extras
-
-Para ler um campo que a lib não oferece, escreva uma classe de campo e passe-a em `validate` e `read`, no parâmetro `extraFields`. O campo é validado e lido como os demais, e o valor aparece em `fields` pela chave do campo.
-
-Por padrão, um campo extra é aplicado a qualquer banco e formato. Como a posição de um dado costuma mudar de um banco para outro, e principalmente entre CNAB 240 e CNAB 400, o campo pode declarar `bank` e `format` para limitar onde é aplicado. Antes de validar e de ler, a lib descarta os campos extras que não são do banco e do formato do arquivo:
-
-```ts
-import { CnabBank, CnabField, CnabFieldType, CnabFormat, Cnab400LineTypeChecker, CnabValidationResult } from '@fx55/cnab-lib-ts'
-
-class DataDeEmissaoBoletoField extends CnabField<string> {
-  static readonly fieldType = CnabFieldType.BOLETO
-  static readonly bank = CnabBank.ITAU
-  static readonly format = CnabFormat.CNAB400
-  readonly fieldKey = 'data_de_emissao'
-  readonly range: [number, number] = [151, 156]
-
-  shouldValidate(): boolean {
-    return Cnab400LineTypeChecker.isDetalhe(this.rawLine)
-  }
-
-  protected performValidation(): CnabValidationResult {
-    return { isValid: true, errors: [] }
-  }
-
-  protected parseValue(rawValue: string): string {
-    return rawValue
-  }
-}
-
-const cnab = cnabFile.read([DataDeEmissaoBoletoField])
-```
-
-Assim, uma mesma lista com campos de vários bancos pode ser passada para qualquer arquivo: em um Itaú CNAB 400, o campo acima é lido; em um Bradesco ou em um Itaú CNAB 240, ele é ignorado. Sem `bank` e `format`, o campo vale para todos os bancos e formatos. `bank` e `format` só têm efeito em campos extras: os campos do catálogo já são separados por banco e formato em [`cnab-bank-schemas.ts`](src/cnab/bank/cnab-bank-schemas.ts).
-
-#### Campos que dependem de outras linhas do boleto
-
-Um campo que precisa de outro campo do mesmo boleto, em qualquer linha, sobrescreve os métodos abaixo. A lib chama os dois em todo campo, com todas as linhas do boleto:
-
-- `validateInGroup(lines, lineResult)`: recebe as linhas do boleto e o resultado de `validate()` na linha do campo, e devolve o resultado final. Por padrão, devolve `lineResult`.
-- `readInGroup(lines)`: recebe as linhas do boleto e devolve o valor que aparece em `fields`. Por padrão, devolve o valor da linha. Devolver `null` tira o campo da leitura.
-
-Dentro desses métodos, `readFieldInGroup(lines, OutroCampo)` devolve o valor de `OutroCampo` na primeira linha do boleto aceita pelo `shouldValidate` dele, ou `null` se nenhuma linha tiver o campo ou se o valor estiver em formato inválido. As linhas chegam como `CnabNumberedLine`, com `lineNumber` e `rawLine`:
-
-```ts
-import { CnabField, CnabNumberedLine, CnabValidationResult } from '@fx55/cnab-lib-ts'
-
-class DescontoBoletoField extends CnabField<number> {
-  validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
-    const dataDeEmissao = this.readFieldInGroup(lines, DataDeEmissaoBoletoField)
-    return dataDeEmissao == null ? { isValid: true, errors: [] } : lineResult
-  }
-
-  readInGroup(lines: CnabNumberedLine[]): number | null {
-    const dataDeEmissao = this.readFieldInGroup(lines, DataDeEmissaoBoletoField)
-    return dataDeEmissao == null ? null : this.value
-  }
-
-  // fieldType, fieldKey, range, shouldValidate, parseValue e performValidation como em qualquer campo
-}
-```
-
-No exemplo, o desconto só é validado e lido quando o boleto tem data de emissão.

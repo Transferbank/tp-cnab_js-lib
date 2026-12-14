@@ -21,7 +21,9 @@ O **layout** é o desenho das linhas de um banco num formato: quais campos exist
 
 Cada linha do arquivo é um **registro**. O tipo do registro diz o que a linha traz, como o cabeçalho do arquivo, um boleto ou o fechamento do arquivo. Ele fica na posição 8 no CNAB 240 e na posição 1 no CNAB 400.
 
-No CNAB 240, os registros de boleto se dividem em **segmentos**, identificados por uma letra na posição 14. Cada segmento traz uma parte do boleto: o segmento P traz o título, como o valor e o vencimento, e o segmento Q traz o sacado, como o nome e o endereço.
+No CNAB 400, o boleto tem um registro principal e, conforme o banco, registros que o complementam, cada um com o seu tipo. No Banco do Brasil, por exemplo, o boleto é o registro 7, e o registro 5 traz informações a mais, como os descontos 2 e 3.
+
+No CNAB 240, os registros de boleto se dividem em **segmentos**, identificados por uma letra na posição 14. Cada segmento traz uma parte do boleto: o segmento P traz o título, como o valor e o vencimento, e o segmento Q traz o sacado, como o nome e o endereço. Alguns segmentos, como o Y, podem aparecer mais de uma vez no mesmo boleto, cada um com um código que diz o que ele contém.
 
 ## Cabeçalho e fechamento
 
@@ -112,6 +114,8 @@ Um campo está **vazio** quando só tem espaços. Em alguns campos, só zeros ta
 
 Um campo **opcional** pode vir vazio: a lib só valida o campo quando ele vem preenchido. 
 Um campo **obrigatório** precisa vir preenchido: vazio, ele é um erro de validação. A [referência dos campos](referencia/campos/README.md) diz quais são opcionais em cada banco e formato.
+
+Num campo que você escreve, use `optional()` para torná-lo opcional (veja [Escrevendo campos](guia/05-escrevendo-campos.md#aceitar-o-vazio-sem-mudar-a-classe)).
 
 ## Campo lido por padrão e campo extra
 
