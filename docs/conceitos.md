@@ -97,6 +97,17 @@ O valor pode ser em reais ou em percentual, conforme o [código](#código-e-sign
 
 As regras de cada banco estão na referência: [Descontos](referencia/campos/remessa/descontos/README.md).
 
+## Dias corridos e dias úteis
+
+Juros e descontos podem ser contados por dia, e os manuais dizem que dias contam:
+
+- **Dias corridos:** todos os dias do calendário, inclusive sábados, domingos e feriados.
+- **Dias úteis:** só os dias em que há expediente bancário, sem sábados, domingos e feriados.
+
+Um boleto que vence numa sexta e é pago na segunda seguinte tem 3 dias corridos de atraso, mas só 1 dia útil.
+
+O [tipo](#código-e-significado) diz qual contagem vale, como em `VALOR_POR_DIA` e `VALOR_POR_DIA_UTIL` nos juros.
+
 ## Sacado
 
 Sacado é quem paga o boleto, o mesmo que pagador. Circulares do Banco Central trocaram o nome sacado por pagador, e os manuais dos bancos passaram a usar pagador, mas sacado ainda aparece em vários trechos. A lib usa sacado nos nomes dos campos: os dados de quem paga terminam em `_do_sacado`, como `nome_do_sacado`, `documento_do_sacado` e `endereco_do_sacado`.

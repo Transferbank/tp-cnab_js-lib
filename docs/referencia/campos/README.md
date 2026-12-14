@@ -6,7 +6,7 @@ Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos 
 
 - **[Sacado](../../conceitos.md#sacado):** [visão geral](remessa/sacado/README.md), [nome](remessa/sacado/nome.md), [documento](remessa/sacado/documento.md), [endereço](remessa/sacado/endereco.md) e [contato](remessa/sacado/contato.md)
 - **[Título](../../conceitos.md#boleto):** [visão geral](remessa/titulo/README.md), [vencimento e valor](remessa/titulo/vencimento-e-valor.md), [identificação](remessa/titulo/identificacao.md) e [parcela](remessa/titulo/parcela.md)
-- **Juros, multa e descontos:** [juros](remessa/juros/README.md), [multa](remessa/multa/README.md) e [descontos](remessa/descontos/README.md)
+- **Juros, multa e descontos:** juros ([visão geral](remessa/juros/README.md), [código](remessa/juros/codigo.md), [valor](remessa/juros/valor.md) e [data](remessa/juros/data.md)), [multa](remessa/multa/README.md) e [descontos](remessa/descontos/README.md)
 - **[Espécie](../../conceitos.md#espécie-do-título):** [espécie do título](remessa/especie-do-titulo/README.md)
 
 Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
@@ -29,12 +29,12 @@ Cada coluna da tabela diz:
 | [`codigo_de_desconto_1`](remessa/descontos/README.md#codigo_de_desconto_1)      | `string`   | padrão                               | 10 de 14 |
 | [`codigo_de_desconto_2`](remessa/descontos/README.md#codigo_de_desconto_2)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
 | [`codigo_de_desconto_3`](remessa/descontos/README.md#codigo_de_desconto_3)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
-| [`codigo_de_juros`](remessa/juros/README.md#codigo_de_juros)                    | `string`   | padrão                               | 8 de 14  |
+| [`codigo_de_juros`](remessa/juros/codigo.md#codigo_de_juros)                    | `string`   | padrão                               | 8 de 14  |
 | [`codigo_de_multa`](remessa/multa/README.md#codigo_de_multa)                    | `string`   | padrão                               | 12 de 14 |
 | [`data_de_desconto_1`](remessa/descontos/README.md#data_de_desconto_1)          | `Date`     | padrão                               | 14 de 14 |
 | [`data_de_desconto_2`](remessa/descontos/README.md#data_de_desconto_2)          | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
 | [`data_de_desconto_3`](remessa/descontos/README.md#data_de_desconto_3)          | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
-| [`data_de_juros`](remessa/juros/README.md#data_de_juros)                        | `Date`     | extra: `CNAB_DATA_DE_JUROS_FIELDS`   | 10 de 14 |
+| [`data_de_juros`](remessa/juros/data.md#data_de_juros)                          | `Date`     | extra: `CNAB_DATA_DE_JUROS_FIELDS`   | 10 de 14 |
 | [`data_de_multa`](remessa/multa/README.md#data_de_multa)                        | `Date`     | extra: `CNAB_DATA_DE_MULTA_FIELDS`   | 12 de 14 |
 | [`data_de_vencimento`](remessa/titulo/vencimento-e-valor.md#data_de_vencimento) | `Date`     | padrão                               | 14 de 14 |
 | [`ddd_do_sacado`](remessa/sacado/contato.md#ddd_do_sacado)                      | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
@@ -42,7 +42,7 @@ Cada coluna da tabela diz:
 | [`emails_do_sacado`](remessa/sacado/contato.md#emails_do_sacado)                | `string[]` | extra: `CNAB_EMAIL_FIELDS`           | 6 de 14  |
 | [`endereco_do_sacado`](remessa/sacado/endereco.md#endereco_do_sacado)           | `string`   | padrão                               | 14 de 14 |
 | [`especie_do_titulo`](remessa/especie-do-titulo/README.md#especie_do_titulo)    | `string`   | padrão                               | 14 de 14 |
-| [`juros`](remessa/juros/README.md#juros)                                        | `number`   | padrão                               | 14 de 14 |
+| [`juros`](remessa/juros/valor.md#juros)                                         | `number`   | padrão                               | 14 de 14 |
 | [`multa`](remessa/multa/README.md#multa)                                        | `number`   | padrão                               | 14 de 14 |
 | [`nome_do_sacado`](remessa/sacado/nome.md#nome_do_sacado)                       | `string`   | padrão                               | 14 de 14 |
 | [`nosso_numero`](remessa/titulo/identificacao.md#nosso_numero)                  | `string`   | padrão                               | 14 de 14 |
