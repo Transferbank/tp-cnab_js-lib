@@ -4,7 +4,7 @@ Esta referência descreve cada campo que a lib lê: o que ele traz, em quais ban
 
 Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos com regras próprias têm uma página só deles:
 
-- **[Sacado](../../conceitos.md#sacado):** [dados do sacado](remessa/sacado/README.md), [documento](remessa/sacado/documento.md) e [contato](remessa/sacado/contato.md)
+- **[Sacado](../../conceitos.md#sacado):** [visão geral](remessa/sacado/README.md), [nome](remessa/sacado/nome.md), [documento](remessa/sacado/documento.md), [endereço](remessa/sacado/endereco.md) e [contato](remessa/sacado/contato.md)
 - **[Título](../../conceitos.md#boleto):** [dados do título](remessa/titulo/README.md) e [parcela](remessa/titulo/parcela.md)
 - **Juros, multa e descontos:** [juros](remessa/juros/README.md), [multa](remessa/multa/README.md) e [descontos](remessa/descontos/README.md)
 - **[Espécie](../../conceitos.md#espécie-do-título):** [espécie do título](remessa/especie-do-titulo/README.md)
@@ -22,10 +22,10 @@ Cada coluna da tabela diz:
 
 | Chave                                                                        | Tipo       | Leitura                              | Layouts  |
 | ---------------------------------------------------------------------------- | ---------- | ------------------------------------ | -------- |
-| [`bairro_do_sacado`](remessa/sacado/README.md#bairro_do_sacado)              | `string`   | padrão                               | 11 de 14 |
+| [`bairro_do_sacado`](remessa/sacado/endereco.md#bairro_do_sacado)            | `string`   | padrão                               | 11 de 14 |
 | [`celular_do_sacado`](remessa/sacado/contato.md#celular_do_sacado)           | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
-| [`cep_do_sacado`](remessa/sacado/README.md#cep_do_sacado)                    | `string`   | padrão                               | 14 de 14 |
-| [`cidade_do_sacado`](remessa/sacado/README.md#cidade_do_sacado)              | `string`   | padrão                               | 12 de 14 |
+| [`cep_do_sacado`](remessa/sacado/endereco.md#cep_do_sacado)                  | `string`   | padrão                               | 14 de 14 |
+| [`cidade_do_sacado`](remessa/sacado/endereco.md#cidade_do_sacado)            | `string`   | padrão                               | 12 de 14 |
 | [`codigo_de_desconto_1`](remessa/descontos/README.md#codigo_de_desconto_1)   | `string`   | padrão                               | 10 de 14 |
 | [`codigo_de_desconto_2`](remessa/descontos/README.md#codigo_de_desconto_2)   | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
 | [`codigo_de_desconto_3`](remessa/descontos/README.md#codigo_de_desconto_3)   | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
@@ -40,16 +40,16 @@ Cada coluna da tabela diz:
 | [`ddd_do_sacado`](remessa/sacado/contato.md#ddd_do_sacado)                   | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
 | [`documento_do_sacado`](remessa/sacado/documento.md#documento_do_sacado)     | `string`   | padrão                               | 14 de 14 |
 | [`emails_do_sacado`](remessa/sacado/contato.md#emails_do_sacado)             | `string[]` | extra: `CNAB_EMAIL_FIELDS`           | 6 de 14  |
-| [`endereco_do_sacado`](remessa/sacado/README.md#endereco_do_sacado)          | `string`   | padrão                               | 14 de 14 |
+| [`endereco_do_sacado`](remessa/sacado/endereco.md#endereco_do_sacado)        | `string`   | padrão                               | 14 de 14 |
 | [`especie_do_titulo`](remessa/especie-do-titulo/README.md#especie_do_titulo) | `string`   | padrão                               | 14 de 14 |
 | [`juros`](remessa/juros/README.md#juros)                                     | `number`   | padrão                               | 14 de 14 |
 | [`multa`](remessa/multa/README.md#multa)                                     | `number`   | padrão                               | 14 de 14 |
-| [`nome_do_sacado`](remessa/sacado/README.md#nome_do_sacado)                  | `string`   | padrão                               | 14 de 14 |
+| [`nome_do_sacado`](remessa/sacado/nome.md#nome_do_sacado)                    | `string`   | padrão                               | 14 de 14 |
 | [`nosso_numero`](remessa/titulo/README.md#nosso_numero)                      | `string`   | padrão                               | 14 de 14 |
 | [`parcela`](remessa/titulo/parcela.md#parcela)                               | `number`   | extra: `CNAB_PARCELA_FIELDS`         | 14 de 14 |
 | [`seu_numero`](remessa/titulo/README.md#seu_numero)                          | `string`   | extra: `CNAB_SEU_NUMERO_FIELDS`      | 14 de 14 |
 | [`total_de_parcelas`](remessa/titulo/parcela.md#total_de_parcelas)           | `number`   | extra: `CNAB_PARCELA_FIELDS`         | 14 de 14 |
-| [`uf_do_sacado`](remessa/sacado/README.md#uf_do_sacado)                      | `string`   | padrão                               | 12 de 14 |
+| [`uf_do_sacado`](remessa/sacado/endereco.md#uf_do_sacado)                    | `string`   | padrão                               | 12 de 14 |
 | [`uso_da_empresa`](remessa/titulo/README.md#uso_da_empresa)                  | `string`   | extra: `CNAB_USO_DA_EMPRESA_FIELDS`  | 13 de 14 |
 | [`valor_de_desconto_1`](remessa/descontos/README.md#valor_de_desconto_1)     | `number`   | padrão                               | 14 de 14 |
 | [`valor_de_desconto_2`](remessa/descontos/README.md#valor_de_desconto_2)     | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
