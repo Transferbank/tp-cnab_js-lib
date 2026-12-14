@@ -1,1 +1,57 @@
-# Campos
+# Referência dos campos
+
+Esta referência descreve cada campo que a lib lê: o que ele traz, em quais bancos e formatos existe e as regras de cada um.
+
+Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos com regras próprias têm uma página só deles:
+
+- **[Sacado](../../conceitos.md#sacado):** [dados do sacado](remessa/sacado/README.md), [documento](remessa/sacado/documento.md) e [contato](remessa/sacado/contato.md)
+- **[Título](../../conceitos.md#boleto):** [dados do título](remessa/titulo/README.md) e [parcela](remessa/titulo/parcela.md)
+- **Juros, multa e descontos:** [juros](remessa/juros/README.md), [multa](remessa/multa/README.md) e [descontos](remessa/descontos/README.md)
+- **[Espécie](../../conceitos.md#espécie-do-título):** [espécie do título](remessa/especie-do-titulo/README.md)
+
+Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
+
+## Todas as chaves
+
+Cada coluna da tabela diz:
+
+- **Chave:** a [chave](../../conceitos.md#campo-e-chave) do campo, com que o valor aparece em `fields`. O link leva à seção do campo na página do grupo.
+- **Tipo:** o tipo do valor em `fields`. Como cada tipo chega, com casas decimais e zeros à esquerda, está em [Como os valores chegam](../../guia/03-lendo-arquivos.md#como-os-valores-chegam).
+- **Leitura:** **padrão** para um campo lido em toda leitura, ou **extra** para um campo lido só quando a lista indicada é passada a `validate()` e `read()` (veja [Campo lido por padrão e campo extra](../../conceitos.md#campo-lido-por-padrão-e-campo-extra)).
+- **Layouts:** em quantos dos 14 [layouts](../../conceitos.md#formato-e-layout) o campo existe. Quais são está na página de cada campo.
+
+| Chave                                                                        | Tipo       | Leitura                              | Layouts  |
+| ---------------------------------------------------------------------------- | ---------- | ------------------------------------ | -------- |
+| [`bairro_do_sacado`](remessa/sacado/README.md#bairro_do_sacado)              | `string`   | padrão                               | 11 de 14 |
+| [`celular_do_sacado`](remessa/sacado/contato.md#celular_do_sacado)           | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
+| [`cep_do_sacado`](remessa/sacado/README.md#cep_do_sacado)                    | `string`   | padrão                               | 14 de 14 |
+| [`cidade_do_sacado`](remessa/sacado/README.md#cidade_do_sacado)              | `string`   | padrão                               | 12 de 14 |
+| [`codigo_de_desconto_1`](remessa/descontos/README.md#codigo_de_desconto_1)   | `string`   | padrão                               | 10 de 14 |
+| [`codigo_de_desconto_2`](remessa/descontos/README.md#codigo_de_desconto_2)   | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
+| [`codigo_de_desconto_3`](remessa/descontos/README.md#codigo_de_desconto_3)   | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
+| [`codigo_de_juros`](remessa/juros/README.md#codigo_de_juros)                 | `string`   | padrão                               | 8 de 14  |
+| [`codigo_de_multa`](remessa/multa/README.md#codigo_de_multa)                 | `string`   | padrão                               | 12 de 14 |
+| [`data_de_desconto_1`](remessa/descontos/README.md#data_de_desconto_1)       | `Date`     | padrão                               | 14 de 14 |
+| [`data_de_desconto_2`](remessa/descontos/README.md#data_de_desconto_2)       | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
+| [`data_de_desconto_3`](remessa/descontos/README.md#data_de_desconto_3)       | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
+| [`data_de_juros`](remessa/juros/README.md#data_de_juros)                     | `Date`     | extra: `CNAB_DATA_DE_JUROS_FIELDS`   | 10 de 14 |
+| [`data_de_multa`](remessa/multa/README.md#data_de_multa)                     | `Date`     | extra: `CNAB_DATA_DE_MULTA_FIELDS`   | 12 de 14 |
+| [`data_de_vencimento`](remessa/titulo/README.md#data_de_vencimento)          | `Date`     | padrão                               | 14 de 14 |
+| [`ddd_do_sacado`](remessa/sacado/contato.md#ddd_do_sacado)                   | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
+| [`documento_do_sacado`](remessa/sacado/documento.md#documento_do_sacado)     | `string`   | padrão                               | 14 de 14 |
+| [`emails_do_sacado`](remessa/sacado/contato.md#emails_do_sacado)             | `string[]` | extra: `CNAB_EMAIL_FIELDS`           | 6 de 14  |
+| [`endereco_do_sacado`](remessa/sacado/README.md#endereco_do_sacado)          | `string`   | padrão                               | 14 de 14 |
+| [`especie_do_titulo`](remessa/especie-do-titulo/README.md#especie_do_titulo) | `string`   | padrão                               | 14 de 14 |
+| [`juros`](remessa/juros/README.md#juros)                                     | `number`   | padrão                               | 14 de 14 |
+| [`multa`](remessa/multa/README.md#multa)                                     | `number`   | padrão                               | 14 de 14 |
+| [`nome_do_sacado`](remessa/sacado/README.md#nome_do_sacado)                  | `string`   | padrão                               | 14 de 14 |
+| [`nosso_numero`](remessa/titulo/README.md#nosso_numero)                      | `string`   | padrão                               | 14 de 14 |
+| [`parcela`](remessa/titulo/parcela.md#parcela)                               | `number`   | extra: `CNAB_PARCELA_FIELDS`         | 14 de 14 |
+| [`seu_numero`](remessa/titulo/README.md#seu_numero)                          | `string`   | extra: `CNAB_SEU_NUMERO_FIELDS`      | 14 de 14 |
+| [`total_de_parcelas`](remessa/titulo/parcela.md#total_de_parcelas)           | `number`   | extra: `CNAB_PARCELA_FIELDS`         | 14 de 14 |
+| [`uf_do_sacado`](remessa/sacado/README.md#uf_do_sacado)                      | `string`   | padrão                               | 12 de 14 |
+| [`uso_da_empresa`](remessa/titulo/README.md#uso_da_empresa)                  | `string`   | extra: `CNAB_USO_DA_EMPRESA_FIELDS`  | 13 de 14 |
+| [`valor_de_desconto_1`](remessa/descontos/README.md#valor_de_desconto_1)     | `number`   | padrão                               | 14 de 14 |
+| [`valor_de_desconto_2`](remessa/descontos/README.md#valor_de_desconto_2)     | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
+| [`valor_de_desconto_3`](remessa/descontos/README.md#valor_de_desconto_3)     | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
+| [`valor_do_titulo`](remessa/titulo/README.md#valor_do_titulo)                | `number`   | padrão                               | 14 de 14 |
