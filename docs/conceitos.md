@@ -84,7 +84,7 @@ Para identificar um boleto, use o nosso número. O seu número e o uso da empres
 
 Nos manuais, o uso da empresa também aparece como "número de controle do participante" ou "identificação do título na empresa".
 
-As regras dos três campos estão na referência: [Título](referencia/campos/remessa/titulo/README.md).
+As regras dos três campos estão na referência: [Identificação do título](referencia/campos/remessa/titulo/identificacao.md).
 
 ## Descontos
 

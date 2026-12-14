@@ -2,6 +2,13 @@
 
 Os dados de quem paga o boleto, o [sacado](../../../../conceitos.md#sacado), divididos em quatro páginas:
 
+- [Nome](nome.md): o nome do sacado;
+- [Documento](documento.md): o CPF ou o CNPJ, e como o tipo de inscrição diz qual dos dois é;
+- [Endereço](endereco.md): rua, bairro, CEP, cidade e UF, com o que muda em cada banco;
+- [Contato](contato.md): e-mail e celular, lidos como campos extras.
+
+Todos os campos do sacado:
+
 | Chave                 | Tipo       | Leitura | Página                    |
 | --------------------- | ---------- | ------- | ------------------------- |
 | `nome_do_sacado`      | `string`   | padrão  | [Nome](nome.md)           |
