@@ -40,6 +40,23 @@ Um boleto ocupa mais de uma linha: no CNAB 240, os segmentos P, Q e outros; no C
 
 Nos manuais, o boleto também é chamado de **título**. Por isso, alguns campos levam esse nome, como `valor_do_titulo` e [`especie_do_titulo`](#espécie-do-título).
 
+## Comando
+
+Na remessa, cada boleto traz um **comando**: o código que diz ao banco o que fazer com ele. O mais comum é registrar um boleto novo, mas o comando também pode pedir uma mudança num boleto já registrado, como alterar o vencimento, conceder um desconto ou cobrar a multa.
+
+No Banco do Brasil CNAB 400, por exemplo:
+
+| Comando | O que pede ao banco  |
+| :-----: | -------------------- |
+|  `01`   | registrar o boleto   |
+|  `02`   | baixar o boleto      |
+|  `06`   | alterar o vencimento |
+|  `31`   | conceder desconto    |
+|  `35`   | cobrar multa         |
+|  `36`   | dispensar multa      |
+
+No CNAB 240, o mesmo papel é do código de movimento da remessa. Os códigos mudam de banco para banco, e a lista de cada um está no manual.
+
 ## Campo e chave
 
 Um **campo** é um dado do boleto, guardado num trecho fixo de posições de um registro, como o valor do título nas posições 86 a 100 do segmento P. A **chave** é o nome do campo na lib, como `valor_do_titulo`. É por ela que o valor aparece em `fields` e que os erros de validação apontam o campo.
