@@ -28,6 +28,7 @@ export {
 } from '@cnab/exception/cnab-exception'
 export {
   CnabValidationError,
+  CnabFieldErrorCode,
   CnabValidationErrorType,
   CnabLineValidationError,
   CnabFieldValidationError,

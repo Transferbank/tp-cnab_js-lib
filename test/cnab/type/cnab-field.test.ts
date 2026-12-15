@@ -3,9 +3,9 @@ import { CnabField, optional } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import {
+  CnabFieldErrorCode,
   CnabFieldInvalidNumberError,
-  CnabFieldMinLengthError,
-  CnabGenericFieldError
+  CnabFieldMinLengthError
 } from '@cnab/type/cnab-validation-error'
 
 class FakeNumberField extends CnabField<number> {
@@ -58,14 +58,14 @@ describe('optional', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
-      errors: [new CnabGenericFieldError({
-        message: 'Campo campo_numerico com formato inválido: 1A2',
+      errors: [{
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: 0,
         fieldKey: 'campo_numerico',
         range: [1, 3]
-      })]
+      }]
     })
   })
 })

@@ -4,7 +4,7 @@ import { ValorDeDesconto2BoletoField as Cnab400ValorDeDesconto2BoletoField } fro
 import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
 import { ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
 import { ValorDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
@@ -60,7 +60,8 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
           message: `Campo valor de desconto inválido: desconto informado sem o ${previousDesconto} desconto`,
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
-          range: this.range
+          range: this.range,
+          code: CnabFieldErrorCode.MISSING_PREVIOUS_DESCONTO
         })
       ]
     }

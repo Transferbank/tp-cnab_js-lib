@@ -3,6 +3,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import {
+  CnabFieldErrorCode,
   CnabFieldParseError,
   CnabGenericFieldError
 } from '@cnab/type/cnab-validation-error'
@@ -79,7 +80,8 @@ export abstract class CnabField<T> {
               message: `Campo ${this.fieldKey} com formato inválido: ${error.rawValue}`,
               lineNumber: this.lineNumber,
               fieldKey: this.fieldKey,
-              range: this.range
+              range: this.range,
+              code: CnabFieldErrorCode.INVALID_FORMAT
             })
           ]
         }

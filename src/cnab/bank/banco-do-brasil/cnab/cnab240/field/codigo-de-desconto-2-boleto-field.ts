@@ -5,7 +5,7 @@ import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/especie-do-titulo-boleto-field'
 import { CodigoDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/codigo-de-desconto-1-boleto-field'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 
 export class CodigoDeDesconto2BoletoField extends Cnab240CodigoDeDesconto2BoletoField {
   static readonly bank = CnabBank.BANCODOBRASIL
@@ -35,7 +35,8 @@ export class CodigoDeDesconto2BoletoField extends Cnab240CodigoDeDesconto2Boleto
           message: `Campo código de desconto inválido: código ${codigo} diferente do código do primeiro desconto`,
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
-          range: this.range
+          range: this.range,
+          code: CnabFieldErrorCode.DESCONTO_CODE_MISMATCH
         })
       ]
     }

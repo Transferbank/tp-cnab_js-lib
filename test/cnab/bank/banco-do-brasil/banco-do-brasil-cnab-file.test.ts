@@ -2,7 +2,7 @@ import { describe, it, expect } from '@jest/globals'
 import * as path from 'path'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabInvalidFileException } from '@cnab/exception/cnab-exception'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { Cnab240LineTypeChecker, Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { CNAB_EMAIL_FIELDS } from '@cnab/bank/cnab-email-fields'
 import { CNAB_SEU_NUMERO_FIELDS } from '@cnab/bank/cnab-identification-fields'
@@ -320,7 +320,6 @@ describe('banco do brasil cnab-file', (): void => {
       descontoPositions1: '0'.repeat(19),
       valorDeDesconto2: '00000000000001550',
       valorDeDesconto3: '0'.repeat(17),
-      message: 'Campo valor de desconto inválido: desconto informado sem o primeiro desconto',
       InvalidField: BancoDoBrasil400.ValorDeDesconto2BoletoField,
       fieldKey: 'valor_de_desconto_2'
     },
@@ -329,30 +328,29 @@ describe('banco do brasil cnab-file', (): void => {
       descontoPositions1: '0812260000000002000',
       valorDeDesconto2: '0'.repeat(17),
       valorDeDesconto3: '00000000000000300',
-      message: 'Campo valor de desconto inválido: desconto informado sem o segundo desconto',
       InvalidField: BancoDoBrasil400.ValorDeDesconto3BoletoField,
       fieldKey: 'valor_de_desconto_3'
     }
-  ])('given banco do brasil cnab400 file with comando 01 and no $missingDesconto when validating then rejects the $fieldKey', ({ descontoPositions1, valorDeDesconto2, valorDeDesconto3, message, InvalidField, fieldKey }): void => {
+  ])('given banco do brasil cnab400 file with comando 01 and no $missingDesconto when validating then rejects the $fieldKey', ({ descontoPositions1, valorDeDesconto2, valorDeDesconto3, InvalidField, fieldKey }): void => {
     // Given
     const comandoDeRegistro = '01'
     const lines = bancoDoBrasil400WithValoresDeDescontoStub(comandoDeRegistro, descontoPositions1, valorDeDesconto2, valorDeDesconto3)
     const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '07'))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message,
+      {
+        code: CnabFieldErrorCode.MISSING_PREVIOUS_DESCONTO,
         lineNumber: registro5Index,
         fieldKey,
         range: getFieldRange(InvalidField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
@@ -381,19 +379,19 @@ describe('banco do brasil cnab-file', (): void => {
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo código de desconto inválido: código 2 diferente do código do primeiro desconto',
+      {
+        code: CnabFieldErrorCode.DESCONTO_CODE_MISMATCH,
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_2',
         range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
@@ -405,25 +403,25 @@ describe('banco do brasil cnab-file', (): void => {
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
+      {
+        code: CnabFieldErrorCode.DESCONTO_CODE_MISMATCH,
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_2',
         range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto2BoletoField)
-      }),
-      new CnabGenericFieldError({
-        message: 'Campo código de desconto inválido: código 1 diferente do código do primeiro desconto',
+      },
+      {
+        code: CnabFieldErrorCode.DESCONTO_CODE_MISMATCH,
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_3',
         range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
@@ -435,19 +433,19 @@ describe('banco do brasil cnab-file', (): void => {
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo código de desconto inválido: código 1 informado sem o código do segundo desconto',
+      {
+        code: CnabFieldErrorCode.MISSING_PREVIOUS_DESCONTO,
         lineNumber: segmentoRIndex,
         fieldKey: 'codigo_de_desconto_3',
         range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
@@ -478,25 +476,25 @@ describe('banco do brasil cnab-file', (): void => {
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo juros com formato inválido: ' + invalidJuros,
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: segmentoPIndex,
         fieldKey: 'juros',
         range: [127, 141]
-      }),
-      new CnabGenericFieldError({
-        message: 'Campo multa com formato inválido: ' + invalidMulta,
+      },
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: segmentoRIndex,
         fieldKey: 'multa',
         range: [75, 89]
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
@@ -527,25 +525,25 @@ describe('banco do brasil cnab-file', (): void => {
     const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo juros com formato inválido: ' + invalidJuros,
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: registro7Index,
         fieldKey: 'juros',
         range: [161, 173]
-      }),
-      new CnabGenericFieldError({
-        message: 'Campo multa com formato inválido: ' + invalidMulta,
+      },
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: registro5Index,
         fieldKey: 'multa',
         range: [11, 22]
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
   })
 
@@ -576,25 +574,25 @@ describe('banco do brasil cnab-file', (): void => {
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo valor_de_desconto_1 com formato inválido: ' + invalidValorDeDesconto1,
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: segmentoPIndex,
         fieldKey: 'valor_de_desconto_1',
         range: getFieldRange(BancoDoBrasil240.ValorDeDesconto1BoletoField)
-      }),
-      new CnabGenericFieldError({
-        message: 'Campo valor_de_desconto_2 com formato inválido: ' + invalidValorDeDesconto2,
+      },
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: segmentoRIndex,
         fieldKey: 'valor_de_desconto_2',
         range: getFieldRange(BancoDoBrasil240.ValorDeDesconto2BoletoField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
@@ -625,25 +623,25 @@ describe('banco do brasil cnab-file', (): void => {
     const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '07'))
     const cnabFile = CnabFile.fromLines(lines)
     const expectedErrors = [
-      new CnabGenericFieldError({
-        message: 'Campo valor_de_desconto_1 com formato inválido: ' + invalidValorDeDesconto1,
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: registro7Index,
         fieldKey: 'valor_de_desconto_1',
         range: getFieldRange(BancoDoBrasil400.ValorDeDesconto1BoletoField)
-      }),
-      new CnabGenericFieldError({
-        message: 'Campo valor_de_desconto_2 com formato inválido: ' + invalidValorDeDesconto2,
+      },
+      {
+        code: CnabFieldErrorCode.INVALID_FORMAT,
         lineNumber: registro5Index,
         fieldKey: 'valor_de_desconto_2',
         range: getFieldRange(BancoDoBrasil400.ValorDeDesconto2BoletoField)
-      })
+      }
     ]
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(result).toMatchObject({ isValid: false, errors: expectedErrors })
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
