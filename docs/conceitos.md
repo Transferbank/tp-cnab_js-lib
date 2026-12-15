@@ -122,14 +122,14 @@ A lib não lê o abatimento. Para ler esse valor, veja o exemplo do guia [Escrev
 
 ## Dias corridos e dias úteis
 
-Juros e descontos podem ser contados por dia, e os manuais dizem que dias contam:
+Juros e descontos podem ser contados por dia, e alguns manuais dizem que dias contam:
 
 - **Dias corridos:** todos os dias do calendário, inclusive sábados, domingos e feriados.
 - **Dias úteis:** só os dias em que há expediente bancário, sem sábados, domingos e feriados.
 
 Um boleto que vence numa sexta e é pago na segunda seguinte tem 3 dias corridos de atraso, mas só 1 dia útil.
 
-O [tipo](#código-e-significado) diz qual contagem vale, como em `VALOR_POR_DIA` e `VALOR_POR_DIA_UTIL` nos juros.
+Quando o manual diz qual contagem vale, o nome do [tipo](#código-e-significado) costuma trazê-la, como em `VALOR_POR_DIA_UTIL` nos juros e `VALOR_POR_ANTECIPACAO_DIA_CORRIDO` nos descontos. Quando o nome não traz, a página do campo na referência diz o que se sabe: [juros](referencia/campos/remessa/juros/codigo.md#tipo-de-juros) e [descontos](referencia/campos/remessa/descontos/codigo.md#tipo-de-desconto).
 
 ## Sacado
 

@@ -29,15 +29,15 @@ for (const boleto of cnabFile.read().boletos) {
 
 | Tipo de juros            | Significado do valor dos juros                       |
 | ------------------------ | ---------------------------------------------------- |
-| `VALOR_POR_DIA`          | valor em reais cobrado por dia corrido de atraso     |
+| `VALOR_POR_DIA`          | valor em reais cobrado por dia de atraso             |
 | `VALOR_POR_DIA_UTIL`     | valor em reais cobrado por dia útil de atraso        |
-| `TAXA_MENSAL`            | percentual cobrado ao mês, contando dias corridos    |
+| `TAXA_MENSAL`            | percentual cobrado ao mês                            |
 | `TAXA_MENSAL_DIAS_UTEIS` | percentual cobrado ao mês, contando só os dias úteis |
 | `TAXA_DIARIA`            | percentual cobrado ao dia                            |
 | `ISENTO`                 | o boleto não cobra juros                             |
 | `OUTRO`                  | código sem um desses tipos como equivalente          |
 
-A diferença entre dia corrido e dia útil está em [Dias corridos e dias úteis](../../../../conceitos.md#dias-corridos-e-dias-úteis).
+Na Caixa, `VALOR_POR_DIA` e `TAXA_MENSAL` contam dias corridos. Os manuais dos outros bancos não dizem se os dias são corridos ou úteis. A diferença entre os dois está em [Dias corridos e dias úteis](../../../../conceitos.md#dias-corridos-e-dias-úteis).
 
 Exemplos de código e valor lidos juntos:
 
