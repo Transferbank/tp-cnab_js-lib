@@ -100,7 +100,8 @@ describe('sicredi cnab-file', (): void => {
     // Given
     const concessaoDeDesconto = '07'
     const semDesconto = '0'
-    const lines = sicredi240WithCodigosDeDescontoStub(concessaoDeDesconto, semDesconto, '1', semDesconto)
+    const codigoDeDesconto2 = '1'
+    const lines = sicredi240WithCodigosDeDescontoStub(concessaoDeDesconto, semDesconto, codigoDeDesconto2, semDesconto)
 
     // When
     const result = CnabFile.fromLines(lines).validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -113,7 +114,8 @@ describe('sicredi cnab-file', (): void => {
     // Given
     const cadastroDeTitulo = '01'
     const semDesconto = '0'.repeat(13)
-    const lines = sicredi400WithValoresDeDescontoStub(cadastroDeTitulo, semDesconto, '0000000001550', semDesconto)
+    const valorDeDesconto2 = '0000000001550'
+    const lines = sicredi400WithValoresDeDescontoStub(cadastroDeTitulo, semDesconto, valorDeDesconto2, semDesconto)
     const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
     const expectedErrors = [
       {
