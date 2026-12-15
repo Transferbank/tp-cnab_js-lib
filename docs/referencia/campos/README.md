@@ -9,7 +9,7 @@ Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos 
 - **Juros, multa e descontos:** juros ([visão geral](remessa/juros/README.md), [código](remessa/juros/codigo.md), [valor](remessa/juros/valor.md) e [data](remessa/juros/data.md)), multa ([visão geral](remessa/multa/README.md), [código](remessa/multa/codigo.md), [valor](remessa/multa/valor.md) e [data](remessa/multa/data.md)) e descontos ([visão geral](remessa/descontos/README.md), [código](remessa/descontos/codigo.md), [data](remessa/descontos/data.md) e [valor](remessa/descontos/valor.md))
 - **[Espécie](../../conceitos.md#espécie-do-título):** [visão geral](remessa/especie-do-titulo/README.md), [código](remessa/especie-do-titulo/codigo.md), [tipos](remessa/especie-do-titulo/tipos.md) e os códigos de cada banco: [Banco do Brasil](remessa/especie-do-titulo/banco-do-brasil.md), [Bradesco](remessa/especie-do-titulo/bradesco.md), [Caixa](remessa/especie-do-titulo/caixa.md), [Itaú](remessa/especie-do-titulo/itau.md), [Santander](remessa/especie-do-titulo/santander.md), [Sicoob](remessa/especie-do-titulo/sicoob.md) e [Sicredi](remessa/especie-do-titulo/sicredi.md)
 
-Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
+Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos que o retorno vai trazer estão em [Campos do retorno](retorno/README.md).
 
 ## Todos os campos
 
