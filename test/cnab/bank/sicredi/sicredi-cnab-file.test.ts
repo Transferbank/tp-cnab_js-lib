@@ -4,12 +4,12 @@ import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { Cnab240LineTypeChecker, Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { CNAB_DESCONTOS_2_E_3_FIELDS } from '@cnab/bank/cnab-desconto-fields'
-import * as Sicredi240 from '@cnab/bank/sicredi/cnab/cnab240/field/fields'
-import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/fields'
+import * as Sicredi240 from '@cnab/bank/sicredi/cnab/cnab240/field/remessa/fields'
+import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/remessa/fields'
 import { getFieldRange, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function sicredi240WithCodigosDeDescontoStub(movimento: string, codigoDeDesconto1: string, codigoDeDesconto2: string, codigoDeDesconto3: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab240/sicredi_cnab_240.txt'))
+  const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab240/remessa/sicredi_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
   lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Sicredi240.CodigoDeDesconto1BoletoField), codigoDeDesconto1)
@@ -20,7 +20,7 @@ function sicredi240WithCodigosDeDescontoStub(movimento: string, codigoDeDesconto
 }
 
 function sicredi400WithValoresDeDescontoStub(instrucao: string, valorDeDesconto1: string, valorDeDesconto2: string, valorDeDesconto3: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab400/sicredi_cnab_400.REM'))
+  const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab400/remessa/sicredi_cnab_400.REM'))
   const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
   lines[registro1Index] = replaceLineRange(lines[registro1Index], [109, 110], instrucao)
   lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Sicredi400.ValorDeDesconto1BoletoField), valorDeDesconto1)
