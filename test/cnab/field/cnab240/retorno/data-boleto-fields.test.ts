@@ -12,7 +12,9 @@ const cases: Array<[string, CnabFieldClass<Date>, [number, number]]> = [
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<Date>, range: [number, number]): void => {
   it('given a filled date in segment U when reading then returns it', (): void => {
     // Given
-    const field = new FieldClass(replaceLineRange(cnab240RetornoLineStub('3', 'U'), range, '03062026'), 1)
+    const date = '03062026'
+    const segmentoU = replaceLineRange(cnab240RetornoLineStub('3', 'U'), range, date)
+    const field = new FieldClass(segmentoU, 1)
 
     // When
     const shouldValidate = field.shouldValidate()

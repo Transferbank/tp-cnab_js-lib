@@ -1,12 +1,14 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
-import { cnab240RetornoLineStub, replaceLineRange } from '@test/test-utils'
+import { cnab240RetornoLineStub, getFieldRange, replaceLineRange } from '@test/test-utils'
 import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab240/retorno/codigo-de-ocorrencia-boleto-field'
 
 describe('CodigoDeOcorrenciaBoletoField', (): void => {
   it('given a segment T line when reading then returns the code as written', (): void => {
     // Given
-    const field = new CodigoDeOcorrenciaBoletoField(replaceLineRange(cnab240RetornoLineStub('3', 'T'), [16, 17], '06'), 1)
+    const codigoDeLiquidacao = '06'
+    const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), [16, 17], codigoDeLiquidacao)
+    const field = new CodigoDeOcorrenciaBoletoField(segmentoT, 1)
 
     // When
     const shouldValidate = field.shouldValidate()
@@ -15,12 +17,12 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
     // Then
     expect(shouldValidate).toBe(true)
     expect(result).toEqual({ isValid: true, errors: [] })
-    expect(field.value).toBe('06')
+    expect(field.value).toBe(codigoDeLiquidacao)
   })
 
   it('given a segment U line when checking then does not read the field', (): void => {
     // Given
-    const field = new CodigoDeOcorrenciaBoletoField(replaceLineRange(cnab240RetornoLineStub('3', 'U'), [16, 17], '06'), 1)
+    const field = new CodigoDeOcorrenciaBoletoField(cnab240RetornoLineStub('3', 'U'), 1)
 
     // When
     const shouldValidate = field.shouldValidate()
@@ -34,7 +36,9 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
     ['non numeric', 'A6']
   ])('given a segment T line with %s code when validating then returns field error', (_: string, code: string): void => {
     // Given
-    const field = new CodigoDeOcorrenciaBoletoField(replaceLineRange(cnab240RetornoLineStub('3', 'T'), [16, 17], code), 1)
+    const range = getFieldRange(CodigoDeOcorrenciaBoletoField)
+    const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, code)
+    const field = new CodigoDeOcorrenciaBoletoField(segmentoT, 1)
 
     // When
     const result = field.validate()
@@ -47,7 +51,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
           code: CnabFieldErrorCode.OTHER,
           lineNumber: 1,
           fieldKey: 'codigo_de_ocorrencia',
-          range: [16, 17]
+          range
         }
       ]
     })
