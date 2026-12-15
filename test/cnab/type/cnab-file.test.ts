@@ -962,38 +962,6 @@ describe('cnab-file', (): void => {
     expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
-  it('given sicredi cnab400 file with descontos 2 and 3 in a registro 7 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
-    // Given
-    const dataDeDesconto1 = '081226'
-    const valorDeDesconto1 = '0000000002000'
-    const dataDeDesconto2 = '101226'
-    const valorDeDesconto2 = '0000000001550'
-    const dataDeDesconto3 = '121226'
-    const valorDeDesconto3 = '0000000000300'
-    let registro7Descontos = '7' + ' '.repeat(399)
-    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.DataDeDesconto2BoletoField), dataDeDesconto2)
-    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto2BoletoField), valorDeDesconto2)
-    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.DataDeDesconto3BoletoField), dataDeDesconto3)
-    registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto3BoletoField), valorDeDesconto3)
-    const lines = cnab400WithDesconto1Stub('sicredi/cnab400/sicredi_cnab_400.REM', dataDeDesconto1, valorDeDesconto1)
-    const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
-    lines.splice(registro1Index + 1, 0, registro7Descontos)
-    const cnabFile = CnabFile.fromLines(lines)
-
-    // When
-    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
-    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
-    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
-    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
-    expect(boleto.fields.valor_de_desconto_3).toBe(3)
-    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
-  })
-
   it.each([
     {
       instrucao: 'primeira',

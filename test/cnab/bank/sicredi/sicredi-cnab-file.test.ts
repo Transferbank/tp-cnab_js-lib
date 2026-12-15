@@ -32,6 +32,34 @@ function sicredi400WithValoresDeDescontoStub(instrucao: string, valorDeDesconto1
 }
 
 describe('sicredi cnab-file', (): void => {
+  it('given sicredi cnab400 file with descontos 2 and 3 in a registro 7 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
+    // Given
+    const cadastroDeTitulo = '01'
+    const valorDeDesconto1 = '0000000002000'
+    const dataDeDesconto2 = '101226'
+    const valorDeDesconto2 = '0000000001550'
+    const dataDeDesconto3 = '121226'
+    const valorDeDesconto3 = '0000000000300'
+    const lines = sicredi400WithValoresDeDescontoStub(cadastroDeTitulo, valorDeDesconto1, valorDeDesconto2, valorDeDesconto3)
+    const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(Sicredi400.DataDeDesconto2BoletoField), dataDeDesconto2)
+    lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(Sicredi400.DataDeDesconto3BoletoField), dataDeDesconto3)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
+    expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
+    expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
+    expect(boleto.fields.valor_de_desconto_3).toBe(3)
+    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
+  })
+
   it.each([
     {
       missingDesconto: 'desconto 1',
