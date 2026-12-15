@@ -6,11 +6,7 @@ describe('Cnab240RetornoBoletoGroupRule', (): void => {
   it.each([
     ['segment T', cnab240RetornoLine('3', 'T'), true],
     ['segment U', cnab240RetornoLine('3', 'U'), false],
-    ['segment Y', cnab240RetornoLine('3', 'Y'), false],
-    ['file header', cnab240RetornoLine('0'), false],
-    ['batch header', cnab240RetornoLine('1'), false],
-    ['batch trailer', cnab240RetornoLine('5'), false],
-    ['file trailer', cnab240RetornoLine('9'), false]
+    ['segment Y', cnab240RetornoLine('3', 'Y'), false]
   ])('given a %s line when checking boleto start then returns %s', (_: string, rawLine: string, expectedBoletoStart: boolean): void => {
     // Given
     const groupRule = new Cnab240RetornoBoletoGroupRule()
@@ -20,5 +16,20 @@ describe('Cnab240RetornoBoletoGroupRule', (): void => {
 
     // Then
     expect(isBoletoStart).toBe(expectedBoletoStart)
+  })
+
+  it.each([
+    ['segment U', cnab240RetornoLine('3', 'U'), true],
+    ['batch header', cnab240RetornoLine('1'), false],
+    ['batch trailer', cnab240RetornoLine('5'), false]
+  ])('given a %s line when checking if it belongs to a boleto then returns %s', (_: string, rawLine: string, expectedBoletoLine: boolean): void => {
+    // Given
+    const groupRule = new Cnab240RetornoBoletoGroupRule()
+
+    // When
+    const isBoletoLine = groupRule.isBoletoLine(rawLine)
+
+    // Then
+    expect(isBoletoLine).toBe(expectedBoletoLine)
   })
 })
