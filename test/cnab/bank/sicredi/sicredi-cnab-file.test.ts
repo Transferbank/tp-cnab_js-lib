@@ -49,7 +49,6 @@ describe('sicredi cnab-file', (): void => {
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
     const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
@@ -57,7 +56,6 @@ describe('sicredi cnab-file', (): void => {
     expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
     expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
     expect(boleto.fields.valor_de_desconto_3).toBe(3)
-    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it.each([

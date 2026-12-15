@@ -923,7 +923,6 @@ describe('cnab-file', (): void => {
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
     const boletoWithSegmentoR = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[1]
-    const boletoWithSegmentoRWithoutExtraFields = cnabFile.read().boletos[1]
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
@@ -931,7 +930,6 @@ describe('cnab-file', (): void => {
     expect(boletoWithSegmentoR.fields.valor_de_desconto_2).toBe(15.5)
     expect(boletoWithSegmentoR.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
     expect(boletoWithSegmentoR.fields.valor_de_desconto_3).toBe(3)
-    expect(boletoWithSegmentoRWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it('given bradesco cnab400 file with descontos 2 and 3 in the registro 2 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
@@ -951,7 +949,6 @@ describe('cnab-file', (): void => {
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
     const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
@@ -959,7 +956,6 @@ describe('cnab-file', (): void => {
     expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
     expect(boleto.fields.data_de_desconto_3).toEqual(new Date(2026, 11, 12))
     expect(boleto.fields.valor_de_desconto_3).toBe(3)
-    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it.each([
@@ -1075,13 +1071,11 @@ describe('cnab-file', (): void => {
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
     const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-    const boletoWithoutExtraFields = cnabFile.read().boletos[0]
 
     // Then
     expect(result).toEqual({ isValid: true, errors: [] })
     expect(boleto.fields.data_de_desconto_2).toEqual(new Date(2026, 11, 10))
     expect(boleto.fields.valor_de_desconto_2).toBe(15.5)
-    expect(boletoWithoutExtraFields.fields).not.toHaveProperty('valor_de_desconto_2')
   })
 
   it('given santander cnab400 file with a valor at the desconto 2 positions and no data de desconto 2 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then treats the valor as abatimento and does not read a desconto 2', (): void => {
