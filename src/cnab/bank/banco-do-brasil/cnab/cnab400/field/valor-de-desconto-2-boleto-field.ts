@@ -52,12 +52,12 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
     return false
   }
 
-  protected missingPreviousDescontoResult(previousDesconto: string): CnabValidationResult {
+  protected missingPreviousDescontoResult(previousDescontoLabel: string): CnabValidationResult {
     return {
       isValid: false,
       errors: [
         new CnabGenericFieldError({
-          message: `Campo valor de desconto inválido: desconto informado sem o ${previousDesconto} desconto`,
+          message: `Campo valor de desconto inválido: desconto informado sem o ${previousDescontoLabel} desconto`,
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
           range: this.range,

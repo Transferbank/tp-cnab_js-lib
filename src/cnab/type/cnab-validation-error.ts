@@ -4,7 +4,7 @@ export enum CnabValidationErrorType {
 }
 
 export enum CnabFieldErrorCode {
-  GENERIC = 'generic',
+  OTHER = 'other',
   INVALID_FORMAT = 'invalid_format',
   DESCONTO_CODE_MISMATCH = 'desconto_code_mismatch',
   MISSING_PREVIOUS_DESCONTO = 'missing_previous_desconto'
@@ -139,7 +139,7 @@ export class CnabGenericFieldError extends CnabFieldValidationError {
       range: params.range
     })
     this.customMessage = params.message
-    this.code = params.code ?? CnabFieldErrorCode.GENERIC
+    this.code = params.code ?? CnabFieldErrorCode.OTHER
   }
 
   get message(): string {
