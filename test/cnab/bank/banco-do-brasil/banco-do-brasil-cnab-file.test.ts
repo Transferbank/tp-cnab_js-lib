@@ -356,6 +356,30 @@ describe('banco do brasil cnab-file', (): void => {
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
+  it('given banco do brasil cnab240 file with desconto 1 and 3 codes and no desconto 2 code when validating then rejects the desconto 3 code', (): void => {
+    // Given
+    const codigoDosDescontos1E3 = '1'
+    const semDesconto = '0'
+    const lines = bancoDoBrasil240WithCodigosDeDescontoStub(codigoDosDescontos1E3, semDesconto, codigoDosDescontos1E3)
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    const cnabFile = CnabFile.fromLines(lines)
+    const expectedErrors = [
+      new CnabGenericFieldError({
+        message: 'Campo código de desconto inválido: código 1 informado sem o código do segundo desconto',
+        lineNumber: segmentoRIndex,
+        fieldKey: 'codigo_de_desconto_3',
+        range: getFieldRange(BancoDoBrasil240.CodigoDeDesconto3BoletoField)
+      })
+    ]
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+
+    // Then
+    expect(result).toEqual({ isValid: false, errors: expectedErrors })
+    expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
+  })
+
   it.each([
     ['31', 'valid', '000000000000203', '000000000000150'],
     ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
