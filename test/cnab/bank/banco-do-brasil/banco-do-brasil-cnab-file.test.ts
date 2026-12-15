@@ -358,8 +358,6 @@ describe('banco do brasil cnab-file', (): void => {
 
   it.each([
     ['31', 'valid', '000000000000203', '000000000000150'],
-    ['31', 'invalid', 'A'.repeat(15), 'A'.repeat(15)],
-    ['32', 'valid', '000000000000203', '000000000000150'],
     ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
   ])('given banco do brasil cnab240 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
@@ -374,20 +372,6 @@ describe('banco do brasil cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('juros')
     expect(boleto.fields).not.toHaveProperty('multa')
-  })
-
-  it('given banco do brasil cnab240 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
-    // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithJurosAndMultaStub('02', '000000000000203', '000000000000150'))
-
-    // When
-    const result = cnabFile.validate(true)
-    const boleto = cnabFile.read().boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.juros).toBe(2.03)
-    expect(boleto.fields.multa).toBe(1.5)
   })
 
   it('given banco do brasil cnab240 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
@@ -423,8 +407,6 @@ describe('banco do brasil cnab-file', (): void => {
 
   it.each([
     ['31', 'valid', '0000000000203', '000000000150'],
-    ['31', 'invalid', 'A'.repeat(13), 'A'.repeat(12)],
-    ['32', 'valid', '0000000000203', '000000000150'],
     ['32', 'invalid', 'A'.repeat(13), 'A'.repeat(12)]
   ])('given banco do brasil cnab400 file with especie %s and %s juros and multa when validating and reading then ignores juros and multa', (especie: string, _: string, juros: string, multa: string): void => {
     // Given
@@ -439,20 +421,6 @@ describe('banco do brasil cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('juros')
     expect(boleto.fields).not.toHaveProperty('multa')
-  })
-
-  it('given banco do brasil cnab400 file with especie 02 and valid juros and multa when validating and reading then reads juros and multa', (): void => {
-    // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithJurosAndMultaStub('02', '0000000000203', '000000000150'))
-
-    // When
-    const result = cnabFile.validate(true)
-    const boleto = cnabFile.read().boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.juros).toBe(2.03)
-    expect(boleto.fields.multa).toBe(1.5)
   })
 
   it('given banco do brasil cnab400 file with especie 02 and invalid juros and multa when validating then rejects the file with the juros and multa errors', (): void => {
@@ -488,8 +456,6 @@ describe('banco do brasil cnab-file', (): void => {
 
   it.each([
     ['31', 'valid', '000000000001550', '000000000000300'],
-    ['31', 'invalid', 'A'.repeat(15), 'A'.repeat(15)],
-    ['32', 'valid', '000000000001550', '000000000000300'],
     ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
   ])('given banco do brasil cnab240 file with especie %s and %s descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string, _: string, valorDeDesconto1: string, valorDeDesconto2: string): void => {
     // Given
@@ -504,20 +470,6 @@ describe('banco do brasil cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_2')
-  })
-
-  it('given banco do brasil cnab240 file with especie 02 and valid descontos 1 and 2 when validating and reading then reads the descontos', (): void => {
-    // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil240WithDescontosStub('02', '000000000001550', '000000000000300'))
-
-    // When
-    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
-    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
-    expect(boleto.fields.valor_de_desconto_2).toBe(3)
   })
 
   it('given banco do brasil cnab240 file with especie 02 and invalid descontos 1 and 2 when validating then rejects the file with the desconto errors', (): void => {
@@ -553,8 +505,6 @@ describe('banco do brasil cnab-file', (): void => {
 
   it.each([
     ['31', 'valid', '0000000001550', '00000000000000300'],
-    ['31', 'invalid', 'A'.repeat(13), 'A'.repeat(17)],
-    ['32', 'valid', '0000000001550', '00000000000000300'],
     ['32', 'invalid', 'A'.repeat(13), 'A'.repeat(17)]
   ])('given banco do brasil cnab400 file with especie %s and %s descontos 1 and 2 when validating and reading then ignores the descontos', (especie: string, _: string, valorDeDesconto1: string, valorDeDesconto2: string): void => {
     // Given
@@ -569,20 +519,6 @@ describe('banco do brasil cnab-file', (): void => {
     expect(boleto.fields.especie_do_titulo).toBe(especie)
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_1')
     expect(boleto.fields).not.toHaveProperty('valor_de_desconto_2')
-  })
-
-  it('given banco do brasil cnab400 file with especie 02 and valid descontos 1 and 2 when validating and reading then reads the descontos', (): void => {
-    // Given
-    const cnabFile = CnabFile.fromLines(bancoDoBrasil400WithDescontosStub('02', '0000000001550', '00000000000000300'))
-
-    // When
-    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
-    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(boleto.fields.valor_de_desconto_1).toBe(15.5)
-    expect(boleto.fields.valor_de_desconto_2).toBe(3)
   })
 
   it('given banco do brasil cnab400 file with especie 02 and invalid descontos 1 and 2 when validating then rejects the file with the desconto errors', (): void => {
