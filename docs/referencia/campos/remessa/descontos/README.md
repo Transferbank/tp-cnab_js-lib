@@ -73,7 +73,7 @@ Os manuais têm outras regras sobre os descontos que a lib não valida. Elas fic
 - **Preenchimento:** vários manuais pedem a data nos códigos de desconto até a data e a mesma unidade, valor ou percentual, nos três descontos. Na Caixa, os códigos de desconto por dia aceitam um desconto só e nenhuma data.
 - **Banco do Brasil 240:** o código de desconto por dia (`3`) não aceita descontos 2 e 3.
 - **Banco do Brasil 400:** com o desconto por dia (`777777`), o banco não aceita descontos 2 e 3.
-- **Bradesco 400 e Sicredi 400:** o desconto por dia de antecipação vem em um campo próprio (posições 83 a 92), que a lib não lê. Um boleto que só tenha esse desconto é lido como se não tivesse desconto. No Sicredi 400, o manual diz que ele não vale quando o boleto tem os descontos 1, 2 ou 3.
+- **Bradesco 400 e Sicredi 400:** o desconto por dia de antecipação vem em um campo próprio, que a lib não lê. Um boleto que só tenha esse desconto é lido como se não tivesse desconto. No Sicredi 400, o manual diz que ele não vale quando o boleto tem os descontos 1, 2 ou 3.
 
 ## Fontes
 

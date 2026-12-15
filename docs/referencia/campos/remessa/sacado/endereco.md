@@ -42,7 +42,7 @@ Todos chegam como [texto](../../../../guia/03-lendo-arquivos.md#texto), sem os e
 - **Bradesco 400:** o layout tem um único campo para o endereço completo, sem posições próprias para bairro, cidade e UF. Por isso, nesse layout:
   - tudo o que a empresa escrever no endereço, inclusive bairro e cidade, chega num texto só em `endereco_do_sacado`;
   - num arquivo do Bradesco 400, `bairro_do_sacado`, `cidade_do_sacado` e `uf_do_sacado` nunca aparecem em `fields`. Nos outros layouts que têm esses campos, eles são lidos normalmente.
-- **Caixa 240:** no manual, o endereço, o bairro, o CEP, a cidade e a UF são opcionais quando quem emite e entrega o boleto é a própria empresa (notas G032 a G036). Por isso, a lib aceita esses campos vazios nesse layout.
+- **Caixa 240:** no manual, o endereço, o bairro, o CEP, a cidade e a UF são opcionais quando quem emite e entrega o boleto é a própria empresa. Por isso, a lib aceita esses campos vazios nesse layout.
 
 ## Regras de cada campo
 
@@ -54,7 +54,7 @@ No Bradesco 400, o endereço completo, inclusive bairro e cidade, vem todo neste
 
 ### `bairro_do_sacado`
 
-No Banco do Brasil 240, o layout reserva 15 posições, mas o manual diz que o banco trata só as 12 primeiras, e a lib lê só essas.
+No Banco do Brasil 240, o bairro chega com no máximo 12 caracteres, porque o banco ignora o que passa disso.
 
 ### `cep_do_sacado`
 
