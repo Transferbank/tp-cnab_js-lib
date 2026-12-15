@@ -1,5 +1,6 @@
 export { CodigoDeMultaBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/codigo-de-multa-boleto-field'
 export { DataDeDesconto1BoletoField } from '@cnab/bank/santander/cnab/cnab400/field/data-de-desconto-1-boleto-field'
+export { DataDeDesconto2BoletoField } from '@cnab/bank/santander/cnab/cnab400/field/data-de-desconto-2-boleto-field'
 export { DataDeMultaBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/data-de-multa-boleto-field'
 export { EspecieDoTituloBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/especie-do-titulo-boleto-field'
 export { JurosBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/juros-boleto-field'
@@ -9,3 +10,4 @@ export { SeuNumeroBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/se
 export { TotalDeParcelasBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/total-de-parcelas-boleto-field'
 export { UsoDaEmpresaBoletoField } from '@cnab/bank/santander/cnab/cnab400/field/uso-da-empresa-boleto-field'
 export { ValorDeDesconto1BoletoField } from '@cnab/bank/santander/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
+export { ValorDeDesconto2BoletoField } from '@cnab/bank/santander/cnab/cnab400/field/valor-de-desconto-2-boleto-field'

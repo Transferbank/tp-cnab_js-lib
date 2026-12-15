@@ -4,7 +4,7 @@ import { ValorDeDesconto2BoletoField as Cnab400ValorDeDesconto2BoletoField } fro
 import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { missingPreviousDescontoResult } from '@cnab/validators/missing-previous-desconto-result'
 import { EspecieDoTituloBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/especie-do-titulo-boleto-field'
 import { ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
 import { ValorDeDesconto1BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
@@ -31,7 +31,7 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
     }
 
     const valorDeDesconto1 = this.readFieldInGroup(lines, ValorDeDesconto1BoletoField)
-    return valorDeDesconto1 == null ? this.missingPreviousDescontoResult('primeiro') : lineResult
+    return valorDeDesconto1 == null ? missingPreviousDescontoResult(this, this.lineNumber, 'primeiro') : lineResult
   }
 
   readInGroup(lines: CnabNumberedLine[]): number | null {
@@ -50,20 +50,5 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
       }
     }
     return false
-  }
-
-  protected missingPreviousDescontoResult(previousDescontoLabel: string): CnabValidationResult {
-    return {
-      isValid: false,
-      errors: [
-        new CnabGenericFieldError({
-          message: `Campo valor de desconto inválido: desconto informado sem o ${previousDescontoLabel} desconto`,
-          lineNumber: this.lineNumber,
-          fieldKey: this.fieldKey,
-          range: this.range,
-          code: CnabFieldErrorCode.MISSING_PREVIOUS_DESCONTO
-        })
-      ]
-    }
   }
 }
