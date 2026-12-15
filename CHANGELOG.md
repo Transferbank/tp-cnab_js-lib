@@ -19,7 +19,7 @@ Campos próprios não leem mais as linhas de cabeçalho e fechamento do arquivo 
 - Juros: `juros` e `codigo_de_juros`, traduzido por `getTipoDeJuros`. A data é um campo extra, em `CNAB_DATA_DE_JUROS_FIELDS`.
 - Multa: `multa` e `codigo_de_multa`, traduzido por `getTipoDeMulta`. A data é um campo extra, em `CNAB_DATA_DE_MULTA_FIELDS`.
 - Espécie do título: `especie_do_titulo`, traduzida por `getEspecieDoTitulo`.
-- Primeiro desconto: `valor_de_desconto_1`, `data_de_desconto_1` e `codigo_de_desconto_1`, traduzido por `getTipoDeDesconto`. No Banco do Brasil, o segundo e o terceiro são campos extras, em `CNAB_DESCONTOS_2_E_3_FIELDS`.
+- Primeiro desconto: `valor_de_desconto_1`, `data_de_desconto_1` e `codigo_de_desconto_1`, traduzido por `getTipoDeDesconto`. O segundo e o terceiro são campos extras, em `CNAB_DESCONTOS_2_E_3_FIELDS`.
 - `code` em `CnabGenericFieldError` (`CnabFieldErrorCode`), para identificar o motivo sem depender da mensagem.
 - `validateInGroup`, `readInGroup` e `readFieldInGroup`, para campos próprios que dependem de outras linhas do boleto.
 
