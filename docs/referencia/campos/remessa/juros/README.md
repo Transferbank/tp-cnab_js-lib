@@ -47,7 +47,6 @@ Os três são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obriga
 
 - **📌 por dia:** o valor é em reais por dia corrido de atraso, e `getTipoDeJuros` devolve `VALOR_POR_DIA`.
 - **📌 ao mês (Sicoob CNAB 400):** o valor é um percentual ao mês, e `getTipoDeJuros` devolve `TAXA_MENSAL`.
-- **❌ na data:** o banco cobra os juros desde o primeiro dia de atraso.
 
 ## Espécies 31 e 32 do Banco do Brasil
 

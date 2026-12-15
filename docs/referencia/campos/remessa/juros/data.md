@@ -39,8 +39,6 @@ Quando a data vem vazia, o manual de cada banco diz qual data vale no lugar:
 | Sicredi 240         | o dia seguinte ao vencimento                                               |
 | Sicredi 400         | o dia seguinte ao vencimento                                               |
 
-Nos layouts sem o campo de data, o banco cobra os juros desde o primeiro dia de atraso.
-
 ## Tolerância no Santander CNAB 240
 
 No Santander CNAB 240, a data de juros depende do [código de juros](codigo.md#códigos-de-cada-banco). Os códigos `5` e `6` são os juros com tolerância: o boleto dá alguns dias depois do vencimento sem cobrar juros.
