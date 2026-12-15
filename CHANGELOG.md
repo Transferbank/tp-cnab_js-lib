@@ -14,8 +14,11 @@ Mudanças da `@fx55/cnab-lib-ts` por versão. As versões seguem o [versionament
 
 Campos próprios não leem mais as linhas de cabeçalho e fechamento do arquivo nem, no CNAB 240, as do lote.
 
+A abertura do arquivo lança `CnabFileTypeNotRecognizedException` quando o cabeçalho não diz se ele é remessa ou retorno.
+
 ### Adicionado
 
+- `fileType`, que diz se o arquivo aberto é remessa ou retorno (`CnabFileType`). A leitura do retorno ainda não está disponível.
 - Juros: `juros` e `codigo_de_juros`, traduzido por `getTipoDeJuros`. A data é um campo extra, em `CNAB_DATA_DE_JUROS_FIELDS`.
 - Multa: `multa` e `codigo_de_multa`, traduzido por `getTipoDeMulta`. A data é um campo extra, em `CNAB_DATA_DE_MULTA_FIELDS`.
 - Espécie do título: `especie_do_titulo`, traduzida por `getEspecieDoTitulo`.
