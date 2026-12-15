@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab400RetornoLine, replaceLineRange } from '@test/test-utils'
+import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
 import { UsoDaEmpresaBoletoField } from '@cnab/field/cnab400/retorno/uso-da-empresa-boleto-field'
 import { NossoNumeroBoletoField } from '@cnab/field/cnab400/retorno/nosso-numero-boleto-field'
 import { SeuNumeroBoletoField } from '@cnab/field/cnab400/retorno/seu-numero-boleto-field'
@@ -14,7 +14,8 @@ const cases: Array<[string, CnabFieldClass<string>, [number, number], string]> =
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range: [number, number], value: string): void => {
   it('given a detail record when reading then returns the field as written', (): void => {
     // Given
-    const field = new FieldClass(replaceLineRange(cnab400RetornoLine('1'), range, value), 1)
+    const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), range, value)
+    const field = new FieldClass(registroDetalhe, 1)
 
     // When
     const shouldValidate = field.shouldValidate()
@@ -30,7 +31,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range
 describe('IdentificacaoBoletoField', (): void => {
   it('given a header record when checking then does not read the field', (): void => {
     // Given
-    const field = new NossoNumeroBoletoField(cnab400RetornoLine('0'), 1)
+    const field = new NossoNumeroBoletoField(cnab400RetornoLineStub('0'), 1)
 
     // When
     const shouldValidate = field.shouldValidate()
