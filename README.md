@@ -44,7 +44,7 @@ Requer Node.js 18 ou mais recente.
 ```ts
 import { openCnabFile } from '@fx55/cnab-lib-ts'
 
-// file: um File, como o de um input de upload. No backend, use openCnabFileFromLines(lines)
+// file: um File, como o de um input de upload. Se você já tem as linhas, use openCnabFileFromLines(lines)
 const cnabFile = await openCnabFile(file)
 
 cnabFile.bank // ex: 'bradesco'

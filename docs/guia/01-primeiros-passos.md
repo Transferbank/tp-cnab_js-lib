@@ -26,7 +26,7 @@ import { openCnabFile } from '@fx55/cnab-lib-ts'
 const cnabFile = await openCnabFile(file)
 ```
 
-A partir das linhas do arquivo, como quando é lido no backend:
+A partir das linhas do arquivo:
 
 ```ts
 import { readFileSync } from 'node:fs'
