@@ -24,20 +24,14 @@ No CNAB 240, nas espécies `31` e `32` do Banco do Brasil, o boleto não cobra j
 
 ## Data vazia
 
-Quando a data vem vazia, o manual de cada banco diz qual data vale no lugar:
+Quando o boleto tem juros e a data vem vazia, o manual de cada banco diz o que vale:
 
-| Banco e formato     | Com a data vazia, o banco usa                                              |
-| ------------------- | -------------------------------------------------------------------------- |
-| Banco do Brasil 240 | o manual não diz                                                           |
-| Bradesco 240        | a [data de vencimento](../titulo/vencimento-e-valor.md#data_de_vencimento) |
-| Caixa 240           | o dia seguinte ao vencimento                                               |
-| Caixa 400           | o dia seguinte ao vencimento                                               |
-| Itaú 240            | a data de vencimento                                                       |
-| Itaú 400            | o manual não diz                                                           |
-| Santander 240       | o manual pede a data, veja [Tolerância](#tolerância-no-santander-cnab-240) |
-| Sicoob 240          | o dia seguinte ao vencimento                                               |
-| Sicredi 240         | o dia seguinte ao vencimento                                               |
-| Sicredi 400         | o dia seguinte ao vencimento                                               |
+| Com a data vazia                                                                       | Bancos e formatos                                                    |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| o banco usa a [data de vencimento](../titulo/vencimento-e-valor.md#data_de_vencimento) | Bradesco 240, Itaú 240                                               |
+| o banco usa o dia seguinte ao vencimento                                               | Caixa 240 e 400, Sicoob 240, Sicredi 240 e 400                       |
+| o manual pede a data, e não diz o que vale sem ela                                     | Santander 240 (veja [Tolerância](#tolerância-no-santander-cnab-240)) |
+| o manual não diz nada                                                                  | Banco do Brasil 240, Itaú 400                                        |
 
 ## Tolerância no Santander CNAB 240
 

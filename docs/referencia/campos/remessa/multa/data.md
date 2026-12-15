@@ -24,22 +24,14 @@ Nas espécies `31` e `32` do Banco do Brasil, o boleto não cobra multa, e a lib
 
 ## Data vazia
 
-Quando a data vem vazia, o manual de cada banco diz qual data vale no lugar:
+Quando o boleto tem multa e a data vem vazia, o manual de cada banco diz o que vale:
 
-| Banco e formato     | Com a data vazia, o banco usa                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| Banco do Brasil 240 | o manual não diz                                                                                    |
-| Banco do Brasil 400 | o manual pede a data com os [códigos](codigo.md#códigos-de-cada-banco) `1` e `2`, e zeros com o `9` |
-| Bradesco 240        | a [data de vencimento](../titulo/vencimento-e-valor.md#data_de_vencimento)                          |
-| Caixa 240           | a data de vencimento                                                                                |
-| Caixa 400           | a data de vencimento                                                                                |
-| Itaú 240            | o manual não diz                                                                                    |
-| Itaú 400            | o manual não diz                                                                                    |
-| Santander 240       | a data de vencimento                                                                                |
-| Santander 400       | a data de vencimento                                                                                |
-| Sicoob 240          | o dia seguinte ao vencimento                                                                        |
-| Sicredi 240         | o dia seguinte ao vencimento                                                                        |
-| Sicredi 400         | o dia seguinte ao vencimento                                                                        |
+| Com a data vazia                                                                       | Bancos e formatos                                                             |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| o banco usa a [data de vencimento](../titulo/vencimento-e-valor.md#data_de_vencimento) | Bradesco 240, Caixa 240 e 400, Santander 240 e 400                            |
+| o banco usa o dia seguinte ao vencimento                                               | Sicoob 240, Sicredi 240 e 400                                                 |
+| o manual pede a data, e não diz o que vale sem ela                                     | Banco do Brasil 400, nos [códigos](codigo.md#códigos-de-cada-banco) `1` e `2` |
+| o manual não diz nada                                                                  | Banco do Brasil 240, Itaú 240 e 400                                           |
 
 ## Fontes
 
