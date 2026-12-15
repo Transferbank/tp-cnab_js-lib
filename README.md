@@ -49,6 +49,7 @@ const cnabFile = await openCnabFile(file)
 
 cnabFile.bank // ex: 'bradesco'
 cnabFile.format // ex: '240'
+cnabFile.boletoCount // ex: 3
 
 const result = cnabFile.validate()
 if (!result.isValid) {
@@ -98,47 +99,3 @@ Sua ajuda é bem-vinda para chegar lá:
 ## Licença
 
 [MIT](LICENSE)
-
-<!-- ======================================================================
-README ANTIGO: tudo daqui para baixo é o conteúdo anterior, que será
-removido aos poucos conforme for reescrito nos arquivos de docs/.
-======================================================================= -->
-
----
-
-> **Em migração:** o conteúdo abaixo é o README anterior. Ele sai daqui à medida que for reescrito nos arquivos de [`docs/`](docs).
-
-# @fx55/cnab-lib-ts
-
-Biblioteca TypeScript para leitura e validação de arquivos de remessa CNAB 240 e CNAB 400 (boletos bancários).
-
-## Funcionalidades
-
-- Detecção automática de banco, formato (CNAB 240 ou CNAB 400) e quantidade de boletos, a partir do próprio conteúdo do arquivo
-- Validação do arquivo inteiro (tamanho e início de linha, campos de cada boleto)
-- Leitura dos boletos, com os valores dos campos já convertidos (texto, número e data)
-- Erros de validação tipados, com linha, campo e mensagem
-- Suporte a 7 bancos, em CNAB 240 e CNAB 400
-
-## Bancos suportados
-
-| Banco                   | CNAB 240 | CNAB 400 |
-| ----------------------- | :------: | :------: |
-| Banco do Brasil         |    ✅    |    ✅    |
-| Bradesco                |    ✅    |    ✅    |
-| Caixa Econômica Federal |    ✅    |    ✅    |
-| Itaú                    |    ✅    |    ✅    |
-| Santander               |    ✅    |    ✅    |
-| Sicoob                  |    ✅    |    ✅    |
-| Sicredi                 |    ✅    |    ✅    |
-
-- ✅ Suportado: o arquivo é validado e lido.
-
-## Campos de boleto
-
-Os campos do boleto são de dois tipos:
-
-- **Canônicos:** lidos por padrão em toda leitura. Verificar o catálogo em [`cnab-bank-schemas.ts`](src/cnab/bank/cnab-bank-schemas.ts).
-- **Extras:** lidos só quando passados em `validate` e `read`, no parâmetro `extraFields`. A lib oferece constantes prontas com campos extras, e quem usa a lib também pode escrever os seus (veja os guias [Campos extras](docs/guia/04-campos-extras.md) e [Escrevendo campos](docs/guia/05-escrevendo-campos.md)).
-
-Cada campo é identificado por uma chave (`fieldKey`), usada nos erros de validação e na leitura dos boletos.
