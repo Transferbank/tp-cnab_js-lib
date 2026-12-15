@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab240RetornoLine, replaceLineRange } from '@test/test-utils'
+import { cnab240RetornoLineStub, replaceLineRange } from '@test/test-utils'
 import { ValorTituloBoletoField } from '@cnab/field/cnab240/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab240/retorno/valor-pago-boleto-field'
 import { JurosMultaBoletoField } from '@cnab/field/cnab240/retorno/juros-multa-boleto-field'
@@ -14,7 +14,7 @@ const cases: Array<[string, CnabFieldClass<number>, string, [number, number]]> =
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, segment: string, range: [number, number]): void => {
   it('given a filled amount in its segment when reading then returns it in reais', (): void => {
     // Given
-    const field = new FieldClass(replaceLineRange(cnab240RetornoLine('3', segment), range, '000000000123456'), 1)
+    const field = new FieldClass(replaceLineRange(cnab240RetornoLineStub('3', segment), range, '000000000123456'), 1)
 
     // When
     const shouldValidate = field.shouldValidate()
@@ -30,7 +30,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, segme
 describe('ValorBoletoField', (): void => {
   it('given a line of another segment when checking then does not read the field', (): void => {
     // Given
-    const field = new ValorPagoBoletoField(cnab240RetornoLine('3', 'T'), 1)
+    const field = new ValorPagoBoletoField(cnab240RetornoLineStub('3', 'T'), 1)
 
     // When
     const shouldValidate = field.shouldValidate()

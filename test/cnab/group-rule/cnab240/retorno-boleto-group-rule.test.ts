@@ -1,12 +1,12 @@
 import { describe, it, expect } from '@jest/globals'
-import { cnab240RetornoLine } from '@test/test-utils'
+import { cnab240RetornoLineStub } from '@test/test-utils'
 import { Cnab240RetornoBoletoGroupRule } from '@cnab/group-rule/cnab240/retorno-boleto-group-rule'
 
 describe('Cnab240RetornoBoletoGroupRule', (): void => {
   it.each([
-    ['segment T', cnab240RetornoLine('3', 'T'), true],
-    ['segment U', cnab240RetornoLine('3', 'U'), false],
-    ['segment Y', cnab240RetornoLine('3', 'Y'), false]
+    ['segment T', cnab240RetornoLineStub('3', 'T'), true],
+    ['segment U', cnab240RetornoLineStub('3', 'U'), false],
+    ['segment Y', cnab240RetornoLineStub('3', 'Y'), false]
   ])('given a %s line when checking boleto start then returns %s', (_: string, rawLine: string, expectedBoletoStart: boolean): void => {
     // Given
     const groupRule = new Cnab240RetornoBoletoGroupRule()
@@ -19,9 +19,9 @@ describe('Cnab240RetornoBoletoGroupRule', (): void => {
   })
 
   it.each([
-    ['segment U', cnab240RetornoLine('3', 'U'), true],
-    ['batch header', cnab240RetornoLine('1'), false],
-    ['batch trailer', cnab240RetornoLine('5'), false]
+    ['segment U', cnab240RetornoLineStub('3', 'U'), true],
+    ['batch header', cnab240RetornoLineStub('1'), false],
+    ['batch trailer', cnab240RetornoLineStub('5'), false]
   ])('given a %s line when checking if it belongs to a boleto then returns %s', (_: string, rawLine: string, expectedBoletoLine: boolean): void => {
     // Given
     const groupRule = new Cnab240RetornoBoletoGroupRule()
