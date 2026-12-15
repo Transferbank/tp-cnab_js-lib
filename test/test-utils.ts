@@ -48,7 +48,7 @@ export function cnab240RetornoLineStub(recordType: string, segment: string = ' '
   return '7560001'.concat(recordType, '00001', segment).padEnd(240, ' ')
 }
 
-export function cnab400RetornoLine(recordType: string): string {
+export function cnab400RetornoLineStub(recordType: string): string {
   return recordType.padEnd(400, ' ')
 }
 
