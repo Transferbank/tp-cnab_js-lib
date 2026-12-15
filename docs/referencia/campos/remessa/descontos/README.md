@@ -58,20 +58,13 @@ Todos são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obrigató
 
 No Banco do Brasil 400, no Bradesco 400 e no Sicredi 400, os descontos 2 e 3 vêm numa linha opcional do arquivo. Sem essa linha, eles não aparecem em `fields`.
 
+No Banco do Brasil 400, o primeiro desconto só aparece em `fields` quando o [comando](../../../../conceitos.md#comando) do boleto é o de registrar o boleto ou o de conceder ou alterar um desconto. Nos outros comandos, e no registro de boletos da cobrança financiada (Vendor), o arquivo pode usar o mesmo espaço para outros dados, e a lib não lê o desconto.
+
 ## Espécies 31 e 32 do Banco do Brasil
 
 Na [espécie](../especie-do-titulo/codigo.md#espécies-que-mudam-outros-campos) `31` (cartão de crédito) e `32` (boleto de proposta) do Banco do Brasil CNAB 240 e 400, o boleto não concede desconto. Nesses boletos, a lib não valida nem lê os campos dos três descontos, e eles não aparecem em `fields`.
 
 Nesses boletos, o tipo que `getTipoDeDesconto` devolve não vale.
-
-## Comandos do Banco do Brasil 400
-
-No Banco do Brasil CNAB 400, os campos do primeiro desconto também guardam outros dados, conforme o [comando](../../../../conceitos.md#comando) do boleto. Por isso, a lib só lê o primeiro desconto nos comandos:
-
-- `01` (registrar o boleto), fora da modalidade Vendor;
-- `31` (conceder desconto);
-- `33` (retificar os dados do desconto);
-- `34` (alterar a data do desconto).
 
 ## Regras que a lib não aplica
 

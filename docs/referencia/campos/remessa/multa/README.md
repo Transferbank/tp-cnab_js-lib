@@ -48,7 +48,7 @@ Os três são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obriga
 - **📌 em reais (Caixa CNAB 400):** o valor é em reais, e `getTipoDeMulta` devolve `VALOR_FIXO`.
 - **📌 percentual (Sicoob CNAB 400):** o valor é um percentual do [valor do título](../titulo/vencimento-e-valor.md#valor_do_titulo), e `getTipoDeMulta` devolve `PERCENTUAL`.
 - **Banco do Brasil CNAB 400 e Itaú CNAB 400:** os três campos vêm numa linha opcional do arquivo. Sem essa linha, eles não aparecem em `fields`.
-- **Comando 35 do Banco do Brasil CNAB 400:** o manual também permite mandar a multa no registro 7, com o [comando](../../../../conceitos.md#comando) 35 (cobrar multa). A lib lê a multa só do registro 5, e a multa mandada pelo comando 35 não aparece em `fields`.
+- **Banco do Brasil CNAB 400:** a empresa também pode pedir a multa por um [comando](../../../../conceitos.md#comando), o de cobrar multa. A lib não lê a multa pedida desse jeito, e ela não aparece em `fields`.
 
 ## Espécies 31 e 32 do Banco do Brasil
 
