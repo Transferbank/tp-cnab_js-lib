@@ -14,7 +14,8 @@ const cases: Array<[string, CnabFieldClass<string>, [number, number], string]> =
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range: [number, number], value: string): void => {
   it('given a segment T line when reading then returns the field as written', (): void => {
     // Given
-    const field = new FieldClass(replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, value), 1)
+    const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, value)
+    const field = new FieldClass(segmentoT, 1)
 
     // When
     const shouldValidate = field.shouldValidate()
