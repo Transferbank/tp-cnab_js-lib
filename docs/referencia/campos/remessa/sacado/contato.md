@@ -38,7 +38,7 @@ Os três campos são [opcionais](../../../../conceitos.md#campo-opcional-e-campo
 
 ### Notas da tabela
 
-- **Banco do Brasil 240:** o e-mail pode vir em dois segmentos, o S e o Y. A lib junta os dois numa lista só, sem repetir endereço. O celular tem só 8 dígitos.
+- **Banco do Brasil 240:** o e-mail pode vir em dois lugares do arquivo. A lib junta os dois numa lista só, sem repetir endereço. O celular tem só 8 dígitos.
 - **Banco do Brasil 240 e 400:** o campo de e-mail pode trazer mais de um endereço, separados por `;`. Cada um vira um item da lista.
 
 ## Regras de cada campo

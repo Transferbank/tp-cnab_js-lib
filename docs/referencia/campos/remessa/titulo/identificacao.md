@@ -37,7 +37,7 @@ Dois cuidados ao usar o nosso número:
 
 É escrito por quem emite o boleto e pode se repetir, como nas parcelas de uma mesma nota.
 
-No Banco do Brasil 400, o seu número pode vir também num [registro](../../../../conceitos.md#registro-e-segmento) 5, que aceita até 15 caracteres. Quando vem nos dois lugares, vale o do registro 5.
+No Banco do Brasil 400, o seu número pode vir em dois lugares do arquivo. Quando vem nos dois, vale o do campo maior, que aceita até 15 caracteres.
 
 ## `uso_da_empresa`
 

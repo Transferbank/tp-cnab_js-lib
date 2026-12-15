@@ -56,7 +56,7 @@ Todos são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obrigató
 3. **Santander 400:** só tem o desconto 2. O valor dele divide o campo com o [abatimento](../../../../conceitos.md#abatimento) (veja [`valor_de_desconto_2`](valor.md#valor_de_desconto_2)).
 4. **Sicredi 400:** os descontos 2 e 3 não têm código, e o manual não diz o tipo deles.
 
-No CNAB 400, os descontos 2 e 3 vêm num [registro](../../../../conceitos.md#registro-e-segmento) opcional: o registro 5 no Banco do Brasil, o 2 no Bradesco e o 7 no Sicredi. Sem esse registro, eles não aparecem em `fields`.
+No Banco do Brasil 400, no Bradesco 400 e no Sicredi 400, os descontos 2 e 3 vêm numa linha opcional do arquivo. Sem essa linha, eles não aparecem em `fields`.
 
 ## Espécies 31 e 32 do Banco do Brasil
 
