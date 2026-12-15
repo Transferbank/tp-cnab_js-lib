@@ -38,8 +38,6 @@ const lines = allLines.filter(line => line.length > 0)
 const cnabFile = openCnabFileFromLines(lines)
 ```
 
-Leia o arquivo em `latin1` e tire as linhas vazias, como no exemplo. É o que `openCnabFile` faz por dentro, e assim cada linha chega à lib com o tamanho certo.
-
 Ao abrir, a lib descobre o banco, o [formato](../conceitos.md#formato-e-layout) e a quantidade de [boletos](../conceitos.md#boleto) pelo próprio conteúdo do arquivo:
 
 ```ts
