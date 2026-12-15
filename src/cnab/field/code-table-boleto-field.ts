@@ -3,7 +3,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabField } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { CnabFieldBankNotConfiguredException } from '@cnab/exception/cnab-exception'
 
 export abstract class CodeTableBoletoField extends CnabField<string> {
@@ -35,7 +35,8 @@ export abstract class CodeTableBoletoField extends CnabField<string> {
           message: `Campo ${this.fieldName} inválido: código ${codigo} não existe na tabela do banco`,
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
-          range: this.range
+          range: this.range,
+          code: CnabFieldErrorCode.CODE_NOT_IN_TABLE
         })
       ]
     }

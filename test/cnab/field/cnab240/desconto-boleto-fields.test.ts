@@ -4,7 +4,7 @@ import { describe, it, expect } from '@jest/globals'
 import { findFirstCnab240SegmentLine, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { CodigoDeDesconto1BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-1-boleto-field'
 import { CodigoDeDesconto2BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-2-boleto-field'
 import { CodigoDeDesconto3BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-3-boleto-field'
@@ -28,13 +28,11 @@ function segmentoP(): string {
   return line
 }
 
-function invalidCodeError(codigo: string): CnabGenericFieldError {
-  return new CnabGenericFieldError({
-    message: `Campo código de desconto inválido: código ${codigo} não existe na tabela do banco`,
-    lineNumber: 2,
-    fieldKey: 'codigo_de_desconto_1',
-    range: [142, 142]
-  })
+const invalidCodeError = {
+  code: CnabFieldErrorCode.CODE_NOT_IN_TABLE,
+  lineNumber: 2,
+  fieldKey: 'codigo_de_desconto_1',
+  range: [142, 142]
 }
 
 describe('desconto fields of CNAB 240', (): void => {
@@ -46,7 +44,7 @@ describe('desconto fields of CNAB 240', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({ isValid: false, errors: [invalidCodeError('5')] })
+    expect(result).toMatchObject({ isValid: false, errors: [invalidCodeError] })
   })
 
   it('given code 0 when validating then reads no desconto code', (): void => {

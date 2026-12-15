@@ -2,7 +2,7 @@ import * as path from 'path'
 import assert from 'node:assert'
 import { describe, it, expect } from '@jest/globals'
 import { findFirstCnab240SegmentLine, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { CodigoDeMultaBoletoField } from '@cnab/bank/bradesco/cnab/cnab240/field/codigo-de-multa-boleto-field'
 
 describe('CodigoDeMultaBoletoField', (): void => {
@@ -16,15 +16,15 @@ describe('CodigoDeMultaBoletoField', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: 'Campo código de multa inválido: código 3 não existe na tabela do banco',
+        {
+          code: CnabFieldErrorCode.CODE_NOT_IN_TABLE,
           lineNumber: 5,
           fieldKey: 'codigo_de_multa',
           range: [66, 66]
-        })
+        }
       ]
     })
   })

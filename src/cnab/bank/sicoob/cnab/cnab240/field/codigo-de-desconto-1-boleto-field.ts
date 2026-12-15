@@ -1,0 +1,8 @@
+import { CnabBank } from '@cnab/type/cnab-bank'
+import { CnabFormat } from '@cnab/type/cnab-format'
+import { CodigoDeDesconto1BoletoField as Cnab240CodigoDeDesconto1BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-1-boleto-field'
+
+export class CodigoDeDesconto1BoletoField extends Cnab240CodigoDeDesconto1BoletoField {
+  static readonly bank = CnabBank.SICOOB
+  static readonly format = CnabFormat.CNAB240
+}

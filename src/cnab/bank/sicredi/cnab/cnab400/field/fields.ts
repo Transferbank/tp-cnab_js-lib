@@ -1,5 +1,7 @@
+export { CodigoDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-desconto-1-boleto-field'
 export { CodigoDeJurosBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-juros-boleto-field'
 export { CodigoDeMultaBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/codigo-de-multa-boleto-field'
+export { DataDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/data-de-desconto-1-boleto-field'
 export { DataDeJurosBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/data-de-juros-boleto-field'
 export { DataDeMultaBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/data-de-multa-boleto-field'
 export { DocumentoSacadoBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/documento-sacado-boleto-field'
@@ -10,3 +12,4 @@ export { NossoNumeroBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/no
 export { ParcelaBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/parcela-boleto-field'
 export { SeuNumeroBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/seu-numero-boleto-field'
 export { TotalDeParcelasBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/total-de-parcelas-boleto-field'
+export { ValorDeDesconto1BoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/valor-de-desconto-1-boleto-field'
