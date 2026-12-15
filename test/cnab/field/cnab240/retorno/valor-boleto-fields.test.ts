@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { cnab240RetornoLine, replaceLineRange } from '@test/test-utils'
 import { ValorTituloBoletoField } from '@cnab/field/cnab240/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab240/retorno/valor-pago-boleto-field'
@@ -60,15 +60,15 @@ describe('ValorBoletoField', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: 'Campo valor_pago com formato inválido: 0000000001234AB',
+        {
+          code: CnabFieldErrorCode.INVALID_FORMAT,
           lineNumber: 1,
           fieldKey: 'valor_pago',
           range: [78, 92]
-        })
+        }
       ]
     })
   })
