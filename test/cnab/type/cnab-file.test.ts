@@ -881,6 +881,7 @@ describe('cnab-file', (): void => {
     }
   ])('given $bank file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the codigo, data and valor of both descontos', ({ examplePath }): void => {
     // Given
+    const codigoDeDesconto1 = '1'
     const codigoDeDesconto2 = '1'
     const codigoDeDesconto3 = '2'
     const dataDeDesconto2 = '10122026'
@@ -888,7 +889,9 @@ describe('cnab-file', (): void => {
     const dataDeDesconto3 = '12122026'
     const valorDeDesconto3 = '000000000000300'
     const lines = cnab240WithDescontos2E3Stub(examplePath, dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3)
+    const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(Cnab240.CodigoDeDesconto1BoletoField), codigoDeDesconto1)
     lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto2BoletoField), codigoDeDesconto2)
     lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], getFieldRange(Cnab240.CodigoDeDesconto3BoletoField), codigoDeDesconto3)
     const cnabFile = CnabFile.fromLines(lines)
@@ -961,6 +964,8 @@ describe('cnab-file', (): void => {
 
   it('given sicredi cnab400 file with descontos 2 and 3 in a registro 7 when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the data and valor of both descontos', (): void => {
     // Given
+    const dataDeDesconto1 = '081226'
+    const valorDeDesconto1 = '0000000002000'
     const dataDeDesconto2 = '101226'
     const valorDeDesconto2 = '0000000001550'
     const dataDeDesconto3 = '121226'
@@ -970,7 +975,7 @@ describe('cnab-file', (): void => {
     registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto2BoletoField), valorDeDesconto2)
     registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.DataDeDesconto3BoletoField), dataDeDesconto3)
     registro7Descontos = replaceLineRange(registro7Descontos, getFieldRange(Sicredi400.ValorDeDesconto3BoletoField), valorDeDesconto3)
-    const lines = readExampleLines(path.join(resPath(), 'sicredi/cnab400/sicredi_cnab_400.REM'))
+    const lines = cnab400WithDesconto1Stub('sicredi/cnab400/sicredi_cnab_400.REM', dataDeDesconto1, valorDeDesconto1)
     const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
     lines.splice(registro1Index + 1, 0, registro7Descontos)
     const cnabFile = CnabFile.fromLines(lines)

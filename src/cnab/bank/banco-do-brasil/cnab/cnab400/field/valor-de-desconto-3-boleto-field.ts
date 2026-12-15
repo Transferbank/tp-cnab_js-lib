@@ -1,6 +1,7 @@
 import { ValorDeDesconto2BoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/valor-de-desconto-2-boleto-field'
 import { CnabNumberedLine } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
+import { missingPreviousDescontoResult } from '@cnab/validators/missing-previous-desconto-result'
 
 export class ValorDeDesconto3BoletoField extends ValorDeDesconto2BoletoField {
   readonly fieldKey: string = 'valor_de_desconto_3'
@@ -13,6 +14,6 @@ export class ValorDeDesconto3BoletoField extends ValorDeDesconto2BoletoField {
     }
 
     const valorDeDesconto2 = this.readFieldInGroup(lines, ValorDeDesconto2BoletoField)
-    return valorDeDesconto2 == null ? this.missingPreviousDescontoResult('segundo') : result
+    return valorDeDesconto2 == null ? missingPreviousDescontoResult(this, this.lineNumber, 'segundo') : result
   }
 }

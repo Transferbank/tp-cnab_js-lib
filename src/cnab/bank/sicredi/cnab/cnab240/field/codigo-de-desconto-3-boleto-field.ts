@@ -1,8 +1,19 @@
-import { CnabBank } from '@cnab/type/cnab-bank'
-import { CnabFormat } from '@cnab/type/cnab-format'
-import { CodigoDeDesconto3BoletoField as Cnab240CodigoDeDesconto3BoletoField } from '@cnab/field/cnab240/codigo-de-desconto-3-boleto-field'
+import { CodigoDeDesconto2BoletoField } from '@cnab/bank/sicredi/cnab/cnab240/field/codigo-de-desconto-2-boleto-field'
+import { CnabNumberedLine } from '@cnab/type/cnab-field'
+import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
+import { missingPreviousDescontoResult } from '@cnab/validators/missing-previous-desconto-result'
 
-export class CodigoDeDesconto3BoletoField extends Cnab240CodigoDeDesconto3BoletoField {
-  static readonly bank = CnabBank.SICREDI
-  static readonly format = CnabFormat.CNAB240
+export class CodigoDeDesconto3BoletoField extends CodigoDeDesconto2BoletoField {
+  readonly fieldKey: string = 'codigo_de_desconto_3'
+  readonly range: [number, number] = [42, 42]
+
+  validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
+    const result = super.validateInGroup(lines, lineResult)
+    if (!result.isValid || this.value == null || !this.registersBoleto()) {
+      return result
+    }
+
+    const codigoDeDesconto2 = this.readFieldInGroup(lines, CodigoDeDesconto2BoletoField)
+    return codigoDeDesconto2 == null ? missingPreviousDescontoResult(this, this.lineNumber, 'segundo') : result
+  }
 }
