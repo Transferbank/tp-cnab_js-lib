@@ -19,11 +19,11 @@ O **layout** é o desenho das linhas de um banco num formato: quais campos exist
 
 ## Registro e segmento
 
-Cada linha do arquivo é um **registro**. O tipo do registro diz o que a linha traz, como o cabeçalho do arquivo, um boleto ou o fechamento do arquivo. Ele fica na posição 8 no CNAB 240 e na posição 1 no CNAB 400.
+Cada linha do arquivo é um **registro**. O tipo do registro diz o que a linha traz, como o cabeçalho do arquivo, um boleto ou o fechamento do arquivo.
 
 No CNAB 400, o boleto tem um registro principal e, conforme o banco, registros que o complementam, cada um com o seu tipo. No Banco do Brasil, por exemplo, o boleto é o registro 7, e o registro 5 traz informações a mais, como os descontos 2 e 3.
 
-No CNAB 240, os registros de boleto se dividem em **segmentos**, identificados por uma letra na posição 14. Cada segmento traz uma parte do boleto: o segmento P traz o título, como o valor e o vencimento, e o segmento Q traz o sacado, como o nome e o endereço. Alguns segmentos, como o Y, podem aparecer mais de uma vez no mesmo boleto, cada um com um código que diz o que ele contém.
+No CNAB 240, os registros de boleto se dividem em **segmentos**, identificados por uma letra. Cada segmento traz uma parte do boleto: o segmento P traz o título, como o valor e o vencimento, e o segmento Q traz o sacado, como o nome e o endereço. Alguns segmentos, como o Y, podem aparecer mais de uma vez no mesmo boleto, cada um com um código que diz o que ele contém.
 
 ## Cabeçalho e fechamento
 
@@ -44,22 +44,13 @@ Nos manuais, o boleto também é chamado de **título**. Por isso, alguns campos
 
 Na remessa, cada boleto traz um **comando**: o código que diz ao banco o que fazer com ele. O mais comum é registrar um boleto novo, mas o comando também pode pedir uma mudança num boleto já registrado, como alterar o vencimento, conceder um desconto ou cobrar a multa.
 
-No Banco do Brasil CNAB 400, por exemplo:
-
-| Comando | O que pede ao banco  |
-| :-----: | -------------------- |
-|  `01`   | registrar o boleto   |
-|  `02`   | baixar o boleto      |
-|  `06`   | alterar o vencimento |
-|  `31`   | conceder desconto    |
-|  `35`   | cobrar multa         |
-|  `36`   | dispensar multa      |
+No Banco do Brasil CNAB 400, por exemplo, `01` registra o boleto e `31` concede um desconto.
 
 No CNAB 240, o mesmo papel é do código de movimento da remessa. Os códigos mudam de banco para banco, e a lista de cada um está no manual.
 
 ## Campo e chave
 
-Um **campo** é um dado do boleto, guardado num trecho fixo de posições de um registro, como o valor do título nas posições 86 a 100 do segmento P. A **chave** é o nome do campo na lib, como `valor_do_titulo`. É por ela que o valor aparece em `fields` e que os erros de validação apontam o campo.
+Um **campo** é um dado do boleto, como o valor do título ou o nome do sacado. Cada layout define o lugar dele na linha. A **chave** é o nome do campo na lib, como `valor_do_titulo`. É por ela que o valor aparece em `fields` e que os erros de validação apontam o campo.
 
 ## Código e significado
 
