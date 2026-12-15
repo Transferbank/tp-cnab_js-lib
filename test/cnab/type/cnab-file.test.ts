@@ -4,7 +4,7 @@ import * as path from 'path'
 import { CnabBoleto } from '@cnab/type/cnab'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabInvalidFileException } from '@cnab/exception/cnab-exception'
-import { CnabGenericFieldError, CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode, CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
 import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
@@ -689,15 +689,15 @@ describe('cnab-file', (): void => {
     const result = cnabFile.validate(true)
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: `Campo código de juros inválido: código ${codigo} não existe na tabela do banco`,
+        {
+          code: CnabFieldErrorCode.CODE_NOT_IN_TABLE,
           lineNumber: codeLineIndex,
           fieldKey: 'codigo_de_juros',
           range
-        })
+        }
       ]
     })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)
@@ -927,15 +927,15 @@ describe('cnab-file', (): void => {
     const result = cnabFile.validate(true)
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: `Campo código de desconto inválido: código ${codigo} não existe na tabela do banco`,
+        {
+          code: CnabFieldErrorCode.CODE_NOT_IN_TABLE,
           lineNumber: codeLineIndex,
           fieldKey: 'codigo_de_desconto_1',
           range
-        })
+        }
       ]
     })
     expect(() => cnabFile.read()).toThrow(CnabInvalidFileException)

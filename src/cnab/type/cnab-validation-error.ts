@@ -6,6 +6,7 @@ export enum CnabValidationErrorType {
 export enum CnabFieldErrorCode {
   OTHER = 'other',
   INVALID_FORMAT = 'invalid_format',
+  CODE_NOT_IN_TABLE = 'code_not_in_table',
   DESCONTO_CODE_MISMATCH = 'desconto_code_mismatch',
   MISSING_PREVIOUS_DESCONTO = 'missing_previous_desconto'
 }
