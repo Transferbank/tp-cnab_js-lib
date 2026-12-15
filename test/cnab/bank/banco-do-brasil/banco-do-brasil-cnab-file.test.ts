@@ -449,6 +449,25 @@ describe('banco do brasil cnab-file', (): void => {
     expect(() => cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS)).toThrow(CnabInvalidFileException)
   })
 
+  it('given banco do brasil cnab240 file with movimento 31 (alteração de outros dados) and no desconto 2 code when reading then reads the desconto 3, since the desconto 2 may already be registered', (): void => {
+    // Given
+    const movimentoDeAlteracao = '31'
+    const codigoDosDescontos1E3 = '1'
+    const semDesconto = '0'
+    const lines = bancoDoBrasil240WithCodigosDeDescontoStub(codigoDosDescontos1E3, semDesconto, codigoDosDescontos1E3)
+    const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
+    lines[segmentoRIndex] = replaceLineRange(lines[segmentoRIndex], [16, 17], movimentoDeAlteracao)
+    const cnabFile = CnabFile.fromLines(lines)
+
+    // When
+    const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
+    const boleto = cnabFile.read(CNAB_DESCONTOS_2_E_3_FIELDS).boletos[0]
+
+    // Then
+    expect(result).toEqual({ isValid: true, errors: [] })
+    expect(boleto.fields.codigo_de_desconto_3).toBe(codigoDosDescontos1E3)
+  })
+
   it.each([
     ['31', 'valid', '000000000000203', '000000000000150'],
     ['32', 'invalid', 'A'.repeat(15), 'A'.repeat(15)]
