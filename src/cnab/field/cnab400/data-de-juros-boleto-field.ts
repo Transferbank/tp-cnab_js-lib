@@ -1,13 +1,8 @@
-import { CnabField } from '@cnab/type/cnab-field'
-import { CnabFieldType } from '@cnab/type/cnab-field-type'
-import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabFieldInvalidDateError } from '@cnab/type/cnab-validation-error'
+import { DateBoletoField } from '@cnab/field/date-boleto-field'
 import { parseDateDDMMAA } from '@cnab/utils/date-parser'
 import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
-import { blankIfZeros } from '@cnab/utils/phone-parser'
 
-export class DataDeJurosBoletoField extends CnabField<Date> {
-  static readonly fieldType = CnabFieldType.BOLETO
+export class DataDeJurosBoletoField extends DateBoletoField {
   readonly fieldKey = 'data_de_juros'
   readonly range: [number, number] = [78, 83]
   protected readonly recordType: string = '1'
@@ -18,23 +13,11 @@ export class DataDeJurosBoletoField extends CnabField<Date> {
   }
 
   protected extractRawValue(): string {
-    const rawValue = blankIfZeros(super.extractRawValue())
+    const rawValue = super.extractRawValue()
     return this.invalidDateIsAbsent && this.parseDate(rawValue) == null ? '' : rawValue
-  }
-
-  protected performValidation(): CnabValidationResult {
-    return { isValid: true, errors: [] }
   }
 
   protected parseDate(rawValue: string): Date | null {
     return parseDateDDMMAA(rawValue)
-  }
-
-  protected parseValue(rawValue: string): Date {
-    const date = this.parseDate(rawValue)
-    if (date == null) {
-      throw new CnabFieldInvalidDateError(this.fieldKey, rawValue)
-    }
-    return date
   }
 }

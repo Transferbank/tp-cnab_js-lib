@@ -52,6 +52,12 @@ export class CnabInvalidFileException extends CnabException {
   }
 }
 
+export class CnabFieldBankNotConfiguredException extends CnabException {
+  constructor(fieldKey: string) {
+    super(`Campo ${fieldKey} sem banco ou formato configurado: não é possível validar o código pela tabela do banco`)
+  }
+}
+
 export class CnabSchemaRegistrationException extends CnabException {
   constructor(bank: CnabBank, cnabFormat: CnabFormat) {
     super(
