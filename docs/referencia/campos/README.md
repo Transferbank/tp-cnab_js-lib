@@ -6,7 +6,7 @@ Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos 
 
 - **[Sacado](../../conceitos.md#sacado):** [visão geral](remessa/sacado/README.md), [nome](remessa/sacado/nome.md), [documento](remessa/sacado/documento.md), [endereço](remessa/sacado/endereco.md) e [contato](remessa/sacado/contato.md)
 - **[Título](../../conceitos.md#boleto):** [visão geral](remessa/titulo/README.md), [vencimento e valor](remessa/titulo/vencimento-e-valor.md), [identificação](remessa/titulo/identificacao.md) e [parcela](remessa/titulo/parcela.md)
-- **Juros, multa e descontos:** juros ([visão geral](remessa/juros/README.md), [código](remessa/juros/codigo.md), [valor](remessa/juros/valor.md) e [data](remessa/juros/data.md)), multa ([visão geral](remessa/multa/README.md), [código](remessa/multa/codigo.md), [valor](remessa/multa/valor.md) e [data](remessa/multa/data.md)) e [descontos](remessa/descontos/README.md)
+- **Juros, multa e descontos:** juros ([visão geral](remessa/juros/README.md), [código](remessa/juros/codigo.md), [valor](remessa/juros/valor.md) e [data](remessa/juros/data.md)), multa ([visão geral](remessa/multa/README.md), [código](remessa/multa/codigo.md), [valor](remessa/multa/valor.md) e [data](remessa/multa/data.md)) e descontos ([visão geral](remessa/descontos/README.md), [código](remessa/descontos/codigo.md), [data](remessa/descontos/data.md) e [valor](remessa/descontos/valor.md))
 - **[Espécie](../../conceitos.md#espécie-do-título):** [visão geral](remessa/especie-do-titulo/README.md), [código](remessa/especie-do-titulo/codigo.md), [tipos](remessa/especie-do-titulo/tipos.md) e os códigos de cada banco: [Banco do Brasil](remessa/especie-do-titulo/banco-do-brasil.md), [Bradesco](remessa/especie-do-titulo/bradesco.md), [Caixa](remessa/especie-do-titulo/caixa.md), [Itaú](remessa/especie-do-titulo/itau.md), [Santander](remessa/especie-do-titulo/santander.md), [Sicoob](remessa/especie-do-titulo/sicoob.md) e [Sicredi](remessa/especie-do-titulo/sicredi.md)
 
 Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
@@ -26,14 +26,14 @@ Cada coluna da tabela diz:
 | [`celular_do_sacado`](remessa/sacado/contato.md#celular_do_sacado)              | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |
 | [`cep_do_sacado`](remessa/sacado/endereco.md#cep_do_sacado)                     | `string`   | padrão                               | 14 de 14 |
 | [`cidade_do_sacado`](remessa/sacado/endereco.md#cidade_do_sacado)               | `string`   | padrão                               | 12 de 14 |
-| [`codigo_de_desconto_1`](remessa/descontos/README.md#codigo_de_desconto_1)      | `string`   | padrão                               | 10 de 14 |
-| [`codigo_de_desconto_2`](remessa/descontos/README.md#codigo_de_desconto_2)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
-| [`codigo_de_desconto_3`](remessa/descontos/README.md#codigo_de_desconto_3)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
+| [`codigo_de_desconto_1`](remessa/descontos/codigo.md#codigo_de_desconto_1)      | `string`   | padrão                               | 10 de 14 |
+| [`codigo_de_desconto_2`](remessa/descontos/codigo.md#codigo_de_desconto_2)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
+| [`codigo_de_desconto_3`](remessa/descontos/codigo.md#codigo_de_desconto_3)      | `string`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 6 de 14  |
 | [`codigo_de_juros`](remessa/juros/codigo.md#codigo_de_juros)                    | `string`   | padrão                               | 8 de 14  |
 | [`codigo_de_multa`](remessa/multa/codigo.md#codigo_de_multa)                    | `string`   | padrão                               | 12 de 14 |
-| [`data_de_desconto_1`](remessa/descontos/README.md#data_de_desconto_1)          | `Date`     | padrão                               | 14 de 14 |
-| [`data_de_desconto_2`](remessa/descontos/README.md#data_de_desconto_2)          | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
-| [`data_de_desconto_3`](remessa/descontos/README.md#data_de_desconto_3)          | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
+| [`data_de_desconto_1`](remessa/descontos/data.md#data_de_desconto_1)            | `Date`     | padrão                               | 14 de 14 |
+| [`data_de_desconto_2`](remessa/descontos/data.md#data_de_desconto_2)            | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
+| [`data_de_desconto_3`](remessa/descontos/data.md#data_de_desconto_3)            | `Date`     | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
 | [`data_de_juros`](remessa/juros/data.md#data_de_juros)                          | `Date`     | extra: `CNAB_DATA_DE_JUROS_FIELDS`   | 10 de 14 |
 | [`data_de_multa`](remessa/multa/data.md#data_de_multa)                          | `Date`     | extra: `CNAB_DATA_DE_MULTA_FIELDS`   | 12 de 14 |
 | [`data_de_vencimento`](remessa/titulo/vencimento-e-valor.md#data_de_vencimento) | `Date`     | padrão                               | 14 de 14 |
@@ -51,7 +51,7 @@ Cada coluna da tabela diz:
 | [`total_de_parcelas`](remessa/titulo/parcela.md#total_de_parcelas)              | `number`   | extra: `CNAB_PARCELA_FIELDS`         | 14 de 14 |
 | [`uf_do_sacado`](remessa/sacado/endereco.md#uf_do_sacado)                       | `string`   | padrão                               | 12 de 14 |
 | [`uso_da_empresa`](remessa/titulo/identificacao.md#uso_da_empresa)              | `string`   | extra: `CNAB_USO_DA_EMPRESA_FIELDS`  | 13 de 14 |
-| [`valor_de_desconto_1`](remessa/descontos/README.md#valor_de_desconto_1)        | `number`   | padrão                               | 14 de 14 |
-| [`valor_de_desconto_2`](remessa/descontos/README.md#valor_de_desconto_2)        | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
-| [`valor_de_desconto_3`](remessa/descontos/README.md#valor_de_desconto_3)        | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
+| [`valor_de_desconto_1`](remessa/descontos/valor.md#valor_de_desconto_1)         | `number`   | padrão                               | 14 de 14 |
+| [`valor_de_desconto_2`](remessa/descontos/valor.md#valor_de_desconto_2)         | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 11 de 14 |
+| [`valor_de_desconto_3`](remessa/descontos/valor.md#valor_de_desconto_3)         | `number`   | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` | 10 de 14 |
 | [`valor_do_titulo`](remessa/titulo/vencimento-e-valor.md#valor_do_titulo)       | `number`   | padrão                               | 14 de 14 |

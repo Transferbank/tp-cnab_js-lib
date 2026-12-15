@@ -4,9 +4,7 @@ A lib não lê todos os dados que um arquivo traz. Se o que você precisa não e
 
 Para isso, tenha em mãos o manual do banco: é ele que descreve o [layout](../conceitos.md#formato-e-layout), com a linha e as posições de cada dado.
 
-Como exemplo, vamos escrever, parte por parte, um campo para o valor do abatimento no Banco do Brasil CNAB 400.
-
-O **abatimento** é uma redução no valor do título, que a empresa concede ao [sacado](../conceitos.md#sacado). Diferente dos [descontos](../conceitos.md#descontos), ele não tem data limite.
+Como exemplo, vamos escrever, parte por parte, um campo para o valor do [abatimento](../conceitos.md#abatimento) no Banco do Brasil CNAB 400.
 
 No manual do Banco do Brasil, o valor do abatimento fica nas posições 206 a 218 do [registro](../conceitos.md#registro-e-segmento) 7, que é o registro do boleto, com 2 [casas decimais](03-lendo-arquivos.md#números-com-casas-decimais).
 

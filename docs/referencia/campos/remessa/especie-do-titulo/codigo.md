@@ -55,7 +55,7 @@ No Banco do Brasil CNAB 240 e 400, os boletos de espécie `31` (cartão de créd
 
 Outros manuais também restringem essas espécies:
 
-- **Bradesco CNAB 400:** no cartão de crédito (`31`), o boleto não deve ter juros, multa, desconto nem abatimento.
+- **Bradesco CNAB 400:** no cartão de crédito (`31`), o boleto não deve ter juros, multa, desconto nem [abatimento](../../../../conceitos.md#abatimento).
 - **Santander CNAB 400:** no boleto de proposta (`08`) e no cartão de crédito (`19`), o boleto não pode cobrar juros nem multa.
 
 A lib aplica a regra só no Banco do Brasil. Nos outros bancos, os campos de juros, multa e desconto dessas espécies são validados e lidos como nos demais boletos.

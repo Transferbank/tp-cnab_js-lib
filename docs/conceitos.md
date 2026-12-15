@@ -114,6 +114,12 @@ O valor pode ser em reais ou em percentual, conforme o [código](#código-e-sign
 
 As regras de cada banco estão na referência: [Descontos](referencia/campos/remessa/descontos/README.md).
 
+## Abatimento
+
+O **abatimento** é uma redução no valor do título, que a empresa concede ao [sacado](#sacado). Diferente dos [descontos](#descontos), ele não tem data limite: vale em qualquer dia em que o boleto for pago.
+
+A lib não lê o abatimento. Para ler esse valor, veja o exemplo do guia [Escrevendo campos](guia/05-escrevendo-campos.md).
+
 ## Dias corridos e dias úteis
 
 Juros e descontos podem ser contados por dia, e os manuais dizem que dias contam:
