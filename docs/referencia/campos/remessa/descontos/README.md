@@ -52,7 +52,7 @@ Todos são [opcionais](../../../../conceitos.md#campo-opcional-e-campo-obrigató
 ### Notas da tabela
 
 1. **Banco do Brasil 400 e Itaú 400:** o layout não tem campo de código. `codigo_de_desconto_1` só aparece quando o desconto é por dia de antecipação (veja [Desconto por dia no Banco do Brasil 400 e no Itaú 400](codigo.md#desconto-por-dia-no-banco-do-brasil-400-e-no-itaú-400)).
-2. **Itaú 400:** o banco só aceita os descontos 2 e 3 para quem tem um cadastro específico, e, nesse caso, eles ficam no lugar de outros dados. Como o cadastro não aparece no arquivo, a lib não lê os descontos 2 e 3.
+2. **Itaú 400:** o banco só aceita os descontos 2 e 3 para quem tem um cadastro específico, e, nesse caso, eles ficam no lugar de outros dados. Como o cadastro não aparece no arquivo, a lib não lê os descontos 2 e 3. Quem tem o cadastro pode lê-los com um campo próprio (veja [Escrevendo campos](../../../../guia/05-escrevendo-campos.md)).
 3. **Santander 400:** só tem o desconto 2. O valor dele divide o campo com o [abatimento](../../../../conceitos.md#abatimento) (veja [`valor_de_desconto_2`](valor.md#valor_de_desconto_2)).
 4. **Sicredi 400:** os descontos 2 e 3 não têm código, e o manual não diz o tipo deles.
 
