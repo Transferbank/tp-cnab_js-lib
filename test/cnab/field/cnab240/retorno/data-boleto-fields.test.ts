@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { cnab240RetornoLine, replaceLineRange } from '@test/test-utils'
 import { DataDeOcorrenciaBoletoField } from '@cnab/field/cnab240/retorno/data-de-ocorrencia-boleto-field'
 import { DataDeCreditoBoletoField } from '@cnab/field/cnab240/retorno/data-de-credito-boleto-field'
@@ -58,15 +58,15 @@ describe('DataBoletoField', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: 'Campo data_de_credito com formato inválido: 31022026',
+        {
+          code: CnabFieldErrorCode.INVALID_FORMAT,
           lineNumber: 1,
           fieldKey: 'data_de_credito',
           range: [146, 153]
-        })
+        }
       ]
     })
   })

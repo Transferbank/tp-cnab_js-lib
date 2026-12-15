@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { cnab240RetornoLine, replaceLineRange } from '@test/test-utils'
 import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab240/retorno/codigo-de-ocorrencia-boleto-field'
 
@@ -40,15 +40,15 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: 'Campo código de ocorrência inválido: deve conter 2 dígitos numéricos',
+        {
+          code: CnabFieldErrorCode.OTHER,
           lineNumber: 1,
           fieldKey: 'codigo_de_ocorrencia',
           range: [16, 17]
-        })
+        }
       ]
     })
   })
