@@ -54,6 +54,10 @@ export class ComandoBoletoField extends CnabField<string> {
     return this.CONTENT_BY_COMANDO[comando] ?? DescontoRangeContent.OUTRO
   }
 
+  registersBoletoWithDesconto(): boolean {
+    return this.value == this.COMANDO_DE_REGISTRO && this.descontoRangeContent() == DescontoRangeContent.DESCONTO
+  }
+
   protected performValidation(): CnabValidationResult {
     return { isValid: true, errors: [] }
   }
