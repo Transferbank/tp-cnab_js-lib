@@ -2,7 +2,7 @@
 
 O código diz como ler o [valor do desconto](valor.md): em reais ou como percentual, até a data limite ou por dia de antecipação. É [opcional](../../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os layouts sem o campo estão em [Por banco e formato](README.md#por-banco-e-formato).
 
-| Chave                  | Tipo     | Leitura | Validação                    |
+| Campo                  | Tipo     | Leitura | Validação                    |
 | ---------------------- | -------- | ------- | ---------------------------- |
 | `codigo_de_desconto_1` | `string` | padrão  | um código da tabela do banco |
 | `codigo_de_desconto_2` | `string` | extra   | um código da tabela do banco |

@@ -11,16 +11,16 @@ Os campos estão agrupados por assunto. Cada grupo tem uma página, e os campos 
 
 Por enquanto, a lib só lê arquivos de [remessa](../../conceitos.md#remessa-e-retorno). Os campos do retorno vão ficar em [`retorno/`](retorno/README.md).
 
-## Todas as chaves
+## Todos os campos
 
 Cada coluna da tabela diz:
 
-- **Chave:** a [chave](../../conceitos.md#campo-e-chave) do campo, com que o valor aparece em `fields`. O link leva à seção do campo na página do grupo.
+- **Campo:** o nome do [campo](../../conceitos.md#campo) em `fields`. O link leva à seção dele na página do grupo.
 - **Tipo:** o tipo do valor em `fields`. Como cada tipo chega, com casas decimais e zeros à esquerda, está em [Como os valores chegam](../../guia/03-lendo-arquivos.md#como-os-valores-chegam).
 - **Leitura:** **padrão** para um campo lido em toda leitura, ou **extra** para um campo lido só quando a lista indicada é passada a `validate()` e `read()` (veja [Campo lido por padrão e campo extra](../../conceitos.md#campo-lido-por-padrão-e-campo-extra)).
 - **Layouts:** em quantos dos 14 [layouts](../../conceitos.md#formato-e-layout) o campo existe. Quais são está na página de cada campo.
 
-| Chave                                                                           | Tipo       | Leitura                              | Layouts  |
+| Campo                                                                           | Tipo       | Leitura                              | Layouts  |
 | ------------------------------------------------------------------------------- | ---------- | ------------------------------------ | -------- |
 | [`bairro_do_sacado`](remessa/sacado/endereco.md#bairro_do_sacado)               | `string`   | padrão                               | 11 de 14 |
 | [`celular_do_sacado`](remessa/sacado/contato.md#celular_do_sacado)              | `string`   | extra: `CNAB_TELEFONE_FIELDS`        | 4 de 14  |

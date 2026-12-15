@@ -2,7 +2,7 @@
 
 O valor do desconto. É [opcional](../../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os layouts sem o campo estão em [Por banco e formato](README.md#por-banco-e-formato).
 
-| Chave                 | Tipo     | Leitura | Validação  |
+| Campo                 | Tipo     | Leitura | Validação  |
 | --------------------- | -------- | ------- | ---------- |
 | `valor_de_desconto_1` | `number` | padrão  | só números |
 | `valor_de_desconto_2` | `number` | extra   | só números |

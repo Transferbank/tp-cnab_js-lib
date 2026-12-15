@@ -2,7 +2,7 @@
 
 A data limite do desconto: quem paga até essa data tem direito a ele. É [opcional](../../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os layouts sem o campo estão em [Por banco e formato](README.md#por-banco-e-formato).
 
-| Chave                | Tipo   | Leitura | Validação           |
+| Campo                | Tipo   | Leitura | Validação           |
 | -------------------- | ------ | ------- | ------------------- |
 | `data_de_desconto_1` | `Date` | padrão  | uma data que existe |
 | `data_de_desconto_2` | `Date` | extra   | uma data que existe |

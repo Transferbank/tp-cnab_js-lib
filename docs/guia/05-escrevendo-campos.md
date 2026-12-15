@@ -71,9 +71,9 @@ Sem `bank` e `format`, o campo vale para todos os arquivos. Só deixe os dois de
 
 ### `fieldKey`
 
-É a [chave](../conceitos.md#campo-e-chave) do campo: o nome com que o valor aparece em `fields` e nos erros de validação.
+É o nome do [campo](../conceitos.md#campo), com que o valor aparece em `fields` e nos erros de validação.
 
-Use uma chave que a lib ainda não tenha. Se ela já existir, o valor do seu campo substitui o da lib em `fields` sempre que vier preenchido. Quando ele vier vazio, fica o valor da lib.
+Use um nome que a lib ainda não tenha. Se ele já existir, o valor do seu campo substitui o da lib em `fields` sempre que vier preenchido. Quando ele vier vazio, fica o valor da lib.
 
 ### `range`
 

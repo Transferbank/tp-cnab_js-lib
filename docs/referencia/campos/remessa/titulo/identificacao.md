@@ -4,7 +4,7 @@ Os três campos que identificam o boleto: o nosso número, o seu número e o uso
 
 ## Campos
 
-| Chave            | Tipo     | Leitura                             | O que traz                                                    | Validação |
+| Campo            | Tipo     | Leitura                             | O que traz                                                    | Validação |
 | ---------------- | -------- | ----------------------------------- | ------------------------------------------------------------- | --------- |
 | `nosso_numero`   | `string` | padrão                              | número do boleto no banco                                     | nenhuma   |
 | `seu_numero`     | `string` | extra: `CNAB_SEU_NUMERO_FIELDS`     | número do documento cobrado, como uma nota fiscal             | nenhuma   |

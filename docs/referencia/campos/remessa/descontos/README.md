@@ -10,7 +10,7 @@ A lib entrega os descontos como estão no arquivo. Quem usa a lib decide como ap
 
 ## Campos
 
-| Desconto | Chaves                                                               | Leitura                              |
+| Desconto | Campos                                                               | Leitura                              |
 | -------- | -------------------------------------------------------------------- | ------------------------------------ |
 | 1        | `codigo_de_desconto_1`, `data_de_desconto_1` e `valor_de_desconto_1` | padrão                               |
 | 2        | `codigo_de_desconto_2`, `data_de_desconto_2` e `valor_de_desconto_2` | extra: `CNAB_DESCONTOS_2_E_3_FIELDS` |

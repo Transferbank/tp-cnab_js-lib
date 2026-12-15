@@ -10,7 +10,7 @@ Os campos estão divididos em três páginas:
 
 Todos os campos do título:
 
-| Chave                | Tipo     | Leitura | Página                                      |
+| Campo                | Tipo     | Leitura | Página                                      |
 | -------------------- | -------- | ------- | ------------------------------------------- |
 | `data_de_vencimento` | `Date`   | padrão  | [Vencimento e valor](vencimento-e-valor.md) |
 | `valor_do_titulo`    | `number` | padrão  | [Vencimento e valor](vencimento-e-valor.md) |

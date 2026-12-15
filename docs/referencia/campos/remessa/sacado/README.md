@@ -9,7 +9,7 @@ Os dados de quem paga o boleto, o [sacado](../../../../conceitos.md#sacado), div
 
 Todos os campos do sacado:
 
-| Chave                 | Tipo       | Leitura | Página                    |
+| Campo                 | Tipo       | Leitura | Página                    |
 | --------------------- | ---------- | ------- | ------------------------- |
 | `nome_do_sacado`      | `string`   | padrão  | [Nome](nome.md)           |
 | `documento_do_sacado` | `string`   | padrão  | [Documento](documento.md) |

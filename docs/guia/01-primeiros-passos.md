@@ -91,10 +91,10 @@ for (const boleto of cnab.boletos) {
 
 `read()` valida o arquivo antes de ler e lança `CnabInvalidFileException` no primeiro erro que encontrar. Para ver todos os erros do arquivo, chame `validate(true)` antes de ler.
 
-Cada boleto traz em `fields` os valores dos campos, pela [chave](../conceitos.md#campo-e-chave) de cada campo. Os valores já vêm convertidos em texto (`string`), número (`number`) ou data (`Date`). O valor do título vem em reais, com centavos. Um campo vazio no arquivo, ou, em alguns campos, preenchido só com zeros, não aparece em `fields`.
+Cada boleto traz em `fields` os valores dos [campos](../conceitos.md#campo), pelo nome de cada um. Os valores já vêm convertidos em texto (`string`), número (`number`) ou data (`Date`). O valor do título vem em reais, com centavos. Um campo vazio no arquivo, ou, em alguns campos, preenchido só com zeros, não aparece em `fields`.
 
 Para ir além:
 
 - como cada boleto é montado e como os valores chegam: guia [Lendo arquivos](03-lendo-arquivos.md);
-- as chaves e as regras de cada campo: [referência dos campos](../referencia/campos/README.md);
+- todos os campos e as regras de cada um: [referência dos campos](../referencia/campos/README.md);
 - campos além dos [lidos por padrão](../conceitos.md#campo-lido-por-padrão-e-campo-extra): guia [Campos extras](04-campos-extras.md).

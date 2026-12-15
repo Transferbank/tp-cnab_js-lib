@@ -4,7 +4,7 @@ O endereço do [sacado](../../../../conceitos.md#sacado): rua e número, bairro,
 
 ## Campos
 
-| Chave                | Tipo     | O que traz                 | Validação            |
+| Campo                | Tipo     | O que traz                 | Validação            |
 | -------------------- | -------- | -------------------------- | -------------------- |
 | `endereco_do_sacado` | `string` | rua, número e complemento  | não pode vir vazio   |
 | `bairro_do_sacado`   | `string` | bairro                     | não pode vir vazio   |

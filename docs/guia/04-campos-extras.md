@@ -32,7 +32,7 @@ A mesma lista serve para qualquer arquivo. Cada uma traz os campos de todos os b
 
 ## Campos disponíveis
 
-| Lista                         | Chave                                                                       | O que traz                                                                                  | Tipo       |
+| Lista                         | Campo                                                                       | O que traz                                                                                  | Tipo       |
 | ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------- |
 | `CNAB_EMAIL_FIELDS`           | [`emails_do_sacado`](../referencia/campos/remessa/sacado/contato.md)        | e-mails do sacado                                                                           | `string[]` |
 | `CNAB_TELEFONE_FIELDS`        | [`ddd_do_sacado`](../referencia/campos/remessa/sacado/contato.md)           | DDD do celular do sacado                                                                    | `string`   |
@@ -52,7 +52,7 @@ A mesma lista serve para qualquer arquivo. Cada uma traz os campos de todos os b
 
 Para ler o seu número e o uso da empresa de uma vez, use `CNAB_IDENTIFICATION_FIELDS`, que junta as duas listas.
 
-Nem todo banco e formato tem todos esses dados. O link de cada chave leva à página do campo na referência, que diz quais têm.
+Nem todo banco e formato tem todos esses dados. O link de cada campo leva à página dele na referência, que diz quais têm.
 
 ## Validando com campos extras
 

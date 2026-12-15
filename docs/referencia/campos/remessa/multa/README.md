@@ -10,7 +10,7 @@ A multa vem em até três campos, cada um com uma página:
 
 ## Campos
 
-| Chave             | Tipo     | Leitura                            | Página              |
+| Campo             | Tipo     | Leitura                            | Página              |
 | ----------------- | -------- | ---------------------------------- | ------------------- |
 | `codigo_de_multa` | `string` | padrão                             | [Código](codigo.md) |
 | `multa`           | `number` | padrão                             | [Valor](valor.md)   |

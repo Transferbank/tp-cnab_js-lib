@@ -4,7 +4,7 @@ O e-mail e o telefone celular do [sacado](../../../../conceitos.md#sacado). São
 
 ## Campos
 
-| Chave               | Tipo       | Lista                  | O que traz                  | Validação                            |
+| Campo               | Tipo       | Lista                  | O que traz                  | Validação                            |
 | ------------------- | ---------- | ---------------------- | --------------------------- | ------------------------------------ |
 | `emails_do_sacado`  | `string[]` | `CNAB_EMAIL_FIELDS`    | e-mails do sacado           | cada e-mail com `@` e sem espaços    |
 | `ddd_do_sacado`     | `string`   | `CNAB_TELEFONE_FIELDS` | DDD do celular              | exatamente 2 dígitos                 |

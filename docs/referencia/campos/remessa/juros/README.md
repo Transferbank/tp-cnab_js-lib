@@ -10,7 +10,7 @@ Os juros vêm em até três campos, cada um com uma página:
 
 ## Campos
 
-| Chave             | Tipo     | Leitura                            | Página              |
+| Campo             | Tipo     | Leitura                            | Página              |
 | ----------------- | -------- | ---------------------------------- | ------------------- |
 | `codigo_de_juros` | `string` | padrão                             | [Código](codigo.md) |
 | `juros`           | `number` | padrão                             | [Valor](valor.md)   |

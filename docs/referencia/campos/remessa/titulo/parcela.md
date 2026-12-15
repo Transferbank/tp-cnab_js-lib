@@ -4,7 +4,7 @@ O número da parcela e o total de parcelas do boleto. São [campos extras](../..
 
 ## Campos
 
-| Chave               | Tipo     | O que traz        |
+| Campo               | Tipo     | O que traz        |
 | ------------------- | -------- | ----------------- |
 | `parcela`           | `number` | número da parcela |
 | `total_de_parcelas` | `number` | total de parcelas |

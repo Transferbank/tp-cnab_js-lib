@@ -48,9 +48,9 @@ No Banco do Brasil CNAB 400, por exemplo, `01` registra o boleto e `31` concede 
 
 No CNAB 240, o mesmo papel é do código de movimento da remessa. Os códigos mudam de banco para banco, e a lista de cada um está no manual.
 
-## Campo e chave
+## Campo
 
-Um **campo** é um dado do boleto, como o valor do título ou o nome do sacado. Cada layout define o lugar dele na linha. A **chave** é o nome do campo na lib, como `valor_do_titulo`. É por ela que o valor aparece em `fields` e que os erros de validação apontam o campo.
+Um **campo** é um dado do boleto, como o valor do título ou o nome do sacado. Cada um tem um nome na lib, como `valor_do_titulo`, e é com ele que o valor aparece em `fields` e nos erros de validação.
 
 ## Código e significado
 

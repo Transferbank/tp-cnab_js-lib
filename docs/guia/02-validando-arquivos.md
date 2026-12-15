@@ -44,7 +44,7 @@ Um erro de campo diz que um campo da linha tem um valor inválido. Além do que 
 
 | Propriedade  | O que é                                               | Exemplo            |
 | ------------ | ----------------------------------------------------- | ------------------ |
-| `fieldKey`   | a [chave](../conceitos.md#campo-e-chave) do campo     | `'nome_do_sacado'` |
+| `fieldKey`   | o nome do [campo](../conceitos.md#campo)     | `'nome_do_sacado'` |
 | `fieldLabel` | o nome do campo para mostrar a uma pessoa             | `'Nome do sacado'` |
 | `range`      | as posições do campo na linha, contadas a partir de 1 | `[34, 73]`         |
 

@@ -23,7 +23,7 @@ console.log(cnab.boletos[0].fields)
 }
 ```
 
-Cada chave é um campo do boleto, e o valor já vem convertido: texto, número ou data. As seções abaixo explicam cada tipo e quando uma chave não aparece.
+Cada item de `fields` é um [campo](../conceitos.md#campo) do boleto, e o valor já vem convertido: texto, número ou data. As seções abaixo explicam cada tipo e quando um campo não aparece.
 
 ## Como um boleto é montado
 
@@ -84,7 +84,7 @@ Uma data impossível, como 31/02, nunca vira outra data. Conforme o campo e o ba
 
 ## Quando um campo não aparece em `fields`
 
-Uma chave fora de `fields` não quer dizer zero. Quer dizer que o valor não veio ou não se aplica ao boleto. Isso acontece quando:
+Um campo fora de `fields` não quer dizer zero. Quer dizer que o valor não veio ou não se aplica ao boleto. Isso acontece quando:
 
 - o campo veio [vazio](../conceitos.md#preenchimento-e-campo-vazio) no arquivo;
 - o campo veio só com zeros, nas datas e nos valores de juros, multa e descontos;
@@ -111,7 +111,7 @@ const tipoDeJuros = getTipoDeJuros(cnabFile.bank, cnabFile.format, codigoDeJuros
 | Bradesco 240     | `'2'`             | `CnabTipoDeJuros.TAXA_MENSAL`    |
 | Itaú 240         | não aparece       | `CnabTipoDeJuros.VALOR_POR_DIA`  |
 
-O layout do Itaú não tem código de juros, e os juros são sempre um valor por dia. Por isso o exemplo passa `null` quando a chave não aparece: a função devolve o tipo fixo do layout.
+O layout do Itaú não tem código de juros, e os juros são sempre um valor por dia. Por isso o exemplo passa `null` quando o campo não aparece: a função devolve o tipo fixo do layout.
 
 As regras de cada campo estão na referência:
 

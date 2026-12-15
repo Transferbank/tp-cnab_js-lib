@@ -4,7 +4,7 @@ A [espécie do título](../../../../conceitos.md#espécie-do-título) diz o que 
 
 ## Campo
 
-| Chave               | Tipo     | Leitura | Página              |
+| Campo               | Tipo     | Leitura | Página              |
 | ------------------- | -------- | ------- | ------------------- |
 | `especie_do_titulo` | `string` | padrão  | [Código](codigo.md) |
 
