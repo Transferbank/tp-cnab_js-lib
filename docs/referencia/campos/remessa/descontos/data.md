@@ -28,7 +28,7 @@ A lib não exige a data nem a preenche: com a data vazia, o campo não aparece e
 
 A data limite do primeiro desconto. É lida por padrão.
 
-No Banco do Brasil CNAB 400, o campo da data pode trazer `777777`, que não é uma data: quer dizer que o desconto é por dia de antecipação. Veja [Desconto por dia no Banco do Brasil 400 e no Itaú 400](codigo.md#desconto-por-dia-no-banco-do-brasil-400-e-no-itaú-400).
+No Banco do Brasil CNAB 400, a data não aparece em `fields` quando o desconto é por dia de antecipação. Veja [Desconto por dia no Banco do Brasil 400 e no Itaú 400](codigo.md#desconto-por-dia-no-banco-do-brasil-400-e-no-itaú-400).
 
 ## `data_de_desconto_2`
 
