@@ -10,7 +10,9 @@ Mudanças da `@fx55/cnab-lib-ts` por versão. As versões seguem o [versionament
 
 - os juros, a multa ou o primeiro desconto trazem um código, valor ou data inválidos;
 - a espécie do título está em branco ou não existe na tabela do banco;
-- no CNAB 240, falta o cabeçalho ou o fechamento do arquivo (erro `CnabInvalidRecordTypeError`).
+- no CNAB 240, falta o cabeçalho ou o fechamento do arquivo (erro `CnabInvalidRecordTypeError`), ou o cabeçalho do primeiro lote tem o tamanho errado.
+
+Campos próprios não leem mais as linhas de cabeçalho e fechamento do arquivo nem, no CNAB 240, as do lote.
 
 ### Adicionado
 
