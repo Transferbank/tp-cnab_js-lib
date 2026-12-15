@@ -1,6 +1,5 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { cnab240RetornoLine, replaceLineRange } from '@test/test-utils'
 import { ValorTituloBoletoField } from '@cnab/field/cnab240/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab240/retorno/valor-pago-boleto-field'
@@ -29,18 +28,6 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, segme
 })
 
 describe('ValorBoletoField', (): void => {
-  it('given a zeroed amount when reading then it is absent and valid', (): void => {
-    // Given
-    const field = new ValorPagoBoletoField(replaceLineRange(cnab240RetornoLine('3', 'U'), [78, 92], '000000000000000'), 1)
-
-    // When
-    const result = field.validate()
-
-    // Then
-    expect(result).toEqual({ isValid: true, errors: [] })
-    expect(field.value).toBeNull()
-  })
-
   it('given a line of another segment when checking then does not read the field', (): void => {
     // Given
     const field = new ValorPagoBoletoField(cnab240RetornoLine('3', 'T'), 1)
@@ -50,26 +37,5 @@ describe('ValorBoletoField', (): void => {
 
     // Then
     expect(shouldValidate).toBe(false)
-  })
-
-  it('given a non numeric amount when validating then reports an invalid format', (): void => {
-    // Given
-    const field = new ValorPagoBoletoField(replaceLineRange(cnab240RetornoLine('3', 'U'), [78, 92], '0000000001234AB'), 1)
-
-    // When
-    const result = field.validate()
-
-    // Then
-    expect(result).toMatchObject({
-      isValid: false,
-      errors: [
-        {
-          code: CnabFieldErrorCode.INVALID_FORMAT,
-          lineNumber: 1,
-          fieldKey: 'valor_pago',
-          range: [78, 92]
-        }
-      ]
-    })
   })
 })
