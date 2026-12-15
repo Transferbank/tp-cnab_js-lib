@@ -3,6 +3,13 @@ export enum CnabValidationErrorType {
   FIELD = 'field'
 }
 
+export enum CnabFieldErrorCode {
+  OTHER = 'other',
+  INVALID_FORMAT = 'invalid_format',
+  DESCONTO_CODE_MISMATCH = 'desconto_code_mismatch',
+  MISSING_PREVIOUS_DESCONTO = 'missing_previous_desconto'
+}
+
 export abstract class CnabValidationError {
   readonly lineNumber: number
 
@@ -117,12 +124,14 @@ export class CnabFieldMinLengthError extends CnabFieldValidationError {
 
 export class CnabGenericFieldError extends CnabFieldValidationError {
   readonly customMessage: string
+  readonly code: CnabFieldErrorCode
 
   constructor(params: {
     message: string
     lineNumber: number
     fieldKey: string
     range: [number, number]
+    code?: CnabFieldErrorCode
   }) {
     super({
       lineNumber: params.lineNumber,
@@ -130,6 +139,7 @@ export class CnabGenericFieldError extends CnabFieldValidationError {
       range: params.range
     })
     this.customMessage = params.message
+    this.code = params.code ?? CnabFieldErrorCode.OTHER
   }
 
   get message(): string {

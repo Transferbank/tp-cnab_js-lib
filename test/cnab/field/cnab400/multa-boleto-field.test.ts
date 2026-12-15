@@ -1,7 +1,7 @@
 import * as path from 'path'
 import { describe, it, expect } from '@jest/globals'
 import { readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { MultaBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/multa-boleto-field'
 
 describe('MultaBoletoField', (): void => {
@@ -20,15 +20,15 @@ describe('MultaBoletoField', (): void => {
     const result = field.validate()
 
     // Then
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       isValid: false,
       errors: [
-        new CnabGenericFieldError({
-          message: `Campo multa com formato inválido: ${invalidValue}`,
+        {
+          code: CnabFieldErrorCode.INVALID_FORMAT,
           lineNumber: 5,
           fieldKey: 'multa',
           range
-        })
+        }
       ]
     })
   })

@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
+import { CnabFile } from '@cnab/type/cnab-file'
 
 export type FieldTestCase = [
   string,
@@ -67,4 +68,10 @@ export function createFieldsFromLines<T extends CnabField<unknown>>(
 
 export function getFieldRange(FieldClass: CnabFieldConstructor): [number, number] {
   return new FieldClass(''.padEnd(400, ' '), 1).range
+}
+
+export function openExample(examplePath: string): CnabFile {
+  const fullPath = path.join(resPath(), examplePath)
+  const rawLines = readExampleLines(fullPath)
+  return CnabFile.fromLines(rawLines)
 }

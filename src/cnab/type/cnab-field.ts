@@ -3,6 +3,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import {
+  CnabFieldErrorCode,
   CnabFieldParseError,
   CnabGenericFieldError
 } from '@cnab/type/cnab-validation-error'
@@ -50,7 +51,7 @@ export abstract class CnabField<T> {
   }
 
   protected extractRawValue(): string {
-    return this.extractRangeFromLine(this.range[0] - 1, this.range[1])
+    return this.extractRange(this.range)
   }
 
   protected extractRangeFromLine(start: number, end: number): string {
@@ -58,6 +59,10 @@ export abstract class CnabField<T> {
       throw new RangeError(`extractRangeFromLine: intervalo invalido (start=${start}, end=${end})`)
     }
     return this.rawLine.substring(start, end).trim()
+  }
+
+  protected extractRange(range: [number, number]): string {
+    return this.extractRangeFromLine(range[0] - 1, range[1])
   }
 
   validate(): CnabValidationResult {
@@ -75,7 +80,8 @@ export abstract class CnabField<T> {
               message: `Campo ${this.fieldKey} com formato inválido: ${error.rawValue}`,
               lineNumber: this.lineNumber,
               fieldKey: this.fieldKey,
-              range: this.range
+              range: this.range,
+              code: CnabFieldErrorCode.INVALID_FORMAT
             })
           ]
         }
