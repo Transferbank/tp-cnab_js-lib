@@ -4,7 +4,7 @@
 
 Arquivo de **remessa** é o que a empresa que emite os boletos envia ao banco: os boletos a registrar e as instruções sobre eles, como conceder um desconto ou mudar o vencimento. Arquivo de **retorno** é o que o banco devolve depois: o que aconteceu com cada boleto, como registro aceito ou recusado, pagamento e baixa.
 
-Por enquanto, a lib lê e valida arquivos de remessa. A leitura do retorno está em desenvolvimento.
+A lib descobre sozinha qual dos dois abriu e diz em `fileType`. Por enquanto, ela só lê e valida arquivos de remessa. A leitura do retorno está em desenvolvimento.
 
 ## Formato e layout
 

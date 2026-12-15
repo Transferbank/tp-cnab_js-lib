@@ -93,11 +93,12 @@ Problemas que impedem o processamento do arquivo lançam exceções. Todas esten
 | ------------------------------------- | ----------------------------------------------------- |
 | `CnabMinimumLinesNotReachedException` | o arquivo tem menos de 3 linhas                       |
 | `CnabFormatNotRecognizedException`    | a primeira linha não tem 240 nem 400 caracteres       |
+| `CnabFileTypeNotRecognizedException`  | o cabeçalho não diz se é remessa ou retorno           |
 | `CnabBankCodeNotFoundException`       | o código do banco no cabeçalho não é reconhecido      |
-| `CnabBankSchemaNotFoundException`     | a lib ainda não lê aquele formato para aquele banco   |
+| `CnabBankSchemaNotFoundException`     | a lib ainda não lê aquele banco, formato ou tipo      |
 | `CnabInvalidFileException`            | `read()` encontrou um erro de validação               |
 
-As quatro primeiras são lançadas na abertura do arquivo. A última é lançada por `read()` e traz em `errors` só o primeiro erro encontrado.
+As cinco primeiras são lançadas na abertura do arquivo. A última é lançada por `read()` e traz em `errors` só o primeiro erro encontrado.
 
 ```ts
 import { CnabException, CnabInvalidFileException, openCnabFile } from '@fx55/cnab-lib-ts'
