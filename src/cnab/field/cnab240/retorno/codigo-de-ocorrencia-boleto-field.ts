@@ -1,7 +1,7 @@
 import { CnabField } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
+import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { Cnab240LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { isDigitsOnly } from '@cnab/utils/document-parser'
 
@@ -25,7 +25,8 @@ export class CodigoDeOcorrenciaBoletoField extends CnabField<string> {
           message: 'Campo código de ocorrência inválido: deve conter 2 dígitos numéricos',
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
-          range: this.range
+          range: this.range,
+          code: CnabFieldErrorCode.INVALID_FORMAT
         })
       )
     }

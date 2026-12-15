@@ -48,7 +48,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
       isValid: false,
       errors: [
         {
-          code: CnabFieldErrorCode.OTHER,
+          code: CnabFieldErrorCode.INVALID_FORMAT,
           lineNumber: 1,
           fieldKey: 'codigo_de_ocorrencia',
           range
