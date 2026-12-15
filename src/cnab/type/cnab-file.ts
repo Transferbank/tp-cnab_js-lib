@@ -22,6 +22,12 @@ const CNAB_SCHEMAS: Record<CnabFileType, Record<CnabBank, Record<CnabFormat, Cna
 }
 
 export class CnabFile {
+  private static readonly FILE_TYPE_POSITION = { [CnabFormat.CNAB240]: 143, [CnabFormat.CNAB400]: 2 }
+  private static readonly FILE_TYPE_BY_CODE: Record<string, CnabFileType> = {
+    '1': CnabFileType.REMESSA,
+    '2': CnabFileType.RETORNO
+  }
+
   public rawLines!: string[]
   public format!: CnabFormat
   public fileType!: CnabFileType
@@ -62,10 +68,10 @@ export class CnabFile {
   }
 
   private static detectFileType(header: string, cnabFormat: CnabFormat): CnabFileType {
-    const code = cnabFormat === CnabFormat.CNAB240 ? header.substring(142, 143) : header.substring(1, 2)
-    if (code === '1') return CnabFileType.REMESSA
-    if (code === '2') return CnabFileType.RETORNO
-    throw new CnabFileTypeNotRecognizedException(code, cnabFormat)
+    const code = header[CnabFile.FILE_TYPE_POSITION[cnabFormat] - 1]
+    const fileType = CnabFile.FILE_TYPE_BY_CODE[code]
+    if (fileType == null) throw new CnabFileTypeNotRecognizedException(code, cnabFormat)
+    return fileType
   }
 
   private static detectBank(header: string, cnabFormat: CnabFormat): CnabBank {
