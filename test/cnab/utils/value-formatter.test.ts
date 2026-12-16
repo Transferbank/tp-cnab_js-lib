@@ -49,6 +49,7 @@ describe('formatImpliedDecimal', (): void => {
   it.each([
     ['with cents', 102.5, '0000000010250'],
     ['with floating point noise', 0.1 + 0.2, '0000000000030'],
+    ['calculated from other amounts', 7.01 + 2.17 - 8.96, '0000000000022'],
     ['that fills the field', 12345678901.23, '1234567890123']
   ])('given an amount %s when formatting then keeps the cents', (_: string, value: number, expected: string): void => {
     // When
