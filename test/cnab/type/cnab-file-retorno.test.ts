@@ -5,17 +5,12 @@ import { CnabOcorrencia } from '@cnab/type/cnab-ocorrencia'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabField } from '@cnab/type/cnab-field'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
-import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { getOcorrencia } from '@cnab/bank/cnab-ocorrencia-tables'
 import { readExampleLines, resPath } from '@test/test-utils'
 
-class NomeDoBancoHeaderField extends CnabField<string> {
-  static readonly fieldType = CnabFieldType.HEADER
-  readonly fieldKey = 'nome_do_banco'
-  readonly range: [number, number] = [80, 94]
-
+abstract class AnyLineFieldStub extends CnabField<string> {
   shouldValidate(): boolean {
-    return Cnab400LineTypeChecker.isHeader(this.rawLine)
+    return true
   }
 
   protected performValidation(): CnabValidationResult {
@@ -27,22 +22,16 @@ class NomeDoBancoHeaderField extends CnabField<string> {
   }
 }
 
-class SequencialTrailerField extends CnabField<string> {
+class NomeDoBancoHeaderFieldStub extends AnyLineFieldStub {
+  static readonly fieldType = CnabFieldType.HEADER
+  readonly fieldKey = 'nome_do_banco'
+  readonly range: [number, number] = [80, 94]
+}
+
+class SequencialTrailerFieldStub extends AnyLineFieldStub {
   static readonly fieldType = CnabFieldType.TRAILER
   readonly fieldKey = 'sequencial_do_trailer'
   readonly range: [number, number] = [395, 400]
-
-  shouldValidate(): boolean {
-    return Cnab400LineTypeChecker.isTrailer(this.rawLine)
-  }
-
-  protected performValidation(): CnabValidationResult {
-    return { isValid: true, errors: [] }
-  }
-
-  protected parseValue(rawValue: string): string {
-    return rawValue
-  }
 }
 
 describe('cnab-file retorno', (): void => {
@@ -114,7 +103,7 @@ describe('cnab-file retorno', (): void => {
     const withoutExtras = cnabFile.read()
 
     // When
-    const cnab = cnabFile.read([NomeDoBancoHeaderField, SequencialTrailerField])
+    const cnab = cnabFile.read([NomeDoBancoHeaderFieldStub, SequencialTrailerFieldStub])
 
     // Then
     expect(cnab.header.fields).toEqual({ nome_do_banco: 'BRADESCO' })
