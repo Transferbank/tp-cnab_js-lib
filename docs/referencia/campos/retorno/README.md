@@ -2,7 +2,7 @@
 
 O [arquivo de retorno](../../../conceitos.md#remessa-e-retorno) diz o que aconteceu com cada boleto depois que o banco recebeu a remessa.
 
-> **Em desenvolvimento:** por enquanto, a lib lê só o `codigo_de_ocorrencia`. Os outros campos desta página ainda não aparecem em `fields`.
+> **Em desenvolvimento:** por enquanto, a lib lê o `codigo_de_ocorrencia` em todos os bancos e o `valor_pago` só no Banco do Brasil. Os outros campos desta página ainda não aparecem em `fields`.
 
 Os campos estão agrupados pelo que respondem:
 
