@@ -2,7 +2,7 @@
 
 O [arquivo de retorno](../../../conceitos.md#remessa-e-retorno) diz o que aconteceu com cada boleto depois que o banco recebeu a remessa.
 
-> **Em desenvolvimento:** a lib ainda não lê o retorno de nenhum banco. Esta página mostra os campos que ele vai trazer, nos dois formatos.
+> **Em desenvolvimento:** por enquanto, a lib lê só o `codigo_de_ocorrencia`, e só no retorno do Banco do Brasil, CNAB 240 e CNAB 400. Os outros campos desta página ainda não aparecem em `fields`.
 
 Os campos estão agrupados pelo que respondem:
 
