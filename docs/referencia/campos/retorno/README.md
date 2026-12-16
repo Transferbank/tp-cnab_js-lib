@@ -22,7 +22,7 @@ Os campos estão agrupados pelo que respondem:
 | `seu_numero`                                   | `string` | identificação | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
 | `uso_da_empresa`                               | `string` | identificação | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
 | `valor_do_titulo`                              | `number` | pagamento     | o valor do boleto                                                                                           |
-| `valor_pago`                                   | `number` | pagamento     | o valor recebido                                                                                            |
+| [`valor_pago`](pagamento/valor-pago.md)        | `number` | pagamento     | o valor recebido                                                                                            |
 
 Só `codigo_de_ocorrencia` é [obrigatório](../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os outros dependem do que aconteceu: um boleto que só foi registrado, por exemplo, não tem valor pago.
 
