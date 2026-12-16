@@ -27,6 +27,7 @@ A abertura do arquivo lança `CnabFileTypeNotRecognizedException` quando o cabe�
 - Primeiro desconto: `valor_de_desconto_1`, `data_de_desconto_1` e `codigo_de_desconto_1`, traduzido por `getTipoDeDesconto`. O segundo e o terceiro são campos extras, em `CNAB_DESCONTOS_2_E_3_FIELDS`.
 - `code` em `CnabGenericFieldError` (`CnabFieldErrorCode`), para identificar o motivo sem depender da mensagem.
 - `header` e `trailer` no resultado de `read()`, com os campos próprios do cabeçalho e do fechamento do arquivo.
+- Escrita do arquivo de retorno CNAB 400 de todos os bancos, com `CnabWriter.write`.
 - `validateInGroup`, `readInGroup` e `readFieldInGroup`, para campos próprios que dependem de outras linhas do boleto.
 
 ### Corrigido
