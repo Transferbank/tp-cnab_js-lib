@@ -12,6 +12,8 @@ import * as RetornoFields240 from '@cnab/field/cnab240/retorno/fields'
 import * as RetornoFields400 from '@cnab/field/cnab400/retorno/fields'
 
 import * as BancoDoBrasilRetornoFields400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/retorno/fields'
+import * as ItauRetornoFields400 from '@cnab/bank/itau/cnab/cnab400/field/retorno/fields'
+import * as SicoobRetornoFields240 from '@cnab/bank/sicoob/cnab/cnab240/field/retorno/fields'
 
 function registerCnabSchemas(): CnabSchema[] {
   return [
@@ -33,7 +35,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields240.CodigoDeOcorrenciaBoletoField
+          RetornoFields240.CodigoDeOcorrenciaBoletoField,
+          RetornoFields240.ValorPagoBoletoField
         ],
       },
     }),
@@ -54,7 +57,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          RetornoFields400.ValorPagoBoletoField
         ],
       },
     }),
@@ -76,7 +80,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields240.CodigoDeOcorrenciaBoletoField
+          RetornoFields240.CodigoDeOcorrenciaBoletoField,
+          RetornoFields240.ValorPagoBoletoField
         ],
       },
     }),
@@ -97,7 +102,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          RetornoFields400.ValorPagoBoletoField
         ],
       },
     }),
@@ -140,7 +146,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          ItauRetornoFields400.ValorPagoBoletoField
         ],
       },
     }),
@@ -162,7 +169,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields240.CodigoDeOcorrenciaBoletoField
+          RetornoFields240.CodigoDeOcorrenciaBoletoField,
+          RetornoFields240.ValorPagoBoletoField
         ],
       },
     }),
@@ -183,7 +191,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          RetornoFields400.ValorPagoBoletoField
         ],
       },
     }),
@@ -205,7 +214,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields240.CodigoDeOcorrenciaBoletoField
+          RetornoFields240.CodigoDeOcorrenciaBoletoField,
+          RetornoFields240.ValorPagoBoletoField
         ],
       },
     }),
@@ -226,7 +236,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          RetornoFields400.ValorPagoBoletoField
         ],
       },
     }),
@@ -248,7 +259,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields240.CodigoDeOcorrenciaBoletoField
+          RetornoFields240.CodigoDeOcorrenciaBoletoField,
+          SicoobRetornoFields240.ValorPagoBoletoField
         ],
       },
     }),
@@ -269,7 +281,8 @@ function registerCnabSchemas(): CnabSchema[] {
       boleto: {
         fieldType: CnabFieldType.BOLETO,
         fields: [
-          RetornoFields400.CodigoDeOcorrenciaBoletoField
+          RetornoFields400.CodigoDeOcorrenciaBoletoField,
+          RetornoFields400.ValorPagoBoletoField
         ],
       },
     }),

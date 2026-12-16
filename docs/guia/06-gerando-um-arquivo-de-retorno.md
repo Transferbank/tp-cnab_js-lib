@@ -51,8 +51,9 @@ A lib confere o arquivo pronto com as mesmas regras da leitura e nunca ajusta um
 
 Em `CnabInvalidFileException`, `errors` traz o primeiro problema, com o campo, a linha e o motivo, em `code`:
 
-| `CnabFieldErrorCode`  | O que aconteceu                                                               |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `FIELD_NOT_IN_LAYOUT` | o banco não tem aquele campo, ou a lib ainda não o lê                         |
-| `VALUE_NOT_WRITABLE`  | o valor é de outro tipo, não cabe no campo, é negativo ou tem mais de 2 casas |
-| `INVALID_FORMAT`      | o código de ocorrência está vazio ou tem caracteres inválidos                 |
+| `CnabFieldErrorCode`     | O que aconteceu                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `FIELD_NOT_IN_LAYOUT`    | o banco não tem aquele campo, ou a lib ainda não o lê                               |
+| `VALUE_NOT_WRITABLE`     | o valor é de outro tipo, não cabe no campo, é negativo ou tem mais de 2 casas       |
+| `WRITTEN_VALUE_MISMATCH` | a lib não leria de volta o valor informado, como um `valor_pago` numa baixa do Itaú |
+| `INVALID_FORMAT`         | o código de ocorrência está vazio ou tem caracteres inválidos                       |

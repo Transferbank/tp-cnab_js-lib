@@ -16,12 +16,12 @@ function cnabStub(...boletos: Array<Record<string, unknown>>): Cnab {
 describe('CnabWriter', (): void => {
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
     [CnabBank.BANCODOBRASIL, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }],
-    [CnabBank.BRADESCO, { codigo_de_ocorrencia: '06' }],
-    [CnabBank.CAIXA, { codigo_de_ocorrencia: '21' }],
-    [CnabBank.ITAU, { codigo_de_ocorrencia: '06' }],
-    [CnabBank.SANTANDER, { codigo_de_ocorrencia: '06' }],
-    [CnabBank.SICOOB, { codigo_de_ocorrencia: '06' }],
-    [CnabBank.SICREDI, { codigo_de_ocorrencia: '06' }]
+    [CnabBank.BRADESCO, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }],
+    [CnabBank.CAIXA, { codigo_de_ocorrencia: '21', valor_pago: 102.5 }],
+    [CnabBank.ITAU, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }],
+    [CnabBank.SANTANDER, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }],
+    [CnabBank.SICOOB, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }],
+    [CnabBank.SICREDI, { codigo_de_ocorrencia: '06', valor_pago: 102.5 }]
   ]
 
   it.each(everyFieldByBank)('given boletos of %s with every field of the layout when writing then the file is read back with the same boletos', (bank: CnabBank, fields: Record<string, unknown>): void => {
@@ -59,6 +59,19 @@ describe('CnabWriter', (): void => {
     // Then
     expect(write).toThrow(expect.objectContaining({
       errors: [expect.objectContaining({ code, fieldKey, lineNumber: 2 })]
+    }))
+  })
+
+  it('given a valor pago in an Itaú baixa, which the reader ignores, when writing then refuses it', (): void => {
+    // Given
+    const cnab = cnabStub({ codigo_de_ocorrencia: '09', valor_pago: 102.5 })
+
+    // When
+    const write = (): string[] => CnabWriter.write(cnab, CnabBank.ITAU, CnabFormat.CNAB400, CnabFileType.RETORNO)
+
+    // Then
+    expect(write).toThrow(expect.objectContaining({
+      errors: [expect.objectContaining({ code: CnabFieldErrorCode.WRITTEN_VALUE_MISMATCH, fieldKey: 'valor_pago', lineNumber: 1 })]
     }))
   })
 
