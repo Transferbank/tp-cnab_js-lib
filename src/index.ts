@@ -30,7 +30,8 @@ export {
   CnabBankCodeNotFoundException,
   CnabBankSchemaNotFoundException,
   CnabInvalidFileException,
-  CnabWriteNotSupportedException
+  CnabWriteNotSupportedException,
+  CnabFieldWriteNotImplementedException
 } from '@cnab/exception/cnab-exception'
 export {
   CnabValidationError,
