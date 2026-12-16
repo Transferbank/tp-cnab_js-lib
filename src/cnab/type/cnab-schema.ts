@@ -96,17 +96,16 @@ export class CnabSchema {
 
   extractCnab(rawLines: string[], extraFields?: CnabFieldClass[]): Cnab {
     const lastLine = rawLines.length - 1
-    const header = new CnabHeader({
-      fields: this.readFields(this.header, [{ lineNumber: 0, rawLine: rawLines[0] }], extraFields)
-    })
-    const trailer = new CnabTrailer({
-      fields: this.readFields(this.trailer, [{ lineNumber: lastLine, rawLine: rawLines[lastLine] }], extraFields)
-    })
+    const headerGroup = [{ lineNumber: 0, rawLine: rawLines[0] }]
+    const trailerGroup = [{ lineNumber: lastLine, rawLine: rawLines[lastLine] }]
+    const header = new CnabHeader({ fields: this.readFields(headerGroup, this.lineFields(this.header, extraFields)) })
+    const trailer = new CnabTrailer({ fields: this.readFields(trailerGroup, this.lineFields(this.trailer, extraFields)) })
     const cnab = new Cnab({ header, trailer })
 
+    const boletoFields = this.lineFields(this.boleto, extraFields)
     const boletoGroups = this.boleto.genLineGroups(rawLines.slice(1, -1), 1)
     for (const group of boletoGroups) {
-      const boleto = new CnabBoleto({ fields: this.readFields(this.boleto, group, extraFields) })
+      const boleto = new CnabBoleto({ fields: this.readFields(group, boletoFields) })
       if (hasFields(boleto)) {
         cnab.boletos.push(boleto)
       }
@@ -119,8 +118,11 @@ export class CnabSchema {
     return this.scopedExtraFields(extraFields).filter((field: CnabFieldClass) => field.fieldType == lineSchema.fieldType)
   }
 
-  private readFields(lineSchema: CnabLineSchema, group: CnabNumberedLine[], extraFields?: CnabFieldClass[]): Record<string, unknown> {
-    const fields = [...lineSchema.fields, ...this.lineExtraFields(lineSchema, extraFields)]
+  private lineFields(lineSchema: CnabLineSchema, extraFields?: CnabFieldClass[]): CnabFieldClass[] {
+    return [...lineSchema.fields, ...this.lineExtraFields(lineSchema, extraFields)]
+  }
+
+  private readFields(group: CnabNumberedLine[], fields: CnabFieldClass[]): Record<string, unknown> {
     const values: Record<string, unknown> = {}
 
     for (const { lineNumber, rawLine } of group) {
