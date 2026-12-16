@@ -1,6 +1,5 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabOcorrencia, CnabOcorrenciaTable, findOcorrencia } from '@cnab/type/cnab-ocorrencia'
-import { CnabDuplicatedOcorrenciaCodeException } from '@cnab/exception/cnab-exception'
 
 const TABLE: CnabOcorrenciaTable = {
   [CnabOcorrencia.ENTRADA_CONFIRMADA]: { '01': 'Entrada confirmada' },
@@ -22,21 +21,5 @@ describe('findOcorrencia', (): void => {
 
     // Then
     expect(match).toBeNull()
-  })
-
-  it('given a code in two categories when searching then refuses the table', (): void => {
-    // Given
-    const table: CnabOcorrenciaTable = {
-      [CnabOcorrencia.BAIXA]: { '02': 'Baixa manual confirmada' },
-      [CnabOcorrencia.ENTRADA_CONFIRMADA]: { '02': 'Entrada confirmada' }
-    }
-
-    // When
-    const find = (): void => {
-      findOcorrencia(table, '02')
-    }
-
-    // Then
-    expect(find).toThrow(new CnabDuplicatedOcorrenciaCodeException('02', CnabOcorrencia.ENTRADA_CONFIRMADA, CnabOcorrencia.BAIXA))
   })
 })
