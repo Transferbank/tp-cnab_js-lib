@@ -25,6 +25,8 @@ console.log(cnab.boletos[0].fields)
 
 Cada item de `fields` é um [campo](../conceitos.md#campo) do boleto, e o valor já vem convertido: texto, número ou data. As seções abaixo explicam cada tipo e quando um campo não aparece.
 
+O `Cnab` também traz `header` e `trailer`, com os dados do [cabeçalho e do fechamento](../conceitos.md#cabeçalho-e-fechamento) do arquivo. A lib não lê nenhum campo deles por padrão: eles só trazem os [campos que você escrever](05-escrevendo-campos.md#fieldtype).
+
 ## Como um boleto é montado
 
 Um [boleto](../conceitos.md#boleto) ocupa mais de uma linha do arquivo. A lib junta essas linhas e coloca os campos de todas elas no mesmo `fields`. Não é preciso saber em que linha cada campo estava: `nome_do_sacado` e `valor_do_titulo` vêm de linhas diferentes e ficam lado a lado.
