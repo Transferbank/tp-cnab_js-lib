@@ -375,7 +375,8 @@ describe('cnab-file', (): void => {
     'itau/cnab240/remessa/itau_cnab_240.txt',
     'santander/cnab240/remessa/santander_cnab_240.txt',
     'sicoob/cnab240/remessa/sicoob_cnab_240.txt',
-    'sicredi/cnab240/remessa/sicredi_cnab_240.txt'
+    'sicredi/cnab240/remessa/sicredi_cnab_240.txt',
+    'banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt'
   ]
 
   it.each(cnab240ExamplePaths)('given document file %s with a trailer that is not a file trailer when validating then rejects the trailer', (examplePath: string): void => {
