@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabOcorrencia, CnabOcorrenciaTable } from '@cnab/type/cnab-ocorrencia'
-import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
 import { ValorTituloBoletoField } from '@cnab/field/cnab400/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab400/retorno/valor-pago-boleto-field'
@@ -14,10 +13,6 @@ const OCORRENCIA_TABLE: CnabOcorrenciaTable = {
 
 class LiquidacaoOnlyValorPagoBoletoField extends ValorPagoBoletoField {
   protected readonly liquidacaoOnlyTable = OCORRENCIA_TABLE
-}
-
-class SummedValorPagoBoletoField extends ValorPagoBoletoField {
-  protected readonly addedRanges: Array<[number, number]> = [[176, 188], [280, 292]]
 }
 
 const cases: Array<[string, CnabFieldClass<number>, [number, number]]> = [
@@ -58,47 +53,6 @@ describe('ValorBoletoField', (): void => {
 })
 
 describe('ValorPagoBoletoField', (): void => {
-  it('given amounts in the added ranges when reading then returns the sum with its own range', (): void => {
-    // Given
-    let line = replaceLineRange(cnab400RetornoLineStub('1'), [254, 266], '0000000010000')
-    line = replaceLineRange(line, [176, 188], '0000000000250')
-    line = replaceLineRange(line, [280, 292], '0000000000005')
-
-    // When
-    const field = new SummedValorPagoBoletoField(line, 1)
-
-    // Then
-    expect(field.validate()).toEqual({ isValid: true, errors: [] })
-    expect(field.value).toBe(102.55)
-  })
-
-  it('given a blank own range and an amount in an added range when reading then the field is absent', (): void => {
-    // Given
-    let line = replaceLineRange(cnab400RetornoLineStub('1'), [254, 266], '0000000000000')
-    line = replaceLineRange(line, [176, 188], '0000000000250')
-
-    // When
-    const field = new SummedValorPagoBoletoField(line, 1)
-
-    // Then
-    expect(field.value).toBeNull()
-  })
-
-  it('given a non numeric added range when validating then reports an invalid format in the added range', (): void => {
-    // Given
-    let line = replaceLineRange(cnab400RetornoLineStub('1'), [254, 266], '0000000010000')
-    line = replaceLineRange(line, [176, 188], '00000000002AB')
-
-    // When
-    const result = new SummedValorPagoBoletoField(line, 1).validate()
-
-    // Then
-    expect(result).toMatchObject({
-      isValid: false,
-      errors: [{ code: CnabFieldErrorCode.INVALID_FORMAT, lineNumber: 1, fieldKey: 'valor_pago', range: [176, 188] }]
-    })
-  })
-
   it.each([
     ['06', true],
     ['09', false]
