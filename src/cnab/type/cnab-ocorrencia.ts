@@ -1,5 +1,3 @@
-import { CnabDuplicatedOcorrenciaCodeException } from '@cnab/exception/cnab-exception'
-
 export enum CnabOcorrencia {
   ENTRADA_CONFIRMADA = 'entrada_confirmada',
   ENTRADA_REJEITADA = 'entrada_rejeitada',
@@ -43,26 +41,10 @@ export interface CnabOcorrenciaMatch {
   description: string
 }
 
-const indexes = new WeakMap<CnabOcorrenciaTable, Map<string, CnabOcorrenciaMatch>>()
-
-function indexTable(table: CnabOcorrenciaTable): Map<string, CnabOcorrenciaMatch> {
-  const index = new Map<string, CnabOcorrenciaMatch>()
-  for (const ocorrencia of Object.values(CnabOcorrencia)) {
-    const codes = table[ocorrencia] ?? {}
-    for (const [code, description] of Object.entries(codes)) {
-      const existing = index.get(code)
-      if (existing != null) throw new CnabDuplicatedOcorrenciaCodeException(code, existing.ocorrencia, ocorrencia)
-      index.set(code, { ocorrencia, description })
-    }
-  }
-  return index
-}
-
 export function findOcorrencia(table: CnabOcorrenciaTable, code: string): CnabOcorrenciaMatch | null {
-  let index = indexes.get(table)
-  if (index == null) {
-    index = indexTable(table)
-    indexes.set(table, index)
+  for (const ocorrencia of Object.values(CnabOcorrencia)) {
+    const description = table[ocorrencia]?.[code]
+    if (description != null) return { ocorrencia, description }
   }
-  return index.get(code) ?? null
+  return null
 }
