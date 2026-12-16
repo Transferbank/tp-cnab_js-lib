@@ -51,3 +51,7 @@ export function formatDateDDMMAA(value: Date): string {
   const month = String(value.getMonth() + 1).padStart(2, '0')
   return `${day}${month}${String(year).slice(-2)}`
 }
+
+export function writeAtRange(line: string, range: [number, number], text: string): string {
+  return line.substring(0, range[0] - 1) + text + line.substring(range[1])
+}

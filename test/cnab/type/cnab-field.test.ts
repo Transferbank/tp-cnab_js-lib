@@ -2,6 +2,7 @@ import { describe, it, expect } from '@jest/globals'
 import { CnabField, optional } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
+import { CnabFieldWriteNotImplementedException } from '@cnab/exception/cnab-exception'
 import {
   CnabFieldErrorCode,
   CnabFieldInvalidNumberError,
@@ -67,5 +68,18 @@ describe('optional', (): void => {
         range: [1, 3]
       }]
     })
+  })
+})
+
+describe('write', (): void => {
+  it('given a field that only reads when writing then says that it cannot be written', (): void => {
+    // Given
+    const field = new FakeNumberField('   ', 0)
+
+    // When
+    const write = (): string => field.write('   ', 123)
+
+    // Then
+    expect(write).toThrow(CnabFieldWriteNotImplementedException)
   })
 })

@@ -7,6 +7,8 @@ import {
   CnabFieldParseError,
   CnabGenericFieldError
 } from '@cnab/type/cnab-validation-error'
+import { CnabFieldWriteNotImplementedException } from '@cnab/exception/cnab-exception'
+import { writeAtRange } from '@cnab/utils/value-formatter'
 
 export interface CnabNumberedLine {
   lineNumber: number
@@ -126,6 +128,23 @@ export abstract class CnabField<T> {
     }
 
     return null
+  }
+
+  write(line: string, value: unknown): string {
+    if (value != null && !this.isWritable(value)) {
+      throw new TypeError(`valor ${String(value)} não é do tipo do campo`)
+    }
+
+    const length = this.range[1] - this.range[0] + 1
+    return writeAtRange(line, this.range, this.formatValue(value ?? null, length))
+  }
+
+  protected isWritable(_value: unknown): _value is T {
+    return true
+  }
+
+  protected formatValue(_value: T | null, _length: number): string {
+    throw new CnabFieldWriteNotImplementedException(this.fieldKey)
   }
 
   abstract shouldValidate(): boolean

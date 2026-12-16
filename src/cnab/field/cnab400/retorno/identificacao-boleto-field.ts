@@ -2,6 +2,7 @@ import { CnabField } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
+import { formatAlphanumeric } from '@cnab/utils/value-formatter'
 
 export abstract class IdentificacaoBoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
@@ -17,5 +18,13 @@ export abstract class IdentificacaoBoletoField extends CnabField<string> {
 
   protected parseValue(rawValue: string): string {
     return rawValue
+  }
+
+  protected isWritable(value: unknown): value is string {
+    return typeof value == 'string'
+  }
+
+  protected formatValue(value: string | null, length: number): string {
+    return formatAlphanumeric(value ?? '', length)
   }
 }
