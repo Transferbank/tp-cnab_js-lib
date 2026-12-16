@@ -53,7 +53,8 @@ A abertura lança uma exceção quando:
 - o formato não é reconhecido;
 - o cabeçalho não diz se o arquivo é remessa ou retorno;
 - o banco não é reconhecido;
-- a lib ainda não lê aquele banco, formato ou tipo de arquivo, como acontece com o retorno.
+- a lib ainda não lê aquele formato do banco;
+- a lib ainda não lê o retorno daquele banco.
 
 As exceções estão no guia [Validando arquivos](02-validando-arquivos.md).
 

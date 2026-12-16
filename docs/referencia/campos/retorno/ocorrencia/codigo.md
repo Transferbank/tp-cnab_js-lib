@@ -9,15 +9,16 @@ O `codigo_de_ocorrencia` diz o que aconteceu com o boleto. É um [código](../..
 
 Para você não depender dessas tabelas, a lib junta os códigos em **grupos**, iguais para todos os bancos.
 
-> **Em desenvolvimento:** a lib ainda não lê o retorno de nenhum banco, mas as funções abaixo já funcionam com um código que você tenha.
-
 ## Traduzindo o código
 
 ```ts
-import { CnabBank, CnabFormat, getOcorrencia, getOcorrenciaDescription } from '@fx55/cnab-lib-ts'
+import { getOcorrencia, getOcorrenciaDescription } from '@fx55/cnab-lib-ts'
 
-getOcorrencia(CnabBank.BANCODOBRASIL, CnabFormat.CNAB400, '15') // CnabOcorrencia.LIQUIDACAO
-getOcorrenciaDescription(CnabBank.BANCODOBRASIL, CnabFormat.CNAB400, '15') // 'Liquidação em Cartório'
+for (const boleto of cnabFile.read().boletos) {
+  const codigo = boleto.fields.codigo_de_ocorrencia as string
+  getOcorrencia(cnabFile.bank, cnabFile.format, codigo) // ex: CnabOcorrencia.LIQUIDACAO
+  getOcorrenciaDescription(cnabFile.bank, cnabFile.format, codigo) // ex: 'Liquidação Normal'
+}
 ```
 
 - **`getOcorrencia`** devolve o grupo. Use-o para decidir o que fazer com o boleto.
