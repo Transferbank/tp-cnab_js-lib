@@ -1,9 +1,12 @@
+import { parseDateDDMMAA } from '@cnab/utils/date-parser'
 import { isDigitsOnly } from '@cnab/utils/document-parser'
 
+const ACCENTS_PATTERN = /[\u0300-\u036f]/g
+const ROUNDING_NOISE = 1e-6
 const WRITABLE_TEXT_PATTERN = /^[\x20-\x7E\xA0-\xFF]*$/
 
 export function formatAlphanumeric(value: string, length: number): string {
-  const text = value.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+  const text = value.normalize('NFD').replace(ACCENTS_PATTERN, '').toUpperCase()
   if (!WRITABLE_TEXT_PATTERN.test(text)) {
     throw new RangeError(`valor "${text}" tem caractere que não pode ser escrito no arquivo`)
   }
@@ -30,7 +33,7 @@ export function formatImpliedDecimal(value: number, length: number, decimals: nu
 
   const scale = 10 ** decimals
   const scaled = Math.round(value * scale)
-  if (Math.abs(scaled / scale - value) > Number.EPSILON * Math.max(1, value) * 4) {
+  if (Math.abs(scaled / scale - value) > ROUNDING_NOISE) {
     throw new RangeError(`valor ${value} tem mais de ${decimals} casas decimais`)
   }
 
@@ -43,13 +46,13 @@ export function formatImpliedDecimal(value: number, length: number, decimals: nu
 
 export function formatDateDDMMAA(value: Date): string {
   const year = value.getFullYear()
-  if (year < 1950 || year > 2049) {
-    throw new RangeError(`ano ${year} não pode ser escrito com 2 dígitos`)
-  }
-
   const day = String(value.getDate()).padStart(2, '0')
   const month = String(value.getMonth() + 1).padStart(2, '0')
-  return `${day}${month}${String(year).slice(-2)}`
+  const formatted = `${day}${month}${String(year).slice(-2)}`
+  if (parseDateDDMMAA(formatted)?.getFullYear() != year) {
+    throw new RangeError(`ano ${year} não pode ser escrito com 2 dígitos`)
+  }
+  return formatted
 }
 
 export function writeAtRange(line: string, range: [number, number], text: string): string {
