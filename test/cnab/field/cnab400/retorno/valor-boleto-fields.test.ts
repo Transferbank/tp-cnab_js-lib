@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
+import { cnab400RetornoLineStub, getFieldRange, replaceLineRange } from '@test/test-utils'
 import { ValorTituloBoletoField } from '@cnab/field/cnab400/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab400/retorno/valor-pago-boleto-field'
 import { JurosMultaBoletoField } from '@cnab/field/cnab400/retorno/juros-multa-boleto-field'
@@ -39,5 +39,18 @@ describe('ValorBoletoField', (): void => {
 
     // Then
     expect(shouldValidate).toBe(false)
+  })
+
+  it('given an amount in reais when writing then fills only the range of the field', (): void => {
+    // Given
+    const registroDetalhe = cnab400RetornoLineStub('1')
+    const range = getFieldRange(ValorPagoBoletoField)
+    const field = new ValorPagoBoletoField(registroDetalhe, 1)
+
+    // When
+    const line = field.write(registroDetalhe, 1234.56)
+
+    // Then
+    expect(line).toBe(replaceLineRange(registroDetalhe, range, '0000000123456'))
   })
 })

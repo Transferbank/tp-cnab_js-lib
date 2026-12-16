@@ -72,3 +72,9 @@ export class CnabSchemaRegistrationException extends CnabException {
     )
   }
 }
+
+export class CnabFieldWriteNotImplementedException extends CnabException {
+  constructor(fieldKey: string) {
+    super(`Campo ${fieldKey} não tem escrita implementada`)
+  }
+}
