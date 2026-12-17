@@ -41,18 +41,18 @@ writeFileSync('retorno.ret', lines.join('\r\n'), 'latin1')
 
 ## O que informar
 
-Os campos têm os mesmos nomes e tipos da leitura. O link leva à página de cada um, e os cuidados na hora de escrever estão em "Ao gerar um arquivo":
+Os campos têm os mesmos nomes e tipos da leitura. O link leva à página de cada um. Quando o campo pede um cuidado na hora de escrever, ele está lá, em "Ao gerar um arquivo":
 
-| Campo                                                                               | Tipo     | Bancos                       |
-| ----------------------------------------------------------------------------------- | -------- | ---------------------------- |
-| [`codigo_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/codigo.md)         | `string` | todos, e é obrigatório       |
-| [`data_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/data.md)             | `Date`   | todos                        |
-| [`juros_multa`](../referencia/campos/retorno/pagamento/juros-multa.md)              | `number` | todos, menos Caixa e Sicredi |
-| [`juros_pagos`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md) | `number` | Caixa e Sicredi              |
-| [`multa_paga`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md)  | `number` | Caixa e Sicredi              |
-| [`valor_pago`](../referencia/campos/retorno/pagamento/valor-pago.md)                | `number` | todos                        |
+| Campo                                                                               | Tipo     | Obrigatório | Bancos                       |
+| ----------------------------------------------------------------------------------- | -------- | ----------- | ---------------------------- |
+| [`codigo_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/codigo.md)         | `string` | sim         | todos                        |
+| [`data_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/data.md)             | `Date`   | não         | todos                        |
+| [`juros_multa`](../referencia/campos/retorno/pagamento/juros-multa.md)              | `number` | não         | todos, menos Caixa e Sicredi |
+| [`juros_pagos`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md) | `number` | não         | Caixa e Sicredi              |
+| [`multa_paga`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md)  | `number` | não         | Caixa e Sicredi              |
+| [`valor_pago`](../referencia/campos/retorno/pagamento/valor-pago.md)                | `number` | não         | todos                        |
 
-Um campo que você não informar fica vazio no arquivo. Informar um campo que o banco não tem, um [campo extra](../conceitos.md#campo-lido-por-padrão-e-campo-extra) ou um [campo próprio](05-escrevendo-campos.md) é um erro.
+Um campo que não é obrigatório fica vazio no arquivo se você não o informar. Informar um campo que o banco não tem, um [campo extra](../conceitos.md#campo-lido-por-padrão-e-campo-extra) ou um [campo próprio](05-escrevendo-campos.md) é um erro.
 
 O que é igual em todo arquivo do banco, como o tipo do registro, o nome do banco e o número de cada linha, a lib preenche.
 
