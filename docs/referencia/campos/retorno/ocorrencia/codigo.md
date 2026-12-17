@@ -48,6 +48,10 @@ Para um código que não está na tabela do banco, o grupo é `OUTRA` e a descri
 
 O **DDA** (Débito Direto Autorizado) é o serviço em que o pagador recebe os boletos pelo próprio banco.
 
+## Ao gerar um arquivo
+
+Informe o código do banco, e não o grupo: um boleto pago é `06` no Banco do Brasil e `21` na Caixa. Os códigos estão no manual e, separados por grupo, em `src/cnab/bank/<banco>/cnab/cnab400/retorno/ocorrencia-table.ts`, no repositório da lib.
+
 ## Fontes
 
 Os códigos e as descrições seguem os manuais de cada banco, no repositório da lib, em `src/cnab/bank/<banco>/cnab/<formato>/docs`. Os grupos são da lib.
