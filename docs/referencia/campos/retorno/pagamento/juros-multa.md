@@ -18,7 +18,7 @@ O valor chega como [número com casas decimais](../../../../guia/03-lendo-arquiv
 - **Bradesco 400:** se um boleto com abatimento é pago depois do vencimento, o campo traz só o que os juros passam do abatimento.
 - **Itaú 400:** só é lido quando o boleto foi pago, porque o banco já preenche esse valor no registro do boleto. Essa regra vem do que o banco envia na prática, e não do manual.
 - **Itaú 240:** a lib ainda não lê o campo. O manual não diz se o valor também vem preenchido antes do pagamento.
-- **Caixa 400 e Sicredi 400:** a lib ainda não lê os juros e a multa, que esses bancos mandam em valores separados.
+- **Caixa 400 e Sicredi 400:** não têm este campo, porque mandam os dois valores separados, em [`juros_pagos` e `multa_paga`](juros-pagos-e-multa-paga.md).
 
 ## Fontes
 
