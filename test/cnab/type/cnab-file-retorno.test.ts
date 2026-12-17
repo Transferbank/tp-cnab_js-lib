@@ -240,23 +240,14 @@ describe('cnab-file retorno', (): void => {
     ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', ['PED1234-1/3', 'PED1235-1/1', 'PED1236-2/2']],
     ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', ['25.158033.01', '25.848952.01', '25.158974.06']]
   ])(
-    'given retorno file %s when reading then returns the uso da empresa of the liquidações and of the baixa',
+    'given retorno file %s when reading then returns the uso da empresa of every ocorrência',
     (examplePath: string, expectedUsosDaEmpresa: string[]): void => {
-      // Given
-      const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), examplePath)))
-
       // When
-      const boletos = cnabFile.read().boletos
-      const usosDaEmpresa: unknown[] = []
-      for (const boleto of boletos) {
-        const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
-        if (ocorrencia != CnabOcorrencia.ENTRADA_CONFIRMADA) {
-          usosDaEmpresa.push(boleto.fields.uso_da_empresa ?? null)
-        }
-      }
+      const values = readFieldByOcorrencia(examplePath, 'uso_da_empresa')
 
       // Then
-      expect(usosDaEmpresa).toEqual(expectedUsosDaEmpresa)
+      expect(values.otherOcorrencias).toEqual(expectedUsosDaEmpresa)
+      expect(values.entradas).not.toContain(null)
     }
   )
 })
