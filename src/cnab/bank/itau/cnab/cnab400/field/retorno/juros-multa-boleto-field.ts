@@ -3,7 +3,7 @@ import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab400/retorno/codig
 import { isLiquidacao } from '@cnab/type/cnab-ocorrencia'
 import { ITAU_CNAB400_OCORRENCIA_TABLE } from '@cnab/bank/itau/cnab/cnab400/ocorrencia-table'
 
-// Sem confirmação do banco: o manual (2017, p.14) só descreve 267–279 como "JUROS DE MORA/MULTA — VALOR DE MORA E MULTA", sem nota.
+// Sem confirmação do banco: o manual (2017, p.14) só descreve 267–279 como "VALOR DE MORA E MULTA", sem nota.
 // A leitura só na liquidação segue o que foi observado em retornos do Itaú, em que a entrada já traz essa posição preenchida.
 // Fica assim até haver confirmação, porque sem o filtro a entrada seria lida como juros pagos.
 export class JurosMultaBoletoField extends Cnab400JurosMultaBoletoField {
