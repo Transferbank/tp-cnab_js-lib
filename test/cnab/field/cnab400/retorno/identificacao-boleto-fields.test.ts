@@ -29,6 +29,19 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range
 })
 
 describe('IdentificacaoBoletoField', (): void => {
+  it('given a nosso número filled with zeros when reading then it is absent', (): void => {
+    // Given
+    const range = getFieldRange(NossoNumeroBoletoField)
+    const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), range, '00000000')
+    const field = new NossoNumeroBoletoField(registroDetalhe, 1)
+
+    // When
+    const value = field.value
+
+    // Then
+    expect(value).toBeNull()
+  })
+
   it('given a header record when checking then does not read the field', (): void => {
     // Given
     const field = new NossoNumeroBoletoField(cnab400RetornoLineStub('0'), 1)

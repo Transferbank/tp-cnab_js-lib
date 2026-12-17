@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab240RetornoLineStub, replaceLineRange } from '@test/test-utils'
+import { cnab240RetornoLineStub, getFieldRange, replaceLineRange } from '@test/test-utils'
 import { NossoNumeroBoletoField } from '@cnab/field/cnab240/retorno/nosso-numero-boleto-field'
 import { SeuNumeroBoletoField } from '@cnab/field/cnab240/retorno/seu-numero-boleto-field'
 import { UsoDaEmpresaBoletoField } from '@cnab/field/cnab240/retorno/uso-da-empresa-boleto-field'
@@ -29,6 +29,19 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range
 })
 
 describe('IdentificacaoBoletoField', (): void => {
+  it('given a nosso número filled with zeros when reading then it is absent', (): void => {
+    // Given
+    const range = getFieldRange(NossoNumeroBoletoField)
+    const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, '00000000000000000000')
+    const field = new NossoNumeroBoletoField(segmentoT, 1)
+
+    // When
+    const value = field.value
+
+    // Then
+    expect(value).toBeNull()
+  })
+
   it('given a segment U line when checking then does not read the field', (): void => {
     // Given
     const field = new NossoNumeroBoletoField(cnab240RetornoLineStub('3', 'U'), 1)

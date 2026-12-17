@@ -50,6 +50,7 @@ Os campos têm os mesmos nomes e tipos da leitura. O link leva à página de cad
 | [`juros_multa`](../referencia/campos/retorno/pagamento/juros-multa.md)              | `number` | não         | todos, menos Caixa e Sicredi |
 | [`juros_pagos`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md) | `number` | não         | Caixa e Sicredi              |
 | [`multa_paga`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md)  | `number` | não         | Caixa e Sicredi              |
+| [`seu_numero`](../referencia/campos/retorno/identificacao.md)                       | `string` | não         | todos                        |
 | [`valor_pago`](../referencia/campos/retorno/pagamento/valor-pago.md)                | `number` | não         | todos                        |
 
 Um campo que não é obrigatório fica vazio no arquivo se você não o informar. Informar um campo que o banco não tem, um [campo extra](../conceitos.md#campo-lido-por-padrão-e-campo-extra) ou um [campo próprio](05-escrevendo-campos.md) é um erro.
