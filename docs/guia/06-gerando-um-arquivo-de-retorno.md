@@ -50,6 +50,7 @@ Os campos têm os mesmos nomes e tipos da leitura. O link leva à página de cad
 | [`juros_multa`](../referencia/campos/retorno/pagamento/juros-multa.md)              | `number` | não         | todos, menos Caixa e Sicredi |
 | [`juros_pagos`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md) | `number` | não         | Caixa e Sicredi              |
 | [`multa_paga`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md)  | `number` | não         | Caixa e Sicredi              |
+| [`nosso_numero`](../referencia/campos/retorno/identificacao.md)                     | `string` | não         | todos                        |
 | [`seu_numero`](../referencia/campos/retorno/identificacao.md)                       | `string` | não         | todos                        |
 | [`uso_da_empresa`](../referencia/campos/retorno/identificacao.md)                   | `string` | não         | todos, menos Sicredi         |
 | [`valor_pago`](../referencia/campos/retorno/pagamento/valor-pago.md)                | `number` | não         | todos                        |
@@ -58,7 +59,7 @@ Um campo que não é obrigatório fica vazio no arquivo se você não o informar
 
 O que é igual em todo arquivo do banco, como o tipo do registro, o nome do banco e o número de cada linha, a lib preenche.
 
-> **Em desenvolvimento:** por enquanto, o arquivo sai sem os dados que identificam cada boleto, como o nosso número, e sem os dados da empresa e as datas no cabeçalho. A lib consegue ler o arquivo, mas outro sistema pode recusá-lo.
+> **Em desenvolvimento:** por enquanto, o arquivo sai sem o valor do boleto, sem a data de crédito e sem os dados da empresa e as datas no cabeçalho. A lib consegue ler o arquivo, mas outro sistema pode recusá-lo.
 
 ## Quando a escrita é recusada
 
