@@ -20,13 +20,13 @@ describe('CnabWriter', (): void => {
     seu_numero: 'NF82697-02',
     valor_pago: 102.5
   }
-  const withJurosMulta = { ...commonFields, juros_multa: 2.5 }
+  const withJurosMulta = { ...commonFields, uso_da_empresa: 'PED1234-1/3', juros_multa: 2.5 }
   const withJurosAndMultaSeparados = { ...commonFields, juros_pagos: 2.5, multa_paga: 1.5 }
 
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
     [CnabBank.BANCODOBRASIL, withJurosMulta],
     [CnabBank.BRADESCO, withJurosMulta],
-    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21' }],
+    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21', uso_da_empresa: 'PED1234-1/3' }],
     [CnabBank.ITAU, withJurosMulta],
     [CnabBank.SANTANDER, withJurosMulta],
     [CnabBank.SICOOB, withJurosMulta],
