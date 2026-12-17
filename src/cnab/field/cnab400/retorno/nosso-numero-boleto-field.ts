@@ -6,6 +6,6 @@ export class NossoNumeroBoletoField extends IdentificacaoBoletoField {
   readonly range: [number, number] = [63, 70]
 
   protected formatValue(value: string | null, length: number): string {
-    return value == null ? ' '.repeat(length) : formatNumericText(value, length)
+    return value == null || value === '' ? ' '.repeat(length) : formatNumericText(value, length)
   }
 }
