@@ -34,6 +34,23 @@ class SequencialTrailerFieldStub extends AnyLineFieldStub {
   readonly range: [number, number] = [395, 400]
 }
 
+function readFieldByOcorrencia(examplePath: string, fieldKey: string): { entradas: unknown[], otherOcorrencias: unknown[] } {
+  const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), examplePath)))
+  const boletos = cnabFile.read().boletos
+  const entradas: unknown[] = []
+  const otherOcorrencias: unknown[] = []
+  for (const boleto of boletos) {
+    const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
+    const value = boleto.fields[fieldKey] ?? null
+    if (ocorrencia == CnabOcorrencia.ENTRADA_CONFIRMADA) {
+      entradas.push(value)
+    } else {
+      otherOcorrencias.push(value)
+    }
+  }
+  return { entradas, otherOcorrencias }
+}
+
 describe('cnab-file retorno', (): void => {
   it.each([
     ['bradesco/cnab240/retorno/bradesco_cnab_240.txt', 3],
@@ -90,25 +107,27 @@ describe('cnab-file retorno', (): void => {
   ])(
     'given retorno file %s when reading then returns the valor pago of the liquidações and none for the entradas and the baixa',
     (examplePath: string, expectedValoresPagos: Array<number | null>): void => {
-      // Given
-      const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), examplePath)))
-
       // When
-      const boletos = cnabFile.read().boletos
-      const valoresPagos: unknown[] = []
-      const valoresPagosDasEntradas: unknown[] = []
-      for (const boleto of boletos) {
-        const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
-        if (ocorrencia == CnabOcorrencia.ENTRADA_CONFIRMADA) {
-          valoresPagosDasEntradas.push(boleto.fields.valor_pago ?? null)
-        } else {
-          valoresPagos.push(boleto.fields.valor_pago ?? null)
-        }
-      }
+      const values = readFieldByOcorrencia(examplePath, 'valor_pago')
 
       // Then
-      expect(valoresPagos).toEqual(expectedValoresPagos)
-      expect(new Set(valoresPagosDasEntradas)).toEqual(new Set([null]))
+      expect(values.otherOcorrencias).toEqual(expectedValoresPagos)
+      expect(new Set(values.entradas)).toEqual(new Set([null]))
+    }
+  )
+
+  it.each([
+    ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [null, 2.5, null]],
+    ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [null, 87.38, null]]
+  ])(
+    'given retorno file %s when reading then returns the juros e multa of the liquidações and none for the entradas and the baixa',
+    (examplePath: string, expectedJurosMulta: Array<number | null>): void => {
+      // When
+      const values = readFieldByOcorrencia(examplePath, 'juros_multa')
+
+      // Then
+      expect(values.otherOcorrencias).toEqual(expectedJurosMulta)
+      expect(new Set(values.entradas)).toEqual(new Set([null]))
     }
   )
 
