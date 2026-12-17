@@ -92,7 +92,7 @@ Para identificar um boleto, use o nosso número. O seu número e o uso da empres
 
 Nos manuais, o uso da empresa também aparece como "número de controle do participante" ou "identificação do título na empresa".
 
-No retorno, o seu número e o uso da empresa são lidos por padrão.
+No retorno, os três são lidos por padrão.
 
 As regras de cada campo estão na referência: [na remessa](referencia/campos/remessa/titulo/identificacao.md) e [no retorno](referencia/campos/retorno/identificacao.md).
 
