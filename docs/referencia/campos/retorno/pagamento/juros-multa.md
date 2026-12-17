@@ -1,14 +1,14 @@
 # Juros e multa
 
-Os juros e a multa que o banco recebeu pelo boleto. O arquivo traz os dois num valor só, e a lib não tem como dizer quanto é de cada um. Na remessa é diferente: [`juros`](../../remessa/juros/README.md) e [`multa`](../../remessa/multa/README.md) são campos separados.
+Os encargos que o banco recebeu pelo boleto, num valor só. Na maioria dos layouts são os juros e a multa juntos, e a lib não tem como dizer quanto é de cada um. Em alguns, o manual só confirma os juros: veja [Regras por banco](#regras-por-banco). Na remessa é diferente: [`juros`](../../remessa/juros/README.md) e [`multa`](../../remessa/multa/README.md) são campos separados.
 
 O campo é [opcional](../../../../conceitos.md#campo-opcional-e-campo-obrigatório): só vem quando houve cobrança de encargos.
 
 ## `juros_multa`
 
-| Tipo     | O que traz                         | Validação  |
-| -------- | ---------------------------------- | ---------- |
-| `number` | os juros e a multa pagos, em reais | só números |
+| Tipo     | O que traz                  | Validação  |
+| -------- | --------------------------- | ---------- |
+| `number` | os encargos pagos, em reais | só números |
 
 O valor chega como [número com casas decimais](../../../../guia/03-lendo-arquivos.md#números-com-casas-decimais). Zerado no arquivo, ele não aparece em `fields`.
 
