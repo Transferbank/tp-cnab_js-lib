@@ -7,7 +7,7 @@ export class NossoNumeroBoletoField extends Cnab400NossoNumeroBoletoField {
   readonly range: [number, number] = [48, 62]
 
   protected formatValue(value: string | null, length: number): string {
-    if (value == null) {
+    if (value == null || value == '') {
       return super.formatValue(value, length)
     }
     return formatNumericText(value, NOSSO_NUMERO_LENGTH).padEnd(length, ' ')

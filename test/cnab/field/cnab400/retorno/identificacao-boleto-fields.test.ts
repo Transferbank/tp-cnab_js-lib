@@ -70,7 +70,8 @@ describe('IdentificacaoBoletoField', (): void => {
 describe('NossoNumeroBoletoField', (): void => {
   it.each([
     ['shorter than the field', '10014', '00010014'],
-    ['absent', null, '        ']
+    ['absent', null, '        '],
+    ['empty', '', '        ']
   ])('given a nosso número %s when writing then pads it with zeros only when it is informed', (_: string, value: string | null, expected: string): void => {
     // Given
     const registroDetalhe = cnab400RetornoLineStub('1')
