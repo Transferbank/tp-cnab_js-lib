@@ -18,7 +18,7 @@ describe('cnab-remessa-bank-schemas', (): void => {
 
     // When
     const mismatchedFields = declaredFields.filter(
-      ([fieldType, field]) => field.fieldType != fieldType
+      ([fieldType, field]) => field.fieldType !== fieldType
     )
 
     // Then

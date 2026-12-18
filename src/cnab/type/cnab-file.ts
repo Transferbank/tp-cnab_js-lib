@@ -56,20 +56,20 @@ export class CnabFile {
   }
 
   private static detectFormat(header: string): CnabFormat {
-    if (header.length == 240) return CnabFormat.CNAB240
-    if (header.length == 400) return CnabFormat.CNAB400
+    if (header.length === 240) return CnabFormat.CNAB240
+    if (header.length === 400) return CnabFormat.CNAB400
     throw new CnabFormatNotRecognizedException(header.length)
   }
 
   private static detectFileType(header: string, cnabFormat: CnabFormat): CnabFileType {
-    const code = cnabFormat == CnabFormat.CNAB240 ? header.substring(142, 143) : header.substring(1, 2)
-    if (code == '1') return CnabFileType.REMESSA
-    if (code == '2') return CnabFileType.RETORNO
+    const code = cnabFormat === CnabFormat.CNAB240 ? header.substring(142, 143) : header.substring(1, 2)
+    if (code === '1') return CnabFileType.REMESSA
+    if (code === '2') return CnabFileType.RETORNO
     throw new CnabFileTypeNotRecognizedException(code, cnabFormat)
   }
 
   private static detectBank(header: string, cnabFormat: CnabFormat): CnabBank {
-    const code = cnabFormat == CnabFormat.CNAB240
+    const code = cnabFormat === CnabFormat.CNAB240
       ? header.substring(0, 3)
       : header.substring(76, 79)
     const bank = CnabBank.fromCode(code)
