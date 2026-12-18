@@ -28,10 +28,10 @@ const LINE_NAMES: Record<CnabFieldType, string> = {
 
 export class CnabWriter {
   static write(cnab: Cnab, bank: CnabBank, format: CnabFormat, fileType: CnabFileType): string[] {
-    if (format != CnabFormat.CNAB400 || fileType != CnabFileType.RETORNO) {
+    if (format !== CnabFormat.CNAB400 || fileType !== CnabFileType.RETORNO) {
       throw new CnabWriteNotSupportedException(format, fileType)
     }
-    if (cnab.boletos.length == 0) {
+    if (cnab.boletos.length === 0) {
       throw new CnabMinimumLinesNotReachedException()
     }
 
@@ -72,7 +72,7 @@ export class CnabWriter {
       const field = new fieldClass(lines[lineNumber], lineNumber)
       const informed = informedFields[field.fieldKey] ?? null
       const read = writtenFields[field.fieldKey] ?? null
-      if (field.write(lines[lineNumber], informed) == field.write(lines[lineNumber], read)) {
+      if (field.write(lines[lineNumber], informed) === field.write(lines[lineNumber], read)) {
         continue
       }
       throw new CnabInvalidFileException([new CnabGenericFieldError({
@@ -92,7 +92,7 @@ export class CnabWriter {
     if (value instanceof Date) {
       return formatDateBR(value)
     }
-    if (typeof value == 'string') {
+    if (typeof value === 'string') {
       return `"${value}"`
     }
     return String(value)
