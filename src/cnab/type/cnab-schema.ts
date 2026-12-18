@@ -82,7 +82,7 @@ export class CnabSchema {
 
   private scopedExtraFields(extraFields?: CnabFieldClass[]): CnabFieldClass[] {
     return (extraFields ?? []).filter((field: CnabFieldClass) =>
-      (field.bank == null || field.bank == this.bank) && (field.format == null || field.format == this.fmt)
+      (field.bank == null || field.bank === this.bank) && (field.format == null || field.format === this.fmt)
     )
   }
 

@@ -13,7 +13,7 @@ export class Cnab240RecordTypeValidator extends CnabLineValidator {
     const { expectedRecordType } = this.constructor as typeof Cnab240RecordTypeValidator
     const actualRecordType = this.rawLine.substring(7, 8)
 
-    if (actualRecordType == expectedRecordType) {
+    if (actualRecordType === expectedRecordType) {
       return { isValid: true, errors: [] }
     }
 

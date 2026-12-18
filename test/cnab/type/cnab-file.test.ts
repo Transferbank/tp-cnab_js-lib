@@ -3,13 +3,17 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { CnabBoleto } from '@cnab/type/cnab'
 import { CnabFile } from '@cnab/type/cnab-file'
-import { CnabInvalidFileException } from '@cnab/exception/cnab-exception'
+import {
+  CnabFileTypeNotRecognizedException,
+  CnabInvalidFileException
+} from '@cnab/exception/cnab-exception'
 import { CnabFieldErrorCode, CnabInvalidLineSizeError, CnabInvalidRecordTypeError } from '@cnab/type/cnab-validation-error'
 import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
+import { CnabFileType } from '@cnab/type/cnab-file-type'
 import { Cnab240LineTypeChecker, Cnab400LineTypeChecker } from '@cnab/utils/line-type-checker'
 import { CNAB_EMAIL_FIELDS } from '@cnab/bank/cnab-email-fields'
 import { CNAB_TELEFONE_FIELDS } from '@cnab/bank/cnab-telefone-fields'
@@ -24,14 +28,14 @@ import { getTipoDeDesconto } from '@cnab/bank/cnab-tipo-de-desconto-tables'
 import { CnabTipoDeDesconto } from '@cnab/type/cnab-tipo-de-desconto'
 import { getEspecieDoTitulo } from '@cnab/bank/cnab-especie-do-titulo-tables'
 import { CnabEspecieDoTitulo } from '@cnab/type/cnab-especie-do-titulo'
-import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
-import * as Cnab240 from '@cnab/field/cnab240/fields'
-import * as Cnab400 from '@cnab/field/cnab400/fields'
-import * as Bradesco240 from '@cnab/bank/bradesco/cnab/cnab240/field/fields'
-import * as Bradesco400 from '@cnab/bank/bradesco/cnab/cnab400/field/fields'
-import * as Caixa400 from '@cnab/bank/caixa/cnab/cnab400/field/fields'
-import * as Santander400 from '@cnab/bank/santander/cnab/cnab400/field/fields'
-import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/fields'
+import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/remessa/fields'
+import * as Cnab240 from '@cnab/field/cnab240/remessa/fields'
+import * as Cnab400 from '@cnab/field/cnab400/remessa/fields'
+import * as Bradesco240 from '@cnab/bank/bradesco/cnab/cnab240/field/remessa/fields'
+import * as Bradesco400 from '@cnab/bank/bradesco/cnab/cnab400/field/remessa/fields'
+import * as Caixa400 from '@cnab/bank/caixa/cnab/cnab400/field/remessa/fields'
+import * as Santander400 from '@cnab/bank/santander/cnab/cnab400/field/remessa/fields'
+import * as Sicredi400 from '@cnab/bank/sicredi/cnab/cnab400/field/remessa/fields'
 import { getFieldRange, openExample, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 class NossoNumeroExtraField extends CnabField<string> {
@@ -90,7 +94,7 @@ function cnab240WithDescontos2E3Stub(examplePath: string, dataDeDesconto2: strin
 }
 
 function santander400WithDesconto2Stub(dataDeDesconto2: string, valorDeDesconto2: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/santander_cnab_400.REM'))
+  const lines = readExampleLines(path.join(resPath(), 'santander/cnab400/remessa/santander_cnab_400.REM'))
   const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
   lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.DataDeDesconto2BoletoField), dataDeDesconto2)
   lines[registro1Index] = replaceLineRange(lines[registro1Index], getFieldRange(Santander400.ValorDeDesconto2BoletoField), valorDeDesconto2)
@@ -105,14 +109,14 @@ function createFileFromPath(filePath: string): File {
 
 describe('cnab-file', (): void => {
   it.each([
-    ['bradesco/cnab240/bradesco_cnab_240.txt', 'bradesco', '240', 17, 3],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', 'bradesco', '400', 76, 37]
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', CnabBank.BRADESCO, CnabFormat.CNAB240, 17, 3],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', CnabBank.BRADESCO, CnabFormat.CNAB400, 76, 37]
   ])(
-    'given document file when opening then detects bank, format, lines and boleto count',
+    'given document file when opening then detects bank, format, file type, lines and boleto count',
     async (
       examplePath: string,
-      expectedBank: string,
-      expectedFormat: string,
+      expectedBank: CnabBank,
+      expectedFormat: CnabFormat,
       expectedLineCount: number,
       expectedBoletoCount: number
     ): Promise<void> => {
@@ -126,6 +130,7 @@ describe('cnab-file', (): void => {
       // Then
       expect(cnabFile.bank).toBe(expectedBank)
       expect(cnabFile.format).toBe(expectedFormat)
+      expect(cnabFile.fileType).toBe(CnabFileType.REMESSA)
       expect(cnabFile.rawLines.length).toBe(expectedLineCount)
       expect(cnabFile.boletoCount).toBe(expectedBoletoCount)
       expect(cnabFile.schema).not.toBeNull()
@@ -133,8 +138,23 @@ describe('cnab-file', (): void => {
   )
 
   it.each([
-    ['bradesco/cnab240/bradesco_cnab_240.txt'],
-    ['itau/cnab400/ITAU_cnab_400.REM']
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', [143, 143] as [number, number]],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', [2, 2] as [number, number]]
+  ])('given file %s with an unknown file type code when opening then refuses it', (examplePath: string, fileTypeRange: [number, number]): void => {
+    // Given
+    const rawLines = readExampleLines(path.join(resPath(), examplePath))
+    rawLines[0] = replaceLineRange(rawLines[0], fileTypeRange, '9')
+
+    // When
+    const open = (): CnabFile => CnabFile.fromLines(rawLines)
+
+    // Then
+    expect(open).toThrow(CnabFileTypeNotRecognizedException)
+  })
+
+  it.each([
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt'],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM']
   ])(
     'given valid document file when validating with feedback then reports no errors',
     async (examplePath: string): Promise<void> => {
@@ -153,8 +173,8 @@ describe('cnab-file', (): void => {
   )
 
   it.each([
-    ['bradesco/cnab240/bradesco_cnab_240.txt', 5, 240],
-    ['itau/cnab400/ITAU_cnab_400.REM', 640, 400]
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', 5, 240],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', 640, 400]
   ])(
     'given document file with truncated line when validating then reports line size error',
     (examplePath: string, truncatedLineNumber: number, expectedSize: number): void => {
@@ -183,15 +203,15 @@ describe('cnab-file', (): void => {
   )
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', 3],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', 3],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', 37],
-    ['caixa/cnab240/caixa_cnab_240.txt', 3],
-    ['itau/cnab240/itau_cnab_240.txt', 4],
-    ['itau/cnab400/ITAU_cnab_400.REM', 319],
-    ['santander/cnab240/santander_cnab_240.txt', 3],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', 3],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', 3]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 3],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', 3],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', 37],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', 3],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', 4],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', 319],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', 3],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', 3],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', 3]
   ])(
     'given valid document file from any bank when opening and validating then reports the right boleto count and no errors',
     (examplePath: string, expectedBoletoCount: number): void => {
@@ -210,7 +230,7 @@ describe('cnab-file', (): void => {
 
   it('given valid cnab240 document file when reading then extracts every boleto field', (): void => {
     // Given
-    const cnabFile = openExample('itau/cnab240/itau_cnab_240.txt')
+    const cnabFile = openExample('itau/cnab240/remessa/itau_cnab_240.txt')
     const expectedBoletos = [
       new CnabBoleto({
         fields: {
@@ -289,7 +309,7 @@ describe('cnab-file', (): void => {
 
   it('given valid cnab400 document file when reading then extracts every boleto field', (): void => {
     // Given
-    const cnabFile = openExample('itau/cnab400/ITAU_cnab_400.REM')
+    const cnabFile = openExample('itau/cnab400/remessa/ITAU_cnab_400.REM')
     const expectedFirstBoleto = new CnabBoleto({
       fields: {
         nome_do_sacado: 'JOAO EXEMPLO SILVA - ME',
@@ -321,7 +341,7 @@ describe('cnab-file', (): void => {
   it('given document file with invalid lines when reading then throws with the first validation error', (): void => {
     // Given
     const truncatedSize = 5
-    const rawLines = readExampleLines(path.join(resPath(), 'itau/cnab400/ITAU_cnab_400.REM'))
+    const rawLines = readExampleLines(path.join(resPath(), 'itau/cnab400/remessa/ITAU_cnab_400.REM'))
     rawLines[2] = rawLines[2].substring(0, truncatedSize)
     rawLines[4] = rawLines[4].substring(0, truncatedSize)
     const cnabFile = CnabFile.fromLines(rawLines)
@@ -346,13 +366,13 @@ describe('cnab-file', (): void => {
   })
 
   const cnab240ExamplePaths = [
-    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-    'bradesco/cnab240/bradesco_cnab_240.txt',
-    'caixa/cnab240/caixa_cnab_240.txt',
-    'itau/cnab240/itau_cnab_240.txt',
-    'santander/cnab240/santander_cnab_240.txt',
-    'sicoob/cnab240/sicoob_cnab_240.txt',
-    'sicredi/cnab240/sicredi_cnab_240.txt'
+    'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt',
+    'bradesco/cnab240/remessa/bradesco_cnab_240.txt',
+    'caixa/cnab240/remessa/caixa_cnab_240.txt',
+    'itau/cnab240/remessa/itau_cnab_240.txt',
+    'santander/cnab240/remessa/santander_cnab_240.txt',
+    'sicoob/cnab240/remessa/sicoob_cnab_240.txt',
+    'sicredi/cnab240/remessa/sicredi_cnab_240.txt'
   ]
 
   it.each(cnab240ExamplePaths)('given document file %s with a trailer that is not a file trailer when validating then rejects the trailer', (examplePath: string): void => {
@@ -389,8 +409,8 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['itau/cnab240/itau_cnab_240.txt', (line: string): boolean => line[7] !== '3'],
-    ['itau/cnab400/ITAU_cnab_400.REM', (line: string): boolean => !line.startsWith('1') && !line.startsWith('2')]
+    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] !== '3'],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', (line: string): boolean => !line.startsWith('1') && !line.startsWith('2')]
   ])(
     'given document file %s without boleto lines when reading then returns no boletos',
     (examplePath: string, isNotBoletoLine: (line: string) => boolean): void => {
@@ -412,8 +432,8 @@ describe('cnab-file', (): void => {
     //  como opcionais quando a emissão e a entrega do boleto são feitas pelo beneficiário.
     // Given
     const addressFieldKeys = ['endereco_do_sacado', 'bairro_do_sacado', 'cep_do_sacado', 'cidade_do_sacado', 'uf_do_sacado']
-    const rawLines = readExampleLines(path.join(resPath(), 'caixa/cnab240/caixa_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'Q' ? replaceLineRange(line, [74, 153], '') : line))
+    const rawLines = readExampleLines(path.join(resPath(), 'caixa/cnab240/remessa/caixa_cnab_240.txt'))
+      .map((line: string) => (line[7] === '3' && line[13] === 'Q' ? replaceLineRange(line, [74, 153], '') : line))
     const cnabFile = CnabFile.fromLines(rawLines)
 
     // When
@@ -432,10 +452,10 @@ describe('cnab-file', (): void => {
 
   describe('extra fields filtered by bank and format', (): void => {
     it.each([
-      ['an itau cnab400 field', 'itau/cnab400/ITAU_cnab_400.REM', ItauCnab400NossoNumeroExtraField, '10377333'],
-      ['an itau cnab400 field', 'bradesco/cnab400/bradesco_cnab_400.txt', ItauCnab400NossoNumeroExtraField, undefined],
-      ['an itau cnab400 field', 'itau/cnab240/itau_cnab_240.txt', ItauCnab400NossoNumeroExtraField, undefined],
-      ['a field without bank and format', 'bradesco/cnab400/bradesco_cnab_400.txt', NossoNumeroExtraField, '00020240']
+      ['an itau cnab400 field', 'itau/cnab400/remessa/ITAU_cnab_400.REM', ItauCnab400NossoNumeroExtraField, '10377333'],
+      ['an itau cnab400 field', 'bradesco/cnab400/remessa/bradesco_cnab_400.txt', ItauCnab400NossoNumeroExtraField, undefined],
+      ['an itau cnab400 field', 'itau/cnab240/remessa/itau_cnab_240.txt', ItauCnab400NossoNumeroExtraField, undefined],
+      ['a field without bank and format', 'bradesco/cnab400/remessa/bradesco_cnab_400.txt', NossoNumeroExtraField, '00020240']
     ])('given %s when reading %s then reads it only if the file is in its scope', (_: string, examplePath: string, extraField: CnabFieldClass, expectedNossoNumero: string | undefined): void => {
       // Given
       const cnabFile = openExample(examplePath)
@@ -450,8 +470,8 @@ describe('cnab-file', (): void => {
     })
 
     it.each([
-      ['itau/cnab400/ITAU_cnab_400.REM', [ItauCnab400NossoNumeroExtraField, BradescoCnab400NossoNumeroExtraField], '10377333'],
-      ['bradesco/cnab400/bradesco_cnab_400.txt', [BradescoCnab400NossoNumeroExtraField, ItauCnab400NossoNumeroExtraField], '09100010629']
+      ['itau/cnab400/remessa/ITAU_cnab_400.REM', [ItauCnab400NossoNumeroExtraField, BradescoCnab400NossoNumeroExtraField], '10377333'],
+      ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', [BradescoCnab400NossoNumeroExtraField, ItauCnab400NossoNumeroExtraField], '09100010629']
     ])('given extra fields of several banks with the same key, the other bank last, when reading %s then reads only the field of its bank', (examplePath: string, extraFields: CnabFieldClass[], expectedNossoNumero: string): void => {
       // Given
       const cnabFile = openExample(examplePath)
@@ -466,11 +486,11 @@ describe('cnab-file', (): void => {
 
   describe('CNAB_EMAIL_FIELDS', (): void => {
     it.each([
-      ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', ['contato@variedadesgama.com.br', 'financeiro@variedadesgama.com.br']],
-      ['bradesco/cnab240/bradesco_cnab_240.txt', ['financeiro@comercialexemplo.com.br']],
-      ['caixa/cnab240/caixa_cnab_240.txt', ['maria.souza@exemplo.com']],
-      ['caixa/cnab400/caixa_cnab_400.REM', ['leticia.modelo@exemplo.com']],
-      ['itau/cnab400/ITAU_cnab_400.REM', ['compras@materiaisomega.com.br']]
+      ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', ['contato@variedadesgama.com.br', 'financeiro@variedadesgama.com.br']],
+      ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', ['financeiro@comercialexemplo.com.br']],
+      ['caixa/cnab240/remessa/caixa_cnab_240.txt', ['maria.souza@exemplo.com']],
+      ['caixa/cnab400/remessa/caixa_cnab_400.REM', ['leticia.modelo@exemplo.com']],
+      ['itau/cnab400/remessa/ITAU_cnab_400.REM', ['compras@materiaisomega.com.br']]
     ])('given document file %s when reading with the e-mail fields then reads only the e-mails of its layout', (examplePath: string, expectedEmail: string[]): void => {
       // Given
       const cnabFile = openExample(examplePath)
@@ -489,10 +509,10 @@ describe('cnab-file', (): void => {
 
   describe('CNAB_TELEFONE_FIELDS', (): void => {
     it.each([
-      ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '11', '98765432'],
-      ['bradesco/cnab240/bradesco_cnab_240.txt', '11', '987654321'],
-      ['caixa/cnab240/caixa_cnab_240.txt', '21', '912345678'],
-      ['caixa/cnab400/caixa_cnab_400.REM', '31', '998877665']
+      ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '11', '98765432'],
+      ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '11', '987654321'],
+      ['caixa/cnab240/remessa/caixa_cnab_240.txt', '21', '912345678'],
+      ['caixa/cnab400/remessa/caixa_cnab_400.REM', '31', '998877665']
     ])('given document file %s when reading with the phone fields then reads only the phone of its layout', (examplePath: string, expectedDdd: string, expectedCelular: string): void => {
       // Given
       const cnabFile = openExample(examplePath)
@@ -511,20 +531,20 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
-    'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM',
-    'bradesco/cnab240/bradesco_cnab_240.txt',
-    'bradesco/cnab400/bradesco_cnab_400.txt',
-    'caixa/cnab240/caixa_cnab_240.txt',
-    'caixa/cnab400/caixa_cnab_400.REM',
-    'itau/cnab240/itau_cnab_240.txt',
-    'itau/cnab400/ITAU_cnab_400.REM',
-    'santander/cnab240/santander_cnab_240.txt',
-    'santander/cnab400/santander_cnab_400.REM',
-    'sicoob/cnab240/sicoob_cnab_240.txt',
-    'sicoob/cnab400/sicoob_cnab_400.REM',
-    'sicredi/cnab240/sicredi_cnab_240.txt',
-    'sicredi/cnab400/sicredi_cnab_400.REM'
+    'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt',
+    'banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM',
+    'bradesco/cnab240/remessa/bradesco_cnab_240.txt',
+    'bradesco/cnab400/remessa/bradesco_cnab_400.txt',
+    'caixa/cnab240/remessa/caixa_cnab_240.txt',
+    'caixa/cnab400/remessa/caixa_cnab_400.REM',
+    'itau/cnab240/remessa/itau_cnab_240.txt',
+    'itau/cnab400/remessa/ITAU_cnab_400.REM',
+    'santander/cnab240/remessa/santander_cnab_240.txt',
+    'santander/cnab400/remessa/santander_cnab_400.REM',
+    'sicoob/cnab240/remessa/sicoob_cnab_240.txt',
+    'sicoob/cnab400/remessa/sicoob_cnab_400.REM',
+    'sicredi/cnab240/remessa/sicredi_cnab_240.txt',
+    'sicredi/cnab400/remessa/sicredi_cnab_400.REM'
   ])('given document file %s when reading then every boleto has the nosso número', (examplePath: string): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -542,20 +562,20 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', 'XX10001-01', '10.010001.01', 1, undefined],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', 'XX10001-01', '10.010001.01', 1, undefined],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', 'XX10001-01', '10.010001.01', 1, undefined],
-    ['caixa/cnab240/caixa_cnab_240.txt', '10001-1 3', '10001-1 3', 1, 3],
-    ['caixa/cnab400/caixa_cnab_400.REM', '10001 1/3', '0000010001', 1, 3],
-    ['itau/cnab240/itau_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
-    ['itau/cnab400/ITAU_cnab_400.REM', '10001-1/3', '000000000000000010001-1/3', 1, 3],
-    ['santander/cnab240/santander_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
-    ['santander/cnab400/santander_cnab_400.REM', 'XX10001-01', '10.010001.01', 1, undefined],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '10001', '10001', undefined, undefined],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', '10001', '10001', undefined, undefined],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', 'XX:10001/1', '50001', 1, undefined],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', '10001-1 3', undefined, 1, 3]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'XX10001-01', '10.010001.01', 1, undefined],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', 'XX10001-01', '10.010001.01', 1, undefined],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', 'XX10001-01', '10.010001.01', 1, undefined],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', '10001-1 3', '10001-1 3', 1, 3],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', '10001 1/3', '0000010001', 1, 3],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', '10001-1/3', '000000000000000010001-1/3', 1, 3],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '10001-1/3', '000000000000000010001-1/3', 1, 3],
+    ['santander/cnab400/remessa/santander_cnab_400.REM', 'XX10001-01', '10.010001.01', 1, undefined],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '10001', '10001', undefined, undefined],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', '10001', '10001', undefined, undefined],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', 'XX:10001/1', '50001', 1, undefined],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', '10001-1 3', undefined, 1, 3]
   ])('given document file %s when reading with the identification and parcela fields then reads them from the boleto', (examplePath: string, expectedSeuNumero: string, expectedUsoDaEmpresa: string | undefined, expectedParcela: number | undefined, expectedTotal: number | undefined): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -576,20 +596,20 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '1', new Date(2026, 11, 16), 0.03],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', undefined, undefined, 3.39],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', '1', new Date(2026, 11, 16), 0.05],
-    ['caixa/cnab240/caixa_cnab_240.txt', '1', new Date(2026, 11, 16), 0.07],
-    ['itau/cnab240/itau_cnab_240.txt', undefined, new Date(2026, 11, 16), 0.09],
-    ['santander/cnab240/santander_cnab_240.txt', '1', new Date(2026, 11, 15), 0.11],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '1', new Date(2026, 11, 16), 0.13],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', '1', new Date(2026, 11, 16), 0.15],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', undefined, undefined, 22.56],
-    ['caixa/cnab400/caixa_cnab_400.REM', '1', new Date(2026, 7, 16), 0.17],
-    ['itau/cnab400/ITAU_cnab_400.REM', undefined, new Date(2026, 6, 6), 6.76],
-    ['santander/cnab400/santander_cnab_400.REM', undefined, undefined, 0.05],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', undefined, undefined, 2],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', 'A', new Date(2026, 5, 22), 0.12]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '1', new Date(2026, 11, 16), 0.03],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', undefined, undefined, 3.39],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '1', new Date(2026, 11, 16), 0.05],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', '1', new Date(2026, 11, 16), 0.07],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', undefined, new Date(2026, 11, 16), 0.09],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '1', new Date(2026, 11, 15), 0.11],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '1', new Date(2026, 11, 16), 0.13],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', '1', new Date(2026, 11, 16), 0.15],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', undefined, undefined, 22.56],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', '1', new Date(2026, 7, 16), 0.17],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', undefined, new Date(2026, 6, 6), 6.76],
+    ['santander/cnab400/remessa/santander_cnab_400.REM', undefined, undefined, 0.05],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', undefined, undefined, 2],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', 'A', new Date(2026, 5, 22), 0.12]
   ])('given document file %s when reading then reads the juros of its layout', (examplePath: string, expectedCodigo: string | undefined, expectedData: Date | undefined, expectedJuros: number): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -608,15 +628,15 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '2', new Date(2027, 0, 21), 2.03],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', '2', new Date(2026, 11, 21), 2.05],
-    ['caixa/cnab240/caixa_cnab_240.txt', '2', new Date(2027, 0, 21), 2.07],
-    ['itau/cnab240/itau_cnab_240.txt', undefined, new Date(2026, 11, 21), 0.19],
-    ['santander/cnab240/santander_cnab_240.txt', '2', new Date(2027, 0, 20), 2.11],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '2', new Date(2026, 11, 21), 2.13],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', '2', new Date(2026, 11, 21), 2.15],
-    ['caixa/cnab400/caixa_cnab_400.REM', '3', new Date(2026, 7, 21), 2.17],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', undefined, undefined, 1.5]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '2', new Date(2027, 0, 21), 2.03],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '2', new Date(2026, 11, 21), 2.05],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', '2', new Date(2027, 0, 21), 2.07],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', undefined, new Date(2026, 11, 21), 0.19],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '2', new Date(2027, 0, 20), 2.11],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '2', new Date(2026, 11, 21), 2.13],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', '2', new Date(2026, 11, 21), 2.15],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', '3', new Date(2026, 7, 21), 2.17],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', undefined, undefined, 1.5]
   ])('given document file %s when reading then reads the juros of the second boleto', (examplePath: string, expectedCodigo: string | undefined, expectedData: Date | undefined, expectedJuros: number): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -631,9 +651,9 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['itau/cnab240/itau_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'P', [119, 126], '30022026'],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'P', [119, 126], '30022026'],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', (line: string): boolean => line[0] == '1', [21, 28], '20260230']
+    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'P', [119, 126], '30022026'],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'P', [119, 126], '30022026'],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] === '1', [21, 28], '20260230']
   ] as Array<[string, (line: string) => boolean, [number, number], string]>)('given document file %s with invalid data de juros when reading then treats it as not informed', (examplePath: string, isJurosLine: (line: string) => boolean, range: [number, number], invalidDate: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))
@@ -656,14 +676,14 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'santander cnab240',
-      examplePath: 'santander/cnab240/santander_cnab_240.txt',
+      examplePath: 'santander/cnab240/remessa/santander_cnab_240.txt',
       isCodeLine: isSegmentoP,
       range: [118, 118] as [number, number],
       codigo: '4'
     },
     {
       bank: 'sicredi cnab400',
-      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      examplePath: 'sicredi/cnab400/remessa/sicredi_cnab_400.REM',
       isCodeLine: isRegistro1,
       range: [19, 19] as [number, number],
       codigo: 'C'
@@ -687,14 +707,14 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'banco do brasil cnab240',
-      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      examplePath: 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt',
       isCodeLine: isSegmentoP,
       range: [118, 118] as [number, number],
       codigo: '4'
     },
     {
       bank: 'caixa cnab400',
-      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      examplePath: 'caixa/cnab400/remessa/caixa_cnab_400.REM',
       isCodeLine: isRegistro1,
       range: [77, 77] as [number, number],
       codigo: 'C'
@@ -727,27 +747,27 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'banco do brasil cnab240',
-      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'
+      examplePath: 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'
     },
     {
       bank: 'bradesco cnab240',
-      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+      examplePath: 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'
     },
     {
       bank: 'caixa cnab240',
-      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+      examplePath: 'caixa/cnab240/remessa/caixa_cnab_240.txt'
     },
     {
       bank: 'santander cnab240',
-      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+      examplePath: 'santander/cnab240/remessa/santander_cnab_240.txt'
     },
     {
       bank: 'sicoob cnab240',
-      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+      examplePath: 'sicoob/cnab240/remessa/sicoob_cnab_240.txt'
     },
     {
       bank: 'sicredi cnab240',
-      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+      examplePath: 'sicredi/cnab240/remessa/sicredi_cnab_240.txt'
     }
   ])('given $bank file with a percentual desconto 1 when reading then reads the codigo, data and valor of the desconto', ({ examplePath }): void => {
     // Given
@@ -775,7 +795,7 @@ describe('cnab-file', (): void => {
     // Given
     const dataDeDesconto = '10122026'
     const valorDeDesconto = '000000000001550'
-    const cnabFile = CnabFile.fromLines(cnab240WithDesconto1Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto, valorDeDesconto))
+    const cnabFile = CnabFile.fromLines(cnab240WithDesconto1Stub('itau/cnab240/remessa/itau_cnab_240.txt', dataDeDesconto, valorDeDesconto))
 
     // When
     const result = cnabFile.validate(true)
@@ -792,19 +812,19 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'bradesco cnab400',
-      examplePath: 'bradesco/cnab400/bradesco_cnab_400.txt'
+      examplePath: 'bradesco/cnab400/remessa/bradesco_cnab_400.txt'
     },
     {
       bank: 'itau cnab400',
-      examplePath: 'itau/cnab400/ITAU_cnab_400.REM'
+      examplePath: 'itau/cnab400/remessa/ITAU_cnab_400.REM'
     },
     {
       bank: 'santander cnab400',
-      examplePath: 'santander/cnab400/santander_cnab_400.REM'
+      examplePath: 'santander/cnab400/remessa/santander_cnab_400.REM'
     },
     {
       bank: 'sicoob cnab400',
-      examplePath: 'sicoob/cnab400/sicoob_cnab_400.REM'
+      examplePath: 'sicoob/cnab400/remessa/sicoob_cnab_400.REM'
     }
   ])('given $bank file with a desconto 1 without codigo de desconto when reading then reads the data and valor and resolves the tipo as valor fixo', ({ examplePath }): void => {
     // Given
@@ -827,13 +847,13 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'caixa cnab400',
-      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      examplePath: 'caixa/cnab400/remessa/caixa_cnab_400.REM',
       codigoRange: getFieldRange(Caixa400.CodigoDeDesconto1BoletoField),
       codigoPercentual: '2'
     },
     {
       bank: 'sicredi cnab400',
-      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      examplePath: 'sicredi/cnab400/remessa/sicredi_cnab_400.REM',
       codigoRange: getFieldRange(Sicredi400.CodigoDeDesconto1BoletoField),
       codigoPercentual: 'B'
     }
@@ -861,23 +881,23 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'bradesco cnab240',
-      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt'
+      examplePath: 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'
     },
     {
       bank: 'caixa cnab240',
-      examplePath: 'caixa/cnab240/caixa_cnab_240.txt'
+      examplePath: 'caixa/cnab240/remessa/caixa_cnab_240.txt'
     },
     {
       bank: 'santander cnab240',
-      examplePath: 'santander/cnab240/santander_cnab_240.txt'
+      examplePath: 'santander/cnab240/remessa/santander_cnab_240.txt'
     },
     {
       bank: 'sicoob cnab240',
-      examplePath: 'sicoob/cnab240/sicoob_cnab_240.txt'
+      examplePath: 'sicoob/cnab240/remessa/sicoob_cnab_240.txt'
     },
     {
       bank: 'sicredi cnab240',
-      examplePath: 'sicredi/cnab240/sicredi_cnab_240.txt'
+      examplePath: 'sicredi/cnab240/remessa/sicredi_cnab_240.txt'
     }
   ])('given $bank file with descontos 2 and 3 in the segment R when reading with CNAB_DESCONTOS_2_E_3_FIELDS then reads the codigo, data and valor of both descontos', ({ examplePath }): void => {
     // Given
@@ -918,7 +938,7 @@ describe('cnab-file', (): void => {
     const valorDeDesconto2 = '000000000001550'
     const dataDeDesconto3 = '12122026'
     const valorDeDesconto3 = '000000000000300'
-    const cnabFile = CnabFile.fromLines(cnab240WithDescontos2E3Stub('itau/cnab240/itau_cnab_240.txt', dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3))
+    const cnabFile = CnabFile.fromLines(cnab240WithDescontos2E3Stub('itau/cnab240/remessa/itau_cnab_240.txt', dataDeDesconto2, valorDeDesconto2, dataDeDesconto3, valorDeDesconto3))
 
     // When
     const result = cnabFile.validate(true, CNAB_DESCONTOS_2_E_3_FIELDS)
@@ -938,7 +958,7 @@ describe('cnab-file', (): void => {
     const valorDeDesconto2 = '0000000001550'
     const dataDeDesconto3 = '121226'
     const valorDeDesconto3 = '0000000000300'
-    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab400/bradesco_cnab_400.txt'))
+    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab400/remessa/bradesco_cnab_400.txt'))
     const registro2Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '2'))
     lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.DataDeDesconto2BoletoField), dataDeDesconto2)
     lines[registro2Index] = replaceLineRange(lines[registro2Index], getFieldRange(Bradesco400.ValorDeDesconto2BoletoField), valorDeDesconto2)
@@ -972,7 +992,7 @@ describe('cnab-file', (): void => {
     const descontoPorDia = '30'
     const dataDeDesconto = '101226'
     const valorPorDia = '0000000001550'
-    const lines = cnab400WithDesconto1Stub('itau/cnab400/ITAU_cnab_400.REM', dataDeDesconto, valorPorDia)
+    const lines = cnab400WithDesconto1Stub('itau/cnab400/remessa/ITAU_cnab_400.REM', dataDeDesconto, valorPorDia)
     const registro1Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '1'))
     lines[registro1Index] = replaceLineRange(lines[registro1Index], instrucaoRange, descontoPorDia)
     const cnabFile = CnabFile.fromLines(lines)
@@ -992,14 +1012,14 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'bradesco cnab240',
-      examplePath: 'bradesco/cnab240/bradesco_cnab_240.txt',
+      examplePath: 'bradesco/cnab240/remessa/bradesco_cnab_240.txt',
       isCodeLine: isSegmentoP,
       codigoField: Bradesco240.CodigoDeDesconto1BoletoField,
       codigo: '5'
     },
     {
       bank: 'caixa cnab400',
-      examplePath: 'caixa/cnab400/caixa_cnab_400.REM',
+      examplePath: 'caixa/cnab400/remessa/caixa_cnab_400.REM',
       isCodeLine: isRegistro1,
       codigoField: Caixa400.CodigoDeDesconto1BoletoField,
       codigo: '3'
@@ -1024,14 +1044,14 @@ describe('cnab-file', (): void => {
   it.each([
     {
       bank: 'banco do brasil cnab240',
-      examplePath: 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt',
+      examplePath: 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt',
       isCodeLine: isSegmentoP,
       codigoField: BancoDoBrasil240.CodigoDeDesconto1BoletoField,
       codigo: '5'
     },
     {
       bank: 'sicredi cnab400',
-      examplePath: 'sicredi/cnab400/sicredi_cnab_400.REM',
+      examplePath: 'sicredi/cnab400/remessa/sicredi_cnab_400.REM',
       isCodeLine: isRegistro1,
       codigoField: Sicredi400.CodigoDeDesconto1BoletoField,
       codigo: '3'
@@ -1096,8 +1116,8 @@ describe('cnab-file', (): void => {
 
   it('given bradesco cnab240 file with invalid data de juros when reading then rejects the file', (): void => {
     // Given
-    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/bradesco_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'P' ? replaceLineRange(line, [119, 126], '30022026') : line))
+    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'))
+      .map((line: string) => (line[7] === '3' && line[13] === 'P' ? replaceLineRange(line, [119, 126], '30022026') : line))
     const cnabFile = CnabFile.fromLines(lines)
 
     // When / Then
@@ -1105,20 +1125,20 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '2', new Date(2026, 11, 16), 1],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', '2', new Date(2026, 11, 15), 2.2],
-    ['caixa/cnab240/caixa_cnab_240.txt', '2', new Date(2026, 11, 16), 2.5],
-    ['itau/cnab240/itau_cnab_240.txt', undefined, undefined, undefined],
-    ['santander/cnab240/santander_cnab_240.txt', '2', new Date(2026, 11, 16), 1.5],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '0', undefined, undefined],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', '2', new Date(2026, 11, 16), 2.3],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', '2', new Date(2026, 6, 21), 2.6],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', '2', undefined, 2.4],
-    ['caixa/cnab400/caixa_cnab_400.REM', undefined, new Date(2026, 7, 16), 5],
-    ['itau/cnab400/ITAU_cnab_400.REM', '2', new Date(2026, 6, 6), 2.7],
-    ['santander/cnab400/santander_cnab_400.REM', '4', new Date(2026, 5, 22), 4],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', undefined, undefined, 2.8],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', undefined, undefined, 2.9]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '2', new Date(2026, 11, 16), 1],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '2', new Date(2026, 11, 15), 2.2],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', '2', new Date(2026, 11, 16), 2.5],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', undefined, undefined, undefined],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '2', new Date(2026, 11, 16), 1.5],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '0', undefined, undefined],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', '2', new Date(2026, 11, 16), 2.3],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', '2', new Date(2026, 6, 21), 2.6],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', '2', undefined, 2.4],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', undefined, new Date(2026, 7, 16), 5],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', '2', new Date(2026, 6, 6), 2.7],
+    ['santander/cnab400/remessa/santander_cnab_400.REM', '4', new Date(2026, 5, 22), 4],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', undefined, undefined, 2.8],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', undefined, undefined, 2.9]
   ])('given document file %s when reading then reads the multa of its layout', (examplePath: string, expectedCodigo: string | undefined, expectedData: Date | undefined, expectedMulta: number | undefined): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -1137,15 +1157,15 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '2', new Date(2027, 0, 21), 1.25],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', '2', new Date(2026, 11, 20), 2],
-    ['itau/cnab240/itau_cnab_240.txt', '2', new Date(2026, 11, 21), 3],
-    ['santander/cnab240/santander_cnab_240.txt', '1', new Date(2027, 0, 21), 3.4],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '2', new Date(2026, 11, 21), 1.75],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', '1', new Date(2026, 11, 21), 4.1],
-    ['caixa/cnab400/caixa_cnab_400.REM', undefined, new Date(2026, 7, 21), 6.3],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', undefined, undefined, 1.9],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', 'A', new Date(2026, 5, 29), 3.6]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '2', new Date(2027, 0, 21), 1.25],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '2', new Date(2026, 11, 20), 2],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', '2', new Date(2026, 11, 21), 3],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '1', new Date(2027, 0, 21), 3.4],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '2', new Date(2026, 11, 21), 1.75],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', '1', new Date(2026, 11, 21), 4.1],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', undefined, new Date(2026, 7, 21), 6.3],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', undefined, undefined, 1.9],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', 'A', new Date(2026, 5, 29), 3.6]
   ])('given document file %s when reading then reads the multa of the second boleto', (examplePath: string, expectedCodigo: string | undefined, expectedData: Date | undefined, expectedMulta: number): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -1160,9 +1180,9 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['santander/cnab240/santander_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [67, 74], '30022026'],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [67, 74], '30022026'],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', (line: string): boolean => line[0] == '1', [29, 36], '20260230']
+    ['santander/cnab240/remessa/santander_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [67, 74], '30022026'],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [67, 74], '30022026'],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] === '1', [29, 36], '20260230']
   ] as Array<[string, (line: string) => boolean, [number, number], string]>)('given document file %s with invalid data de multa when reading then treats it as not informed', (examplePath: string, isMultaLine: (line: string) => boolean, range: [number, number], invalidDate: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))
@@ -1181,8 +1201,8 @@ describe('cnab-file', (): void => {
 
   it('given bradesco cnab240 file with invalid data de multa when reading then rejects the file', (): void => {
     // Given
-    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/bradesco_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'R' ? replaceLineRange(line, [67, 74], '30022026') : line))
+    const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'))
+      .map((line: string) => (line[7] === '3' && line[13] === 'R' ? replaceLineRange(line, [67, 74], '30022026') : line))
     const cnabFile = CnabFile.fromLines(lines)
 
     // When / Then
@@ -1190,20 +1210,20 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['bradesco/cnab240/bradesco_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['caixa/cnab240/caixa_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['itau/cnab240/itau_cnab_240.txt', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['santander/cnab240/santander_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['sicredi/cnab240/sicredi_cnab_240.txt', '03', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL_POR_INDICACAO],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['bradesco/cnab400/bradesco_cnab_400.txt', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['caixa/cnab400/caixa_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['itau/cnab400/ITAU_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['santander/cnab400/santander_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['sicoob/cnab400/sicoob_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
-    ['sicredi/cnab400/sicredi_cnab_400.REM', 'A', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL_POR_INDICACAO]
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['bradesco/cnab240/remessa/bradesco_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['santander/cnab240/remessa/santander_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', '02', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', '03', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL_POR_INDICACAO],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['caixa/cnab400/remessa/caixa_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['santander/cnab400/remessa/santander_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['sicoob/cnab400/remessa/sicoob_cnab_400.REM', '01', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', 'A', CnabEspecieDoTitulo.DUPLICATA_MERCANTIL_POR_INDICACAO]
   ])('given document file %s when reading the first boleto then identifies its especie do titulo', (examplePath: string, expectedCodigo: string, expectedEspecie: CnabEspecieDoTitulo): void => {
     // Given
     const cnabFile = openExample(examplePath)
@@ -1217,11 +1237,11 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['bradesco/cnab400/bradesco_cnab_400.txt', (line: string): boolean => line[0] == '1', [66, 66], 0],
-    ['caixa/cnab240/caixa_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 0],
-    ['itau/cnab240/itau_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 1],
-    ['itau/cnab400/ITAU_cnab_400.REM', (line: string): boolean => line[0] == '2', [2, 2], 0],
-    ['sicoob/cnab240/sicoob_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 0]
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', (line: string): boolean => line[0] === '1', [66, 66], 0],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 0],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 1],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', (line: string): boolean => line[0] === '2', [2, 2], 0],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 0]
   ] as Array<[string, (line: string) => boolean, [number, number], number]>)('given document file %s with codigo de multa 0 when reading then resolves it as isento', (examplePath: string, isMultaLine: (line: string) => boolean, range: [number, number], boletoIndex: number): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))

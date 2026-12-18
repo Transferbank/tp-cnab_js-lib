@@ -10,13 +10,13 @@ import { CNAB_DATA_DE_MULTA_FIELDS } from '@cnab/bank/cnab-multa-fields'
 import { CNAB_DESCONTOS_2_E_3_FIELDS } from '@cnab/bank/cnab-desconto-fields'
 import { getTipoDeDesconto } from '@cnab/bank/cnab-tipo-de-desconto-tables'
 import { CnabTipoDeDesconto } from '@cnab/type/cnab-tipo-de-desconto'
-import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/fields'
-import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/fields'
-import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/comando-boleto-field'
+import * as BancoDoBrasil240 from '@cnab/bank/banco-do-brasil/cnab/cnab240/field/remessa/fields'
+import * as BancoDoBrasil400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/remessa/fields'
+import { ComandoBoletoField as BancoDoBrasil400ComandoBoletoField } from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/remessa/comando-boleto-field'
 import { getFieldRange, openExample, readExampleLines, replaceLineRange, resPath } from '@test/test-utils'
 
 function bancoDoBrasil240WithJurosAndMultaStub(especie: string, juros: string, multa: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
   lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], [107, 108], especie)
@@ -26,7 +26,7 @@ function bancoDoBrasil240WithJurosAndMultaStub(especie: string, juros: string, m
 }
 
 function bancoDoBrasil400WithJurosAndMultaStub(especie: string, juros: string, multa: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM'))
   const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
   const registro5Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '5', '99'))
   lines[registro7Index] = replaceLineRange(lines[registro7Index], [148, 149], especie)
@@ -36,7 +36,7 @@ function bancoDoBrasil400WithJurosAndMultaStub(especie: string, juros: string, m
 }
 
 function bancoDoBrasil240WithDescontosStub(especie: string, valorDeDesconto1: string, valorDeDesconto2: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
   lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.EspecieDoTituloBoletoField), especie)
@@ -46,7 +46,7 @@ function bancoDoBrasil240WithDescontosStub(especie: string, valorDeDesconto1: st
 }
 
 function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: string, valorDeDesconto2: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM'))
   const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
   lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400.EspecieDoTituloBoletoField), especie)
   lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400.ValorDeDesconto1BoletoField), valorDeDesconto1)
@@ -56,7 +56,7 @@ function bancoDoBrasil400WithDescontosStub(especie: string, valorDeDesconto1: st
 }
 
 function bancoDoBrasil400WithRegistro7Stub(comando: string, descontoPositions: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM'))
   const registro7Index = lines.findIndex(line => Cnab400LineTypeChecker.isRegistro(line, '7'))
   lines[registro7Index] = replaceLineRange(lines[registro7Index], getFieldRange(BancoDoBrasil400ComandoBoletoField), comando)
   lines[registro7Index] = replaceLineRange(lines[registro7Index], [174, 192], descontoPositions)
@@ -74,7 +74,7 @@ function bancoDoBrasil400WithValoresDeDescontoStub(comando: string, descontoPosi
 }
 
 function bancoDoBrasil240WithCodigosDeDescontoStub(codigoDeDesconto1: string, codigoDeDesconto2: string, codigoDeDesconto3: string): string[] {
-  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+  const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
   const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
   const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
   lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoDeDesconto1)
@@ -92,7 +92,7 @@ describe('banco do brasil cnab-file', (): void => {
 
     it('given e-mails in both segments when reading then joins them in a single list', (): void => {
       // Given
-      const rawLines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+      const rawLines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
 
       // When
       const emails = readLastBoletoEmails(rawLines)
@@ -103,8 +103,8 @@ describe('banco do brasil cnab-file', (): void => {
 
     it('given the same e-mail in both segments when reading then keeps it only once', (): void => {
       // Given
-      const rawLines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
-      const segmentoYIndex = rawLines.findIndex((line: string) => line[13] == 'Y')
+      const rawLines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
+      const segmentoYIndex = rawLines.findIndex((line: string) => line[13] === 'Y')
       rawLines[segmentoYIndex] = replaceLineRange(rawLines[segmentoYIndex], [20, 69], 'financeiro@exemplo.com')
 
       // When
@@ -117,7 +117,7 @@ describe('banco do brasil cnab-file', (): void => {
 
   it('given banco do brasil cnab400 with record 5 service type 03 when reading the seu número then it replaces the one in record 7', (): void => {
     // Given
-    const cnabFile = openExample('banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM')
+    const cnabFile = openExample('banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM')
 
     // When
     const boletos = cnabFile.read(CNAB_SEU_NUMERO_FIELDS).boletos
@@ -229,7 +229,7 @@ describe('banco do brasil cnab-file', (): void => {
     const valorDeDesconto2 = '000000000001550'
     const dataDeDesconto3 = '12122026'
     const valorDeDesconto3 = '000000000000300'
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt'))
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
     const segmentoPIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoP(line))
     const segmentoRIndex = lines.findIndex(line => Cnab240LineTypeChecker.isSegmentoR(line))
     lines[segmentoPIndex] = replaceLineRange(lines[segmentoPIndex], getFieldRange(BancoDoBrasil240.CodigoDeDesconto1BoletoField), codigoValorFixo)
@@ -642,7 +642,7 @@ describe('banco do brasil cnab-file', (): void => {
 
   it('given banco do brasil cnab240 boleto with zeroed segment R multa when reading then has no multa', (): void => {
     // Given
-    const cnabFile = openExample('banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt')
+    const cnabFile = openExample('banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt')
 
     // When
     const boleto = cnabFile.read(CNAB_DATA_DE_MULTA_FIELDS).boletos[2]
@@ -655,7 +655,7 @@ describe('banco do brasil cnab-file', (): void => {
 
   it('given banco do brasil cnab400 boleto without registro 5 de multa when reading then has no multa', (): void => {
     // Given
-    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM'))
+    const lines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM'))
     const multaLines = lines.filter((line: string) => line.startsWith('599'))
     const linesWithoutSecondMulta = lines.filter((line: string) => line !== multaLines[1])
     const boletosWithMulta = CnabFile.fromLines(lines).read(CNAB_DATA_DE_MULTA_FIELDS).boletos
@@ -673,10 +673,10 @@ describe('banco do brasil cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', 'an especie outside the table', (line: string): boolean => line[7] == '3' && line[13] == 'P', [107, 108], '99'],
-    ['banco-do-brasil/cnab240/banco_do_brasil_cnab_240.txt', 'a blank especie', (line: string): boolean => line[7] == '3' && line[13] == 'P', [107, 108], '  '],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', 'an especie outside the table', (line: string): boolean => line[0] == '7', [148, 149], '99'],
-    ['banco-do-brasil/cnab400/banco_do_brasil_cnab_400.REM', 'a blank especie', (line: string): boolean => line[0] == '7', [148, 149], '  ']
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'an especie outside the table', (line: string): boolean => line[7] === '3' && line[13] === 'P', [107, 108], '99'],
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'a blank especie', (line: string): boolean => line[7] === '3' && line[13] === 'P', [107, 108], '  '],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'an especie outside the table', (line: string): boolean => line[0] === '7', [148, 149], '99'],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'a blank especie', (line: string): boolean => line[0] === '7', [148, 149], '  ']
   ] as Array<[string, string, (line: string) => boolean, [number, number], string]>)('given document file %s with %s when validating then rejects the file because of the especie do titulo', (examplePath: string, _: string, isEspecieLine: (line: string) => boolean, range: [number, number], especie: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))
