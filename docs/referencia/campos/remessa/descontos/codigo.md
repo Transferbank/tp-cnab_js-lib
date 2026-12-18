@@ -2,7 +2,7 @@
 
 O código diz como ler o [valor do desconto](valor.md): em reais ou como percentual, até a data limite ou por dia de antecipação. É [opcional](../../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os layouts sem o campo estão em [Por banco e formato](README.md#por-banco-e-formato).
 
-| Chave                  | Tipo     | Leitura | Validação                    |
+| Campo                  | Tipo     | Leitura | Validação                    |
 | ---------------------- | -------- | ------- | ---------------------------- |
 | `codigo_de_desconto_1` | `string` | padrão  | um código da tabela do banco |
 | `codigo_de_desconto_2` | `string` | extra   | um código da tabela do banco |
@@ -73,32 +73,28 @@ A tabela traz só os layouts com campo de código. O Banco do Brasil 400 e o Ita
 - **Banco do Brasil 240:** o manual não diz se o código `3` conta dia corrido ou útil. Os descontos 2 e 3 precisam repetir o código do primeiro desconto: um código diferente, ou um código nos descontos 2 e 3 sem código no primeiro, recusa o arquivo.
 - **Sicredi 400:** o código do primeiro desconto costuma vir preenchido mesmo sem desconto. Sem valor, o boleto não tem desconto.
 
-## Desconto por dia no Banco do Brasil 400 e no Itaú 400
-
-Em muitos layouts, um campo de código diz se o desconto é até a data ou por dia. O Banco do Brasil 400 e o Itaú 400 não têm esse campo, mas aceitam os dois descontos:
-
-- **Desconto até a data (`VALOR_FIXO`):** é o padrão dos dois layouts. Quem paga até a data limite ganha o valor do desconto.
-- **Desconto por dia de antecipação (`VALOR_POR_ANTECIPACAO`):** é a exceção. O valor é o desconto de cada dia, e quem paga mais cedo ganha mais desconto.
-
-Quando o desconto é por dia, o arquivo avisa em outro campo, e cada banco usa uma maneira de informar:
-
-- **Banco do Brasil 400:** o arquivo traz `777777` no campo da data do primeiro desconto. Como `777777` não é uma data, o boleto fica sem `data_de_desconto_1`.
-- **Itaú 400:** o arquivo traz `30` ("importância de desconto por dia") numa das duas instruções de cobrança do boleto. O campo da data continua com a data, em `data_de_desconto_1`.
-
-A lib lê esse aviso e o entrega em `codigo_de_desconto_1`, como se fosse o código do desconto. No desconto até a data não há aviso, e `codigo_de_desconto_1` não aparece em `fields`.
-
-Para saber qual é o desconto, passe `codigo_de_desconto_1` para `getTipoDeDesconto`, ou `null` quando ele não aparece, como no exemplo de [Tipo de desconto](#tipo-de-desconto). Com um `valor_de_desconto_1` de `0.5` e um pagamento 5 dias adiantado:
-
-| `codigo_de_desconto_1`                        | `getTipoDeDesconto` devolve | Desconto                 |
-| --------------------------------------------- | --------------------------- | ------------------------ |
-| não aparece                                   | `VALOR_FIXO`, o tipo padrão | R$ 0,50                  |
-| `'777777'` (Banco do Brasil) ou `'30'` (Itaú) | `VALOR_POR_ANTECIPACAO`     | R$ 0,50 por dia, R$ 2,50 |
-
-O tipo padrão também vem quando o boleto não tem desconto. Por isso, confira antes se `valor_de_desconto_1` aparece em `fields`.
-
 ## `codigo_de_desconto_1`
 
 O código do primeiro desconto. É lido por padrão.
+
+### Desconto por dia no Banco do Brasil 400 e no Itaú 400
+
+Esses dois layouts não têm campo de código, mas aceitam desconto até a data e desconto por dia de antecipação. A presença de `codigo_de_desconto_1` em `fields` diz qual é o desconto:
+
+- **Boleto sem `codigo_de_desconto_1`:** o tipo é `VALOR_FIXO`.
+- **Boleto com `codigo_de_desconto_1`:** o tipo é `VALOR_POR_ANTECIPACAO`.
+
+`getTipoDeDesconto` segue essa regra, como no exemplo de [Tipo de desconto](#tipo-de-desconto). Com um `valor_de_desconto_1` de `0.5` e um pagamento 5 dias adiantado:
+
+| `codigo_de_desconto_1`                        | `getTipoDeDesconto` devolve | Desconto                 |
+| --------------------------------------------- | --------------------------- | ------------------------ |
+| não aparece                                   | `VALOR_FIXO`                | R$ 0,50                  |
+| `'777777'` (Banco do Brasil) ou `'30'` (Itaú) | `VALOR_POR_ANTECIPACAO`     | R$ 0,50 por dia, R$ 2,50 |
+
+Dois cuidados:
+
+- `VALOR_FIXO` também vem quando o boleto não tem desconto. Confira antes se `valor_de_desconto_1` aparece em `fields`.
+- No desconto por dia do Banco do Brasil 400, `data_de_desconto_1` não aparece. No Itaú 400, ela continua em `fields`.
 
 ## `codigo_de_desconto_2`
 
