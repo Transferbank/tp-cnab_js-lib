@@ -16,7 +16,7 @@ import {
   CnabInvalidFileException
 } from '@cnab/exception/cnab-exception'
 
-const CNAB_BANK_SCHEMAS_BY_FILE_TYPE: Record<CnabFileType, Record<CnabBank, Record<CnabFormat, CnabSchema>>> = {
+const CNAB_SCHEMAS: Record<CnabFileType, Record<CnabBank, Record<CnabFormat, CnabSchema>>> = {
   [CnabFileType.REMESSA]: CNAB_REMESSA_BANK_SCHEMAS,
   [CnabFileType.RETORNO]: CNAB_RETORNO_BANK_SCHEMAS
 }
@@ -78,7 +78,7 @@ export class CnabFile {
   }
 
   private static getSchema(fileType: CnabFileType, bank: CnabBank, format: CnabFormat): CnabSchema {
-    const schema = CNAB_BANK_SCHEMAS_BY_FILE_TYPE[fileType][bank]?.[format]
+    const schema = CNAB_SCHEMAS[fileType][bank]?.[format]
     if (schema == null) throw new CnabBankSchemaNotFoundException(bank, format, fileType)
     return schema
   }
