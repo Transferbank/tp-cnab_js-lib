@@ -2,7 +2,7 @@ import { describe, it, expect } from '@jest/globals'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabOcorrencia, CnabOcorrenciaTable } from '@cnab/type/cnab-ocorrencia'
-import { CNAB_OCORRENCIA_TABLES, getOcorrencia, getOcorrenciaDescription } from '@cnab/bank/cnab-ocorrencia-tables'
+import { CNAB_OCORRENCIA_TABLES, getOcorrencia, getOcorrenciaDescription } from '@cnab/bank/retorno/cnab-ocorrencia-tables'
 import { isValidOcorrenciaCode } from '@cnab/utils/ocorrencia-parser'
 
 const tables: Array<[string, string, CnabOcorrenciaTable]> = []
