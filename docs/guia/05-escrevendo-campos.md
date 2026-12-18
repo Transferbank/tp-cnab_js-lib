@@ -55,13 +55,11 @@ class ValorDoAbatimentoBoletoField extends CnabField<number> {
 
 Diz a que parte do arquivo o campo pertence:
 
-| Valor                   | Parte do arquivo                                                        |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `CnabFieldType.BOLETO`  | as linhas dos boletos                                                   |
-| `CnabFieldType.HEADER`  | o [cabeçalho](../conceitos.md#cabeçalho-e-fechamento), a primeira linha |
-| `CnabFieldType.TRAILER` | o [fechamento](../conceitos.md#cabeçalho-e-fechamento), a última linha  |
-
-Por enquanto, a leitura só devolve os dados dos boletos. Um campo do cabeçalho ou do fechamento é validado, e pode recusar o arquivo, mas o valor dele não aparece em nenhum `fields`. Ou seja, hoje só é possível ler dados que estão nas linhas dos boletos.
+| Valor                   | Parte do arquivo                                                        | Onde o valor aparece    |
+| ----------------------- | ----------------------------------------------------------------------- | ----------------------- |
+| `CnabFieldType.BOLETO`  | as linhas dos boletos                                                   | `fields` de cada boleto |
+| `CnabFieldType.HEADER`  | o [cabeçalho](../conceitos.md#cabeçalho-e-fechamento), a primeira linha | `cnab.header.fields`    |
+| `CnabFieldType.TRAILER` | o [fechamento](../conceitos.md#cabeçalho-e-fechamento), a última linha  | `cnab.trailer.fields`   |
 
 ### `bank` e `format`
 

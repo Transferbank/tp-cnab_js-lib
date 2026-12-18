@@ -2,8 +2,37 @@ import { describe, it, expect } from '@jest/globals'
 import * as path from 'path'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabOcorrencia } from '@cnab/type/cnab-ocorrencia'
+import { CnabFieldType } from '@cnab/type/cnab-field-type'
+import { CnabField } from '@cnab/type/cnab-field'
+import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { getOcorrencia } from '@cnab/bank/retorno/cnab-ocorrencia-tables'
 import { readExampleLines, resPath } from '@test/test-utils'
+
+abstract class AnyLineFieldStub extends CnabField<string> {
+  shouldValidate(): boolean {
+    return true
+  }
+
+  protected performValidation(): CnabValidationResult {
+    return { isValid: true, errors: [] }
+  }
+
+  protected parseValue(rawValue: string): string {
+    return rawValue
+  }
+}
+
+class NomeDoBancoHeaderFieldStub extends AnyLineFieldStub {
+  static readonly fieldType = CnabFieldType.HEADER
+  readonly fieldKey = 'nome_do_banco'
+  readonly range: [number, number] = [80, 94]
+}
+
+class SequencialTrailerFieldStub extends AnyLineFieldStub {
+  static readonly fieldType = CnabFieldType.TRAILER
+  readonly fieldKey = 'sequencial_do_trailer'
+  readonly range: [number, number] = [395, 400]
+}
 
 describe('cnab-file retorno', (): void => {
   it.each([
@@ -67,4 +96,18 @@ describe('cnab-file retorno', (): void => {
       expect(valoresPagos).toEqual(expectedValoresPagos)
     }
   )
+
+  it('given extra header and trailer fields when reading then they are read into the header and trailer without touching the boletos', (): void => {
+    // Given
+    const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), 'bradesco/cnab400/retorno/bradesco_cnab_400.RET')))
+    const withoutExtras = cnabFile.read()
+
+    // When
+    const cnab = cnabFile.read([NomeDoBancoHeaderFieldStub, SequencialTrailerFieldStub])
+
+    // Then
+    expect(cnab.header.fields).toEqual({ nome_do_banco: 'BRADESCO' })
+    expect(cnab.trailer.fields).toEqual({ sequencial_do_trailer: '000042' })
+    expect(cnab.boletos).toEqual(withoutExtras.boletos)
+  })
 })
