@@ -12,7 +12,7 @@ const cases: Array<[string, CnabFieldClass<number>, [number, number]]> = [
 ]
 
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, range: [number, number]): void => {
-  it('given a filled amount in a detail record when reading then returns it in reais', (): void => {
+  it('given an amount in cents when reading the field then returns the amount in reais', (): void => {
     // Given
     const amount = '0000000123456'
     const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), range, amount)
@@ -30,7 +30,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, range
 })
 
 describe('ValorBoletoField', (): void => {
-  it('given a header record when checking then does not read the field', (): void => {
+  it('given a header record when reading then ignores the field', (): void => {
     // Given
     const field = new ValorPagoBoletoField(cnab400RetornoLineStub('0'), 1)
 

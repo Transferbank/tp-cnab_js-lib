@@ -12,7 +12,7 @@ const cases: Array<[string, CnabFieldClass<string>, [number, number], string]> =
 ]
 
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range: [number, number], value: string): void => {
-  it('given a detail record when reading then returns the field as written', (): void => {
+  it('given a detail record when reading the field then returns the identifier as text', (): void => {
     // Given
     const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), range, value)
     const field = new FieldClass(registroDetalhe, 1)
@@ -29,7 +29,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<string>, range
 })
 
 describe('IdentificacaoBoletoField', (): void => {
-  it('given a header record when checking then does not read the field', (): void => {
+  it('given a header record when reading then ignores the field', (): void => {
     // Given
     const field = new NossoNumeroBoletoField(cnab400RetornoLineStub('0'), 1)
 

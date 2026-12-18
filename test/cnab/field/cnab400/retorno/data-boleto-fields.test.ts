@@ -10,7 +10,7 @@ const cases: Array<[string, CnabFieldClass<Date>, [number, number]]> = [
 ]
 
 describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<Date>, range: [number, number]): void => {
-  it('given a filled date in a detail record when reading then returns it', (): void => {
+  it('given a date in DDMMYY format when reading the field then returns the corresponding date', (): void => {
     // Given
     const date = '030626'
     const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), range, date)
@@ -28,7 +28,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<Date>, range: 
 })
 
 describe('DataBoletoField', (): void => {
-  it('given a header record when checking then does not read the field', (): void => {
+  it('given a header record when reading then ignores the field', (): void => {
     // Given
     const field = new DataDeCreditoBoletoField(cnab400RetornoLineStub('0'), 1)
 

@@ -4,7 +4,7 @@ import { cnab400RetornoLineStub, getFieldRange, replaceLineRange } from '@test/t
 import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab400/retorno/codigo-de-ocorrencia-boleto-field'
 
 describe('CodigoDeOcorrenciaBoletoField', (): void => {
-  it('given a detail record when reading then returns the code as written', (): void => {
+  it('given a detail record when reading the field then returns código de Ocorrência', (): void => {
     // Given
     const codigoDeLiquidacao = '06'
     const registroDetalhe = replaceLineRange(cnab400RetornoLineStub('1'), [109, 110], codigoDeLiquidacao)
