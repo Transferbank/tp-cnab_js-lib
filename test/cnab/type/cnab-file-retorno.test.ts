@@ -45,11 +45,11 @@ describe('cnab-file retorno', (): void => {
   )
 
   it.each([
-    ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [1234.5, 252.5, null]],
-    ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [2309.66, 8825.14, null]]
+    ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [1234.5, 252.5, undefined]],
+    ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [2309.66, 8825.14, undefined]]
   ])(
     'given retorno file %s when reading then returns the valor pago of the liquidações and none for the baixa',
-    (examplePath: string, expectedValoresPagos: Array<number | null>): void => {
+    (examplePath: string, expectedValoresPagos: Array<number | undefined>): void => {
       // Given
       const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), examplePath)))
 
@@ -59,7 +59,7 @@ describe('cnab-file retorno', (): void => {
       for (const boleto of boletos) {
         const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
         if (ocorrencia != CnabOcorrencia.ENTRADA_CONFIRMADA) {
-          valoresPagos.push(boleto.fields.valor_pago ?? null)
+          valoresPagos.push(boleto.fields.valor_pago)
         }
       }
 
