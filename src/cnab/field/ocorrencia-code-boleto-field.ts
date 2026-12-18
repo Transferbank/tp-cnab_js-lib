@@ -2,7 +2,7 @@ import { CnabField } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabValidationResult } from '@cnab/type/cnab-validation-result'
 import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
-import { isDigitsOnly } from '@cnab/utils/document-parser'
+import { isValidOcorrenciaCode } from '@cnab/utils/ocorrencia-parser'
 
 export abstract class OcorrenciaCodeBoletoField extends CnabField<string> {
   static readonly fieldType = CnabFieldType.BOLETO
@@ -10,7 +10,7 @@ export abstract class OcorrenciaCodeBoletoField extends CnabField<string> {
 
   protected performValidation(): CnabValidationResult {
     const codigo = this.value
-    if (codigo != null && codigo.length === 2 && isDigitsOnly(codigo)) {
+    if (codigo != null && isValidOcorrenciaCode(codigo)) {
       return { isValid: true, errors: [] }
     }
 
@@ -18,7 +18,7 @@ export abstract class OcorrenciaCodeBoletoField extends CnabField<string> {
       isValid: false,
       errors: [
         new CnabGenericFieldError({
-          message: 'Campo código de ocorrência inválido: deve conter 2 dígitos numéricos',
+          message: 'Campo código de ocorrência inválido: deve conter 2 letras maiúsculas ou dígitos',
           lineNumber: this.lineNumber,
           fieldKey: this.fieldKey,
           range: this.range,
