@@ -24,7 +24,7 @@ export class CodigoDeDesconto2BoletoField extends Cnab240CodigoDeDesconto2Boleto
     }
 
     const codigoDeDesconto1 = this.readFieldInGroup(lines, CodigoDeDesconto1BoletoField)
-    if (codigo == codigoDeDesconto1) {
+    if (codigo === codigoDeDesconto1) {
       return lineResult
     }
 

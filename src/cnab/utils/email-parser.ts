@@ -11,7 +11,7 @@ export function parseEmailList(rawValue: string): string[] {
 }
 
 export function emailListErrorMessage(emails: string[]): string | null {
-  if (emails.length == 0) {
+  if (emails.length === 0) {
     return 'Campo email do sacado inválido: nenhum e-mail informado'
   }
   const invalidEmail = emails.find((email: string) => !isValidEmail(email))

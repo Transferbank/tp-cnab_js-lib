@@ -41,7 +41,7 @@ export function findFirstCnab240SegmentLine(
   optionalRecordCode = '',
   recordType = '3'
 ): string | undefined {
-  return lines.find(line => line[7] == recordType && line[13] == segment && line.startsWith(optionalRecordCode, 17))
+  return lines.find(line => line[7] === recordType && line[13] === segment && line.startsWith(optionalRecordCode, 17))
 }
 
 export function findFirstCnab400RecordLine(lines: string[], recordType: string): string | undefined {

@@ -12,7 +12,7 @@ export class CodigoDeDesconto3BoletoField extends CodigoDeDesconto2BoletoField {
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
     const result = super.validateInGroup(lines, lineResult)
     const codigo = this.readInGroup(lines)
-    const registersBoleto = this.extractRange(this.MOVIMENTO_RANGE) == this.ENTRADA_DE_TITULO
+    const registersBoleto = this.extractRange(this.MOVIMENTO_RANGE) === this.ENTRADA_DE_TITULO
     if (!result.isValid || codigo == null || !registersBoleto) {
       return result
     }
