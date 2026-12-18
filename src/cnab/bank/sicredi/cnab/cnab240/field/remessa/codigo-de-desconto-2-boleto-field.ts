@@ -22,6 +22,6 @@ export class CodigoDeDesconto2BoletoField extends Cnab240CodigoDeDesconto2Boleto
   }
 
   protected registersBoleto(): boolean {
-    return this.extractRange(this.MOVIMENTO_RANGE) == this.ENTRADA_DE_TITULO
+    return this.extractRange(this.MOVIMENTO_RANGE) === this.ENTRADA_DE_TITULO
   }
 }

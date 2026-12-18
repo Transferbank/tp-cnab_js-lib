@@ -433,7 +433,7 @@ describe('cnab-file', (): void => {
     // Given
     const addressFieldKeys = ['endereco_do_sacado', 'bairro_do_sacado', 'cep_do_sacado', 'cidade_do_sacado', 'uf_do_sacado']
     const rawLines = readExampleLines(path.join(resPath(), 'caixa/cnab240/remessa/caixa_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'Q' ? replaceLineRange(line, [74, 153], '') : line))
+      .map((line: string) => (line[7] === '3' && line[13] === 'Q' ? replaceLineRange(line, [74, 153], '') : line))
     const cnabFile = CnabFile.fromLines(rawLines)
 
     // When
@@ -651,9 +651,9 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'P', [119, 126], '30022026'],
-    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'P', [119, 126], '30022026'],
-    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] == '1', [21, 28], '20260230']
+    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'P', [119, 126], '30022026'],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'P', [119, 126], '30022026'],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] === '1', [21, 28], '20260230']
   ] as Array<[string, (line: string) => boolean, [number, number], string]>)('given document file %s with invalid data de juros when reading then treats it as not informed', (examplePath: string, isJurosLine: (line: string) => boolean, range: [number, number], invalidDate: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))
@@ -1117,7 +1117,7 @@ describe('cnab-file', (): void => {
   it('given bradesco cnab240 file with invalid data de juros when reading then rejects the file', (): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'P' ? replaceLineRange(line, [119, 126], '30022026') : line))
+      .map((line: string) => (line[7] === '3' && line[13] === 'P' ? replaceLineRange(line, [119, 126], '30022026') : line))
     const cnabFile = CnabFile.fromLines(lines)
 
     // When / Then
@@ -1180,9 +1180,9 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['santander/cnab240/remessa/santander_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [67, 74], '30022026'],
-    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [67, 74], '30022026'],
-    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] == '1', [29, 36], '20260230']
+    ['santander/cnab240/remessa/santander_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [67, 74], '30022026'],
+    ['sicredi/cnab240/remessa/sicredi_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [67, 74], '30022026'],
+    ['sicredi/cnab400/remessa/sicredi_cnab_400.REM', (line: string): boolean => line[0] === '1', [29, 36], '20260230']
   ] as Array<[string, (line: string) => boolean, [number, number], string]>)('given document file %s with invalid data de multa when reading then treats it as not informed', (examplePath: string, isMultaLine: (line: string) => boolean, range: [number, number], invalidDate: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))
@@ -1202,7 +1202,7 @@ describe('cnab-file', (): void => {
   it('given bradesco cnab240 file with invalid data de multa when reading then rejects the file', (): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), 'bradesco/cnab240/remessa/bradesco_cnab_240.txt'))
-      .map((line: string) => (line[7] == '3' && line[13] == 'R' ? replaceLineRange(line, [67, 74], '30022026') : line))
+      .map((line: string) => (line[7] === '3' && line[13] === 'R' ? replaceLineRange(line, [67, 74], '30022026') : line))
     const cnabFile = CnabFile.fromLines(lines)
 
     // When / Then
@@ -1237,11 +1237,11 @@ describe('cnab-file', (): void => {
   })
 
   it.each([
-    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', (line: string): boolean => line[0] == '1', [66, 66], 0],
-    ['caixa/cnab240/remessa/caixa_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 0],
-    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 1],
-    ['itau/cnab400/remessa/ITAU_cnab_400.REM', (line: string): boolean => line[0] == '2', [2, 2], 0],
-    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', (line: string): boolean => line[7] == '3' && line[13] == 'R', [66, 66], 0]
+    ['bradesco/cnab400/remessa/bradesco_cnab_400.txt', (line: string): boolean => line[0] === '1', [66, 66], 0],
+    ['caixa/cnab240/remessa/caixa_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 0],
+    ['itau/cnab240/remessa/itau_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 1],
+    ['itau/cnab400/remessa/ITAU_cnab_400.REM', (line: string): boolean => line[0] === '2', [2, 2], 0],
+    ['sicoob/cnab240/remessa/sicoob_cnab_240.txt', (line: string): boolean => line[7] === '3' && line[13] === 'R', [66, 66], 0]
   ] as Array<[string, (line: string) => boolean, [number, number], number]>)('given document file %s with codigo de multa 0 when reading then resolves it as isento', (examplePath: string, isMultaLine: (line: string) => boolean, range: [number, number], boletoIndex: number): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))

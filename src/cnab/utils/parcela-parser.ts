@@ -18,7 +18,7 @@ export function findParcela(value: string): Parcela | null {
     if (match == null) continue
 
     const parcela = Number(match[1])
-    if (parcela == 0) return null
+    if (parcela === 0) return null
 
     const total = Number(match[2] ?? 0)
     return { 

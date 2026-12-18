@@ -30,6 +30,6 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
       return false
     }
     const [start, end] = this.INSTRUCAO_RANGE
-    return registro1.rawLine.substring(start - 1, end) == this.CADASTRO_DE_TITULO
+    return registro1.rawLine.substring(start - 1, end) === this.CADASTRO_DE_TITULO
   }
 }

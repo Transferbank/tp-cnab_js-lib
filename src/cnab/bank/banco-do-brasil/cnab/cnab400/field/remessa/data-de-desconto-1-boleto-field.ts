@@ -15,7 +15,7 @@ export class DataDeDesconto1BoletoField extends Cnab400DataDeDesconto1BoletoFiel
   protected readonly noDateValues: string[] = [BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO]
 
   shouldValidate(): boolean {
-    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() == DescontoRangeContent.DESCONTO
+    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() === DescontoRangeContent.DESCONTO
   }
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {

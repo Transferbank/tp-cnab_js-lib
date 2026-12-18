@@ -5,6 +5,6 @@ import { DocumentoSacadoBoletoField as Cnab240DocumentoSacadoBoletoField } from 
 export class DocumentoSacadoBoletoField extends Cnab240DocumentoSacadoBoletoField {
   protected documentType(): DocumentType | null {
     const tipoInscricao = this.extractRangeFromLine(17, 18)
-    return documentTypeByIndicator(tipoInscricao == '0' ? '2' : tipoInscricao, '1', '2')
+    return documentTypeByIndicator(tipoInscricao === '0' ? '2' : tipoInscricao, '1', '2')
   }
 }

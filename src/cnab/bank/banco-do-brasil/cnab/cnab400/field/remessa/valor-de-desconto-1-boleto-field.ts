@@ -13,7 +13,7 @@ export class ValorDeDesconto1BoletoField extends Cnab400ValorDeDesconto1BoletoFi
   protected readonly recordType: string = '7'
 
   shouldValidate(): boolean {
-    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() == DescontoRangeContent.DESCONTO
+    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() === DescontoRangeContent.DESCONTO
   }
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {

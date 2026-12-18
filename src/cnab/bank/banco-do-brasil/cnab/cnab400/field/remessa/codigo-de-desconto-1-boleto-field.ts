@@ -16,7 +16,7 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
   protected readonly recordType: string = '7'
 
   shouldValidate(): boolean {
-    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() == DescontoRangeContent.DESCONTO
+    return super.shouldValidate() && new ComandoBoletoField(this.rawLine, this.lineNumber).descontoRangeContent() === DescontoRangeContent.DESCONTO
   }
 
   validateInGroup(lines: CnabNumberedLine[], lineResult: CnabValidationResult): CnabValidationResult {
@@ -37,6 +37,6 @@ export class CodigoDeDesconto1BoletoField extends Cnab400CodigoDeDesconto1Boleto
 
   protected extractRawValue(): string {
     const rawValue = super.extractRawValue()
-    return rawValue == BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO ? rawValue : this.WITHOUT_CODIGO
+    return rawValue === BANCO_DO_BRASIL_DESCONTO_POR_DIA_CODIGO ? rawValue : this.WITHOUT_CODIGO
   }
 }

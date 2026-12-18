@@ -47,7 +47,7 @@ export class ComandoBoletoField extends CnabField<string> {
     if (comando == null) {
       return DescontoRangeContent.OUTRO
     }
-    const isVendor = comando == this.COMANDO_DE_REGISTRO && this.extractRange(this.MODALIDADE_RANGE) == this.VENDOR_MODALIDADE
+    const isVendor = comando === this.COMANDO_DE_REGISTRO && this.extractRange(this.MODALIDADE_RANGE) === this.VENDOR_MODALIDADE
     if (isVendor) {
       return DescontoRangeContent.BBVENDOR
     }
@@ -55,7 +55,7 @@ export class ComandoBoletoField extends CnabField<string> {
   }
 
   registersBoletoWithDesconto(): boolean {
-    return this.value == this.COMANDO_DE_REGISTRO && this.descontoRangeContent() == DescontoRangeContent.DESCONTO
+    return this.value === this.COMANDO_DE_REGISTRO && this.descontoRangeContent() === DescontoRangeContent.DESCONTO
   }
 
   protected performValidation(): CnabValidationResult {
