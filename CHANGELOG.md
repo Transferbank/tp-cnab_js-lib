@@ -19,7 +19,7 @@ A abertura do arquivo lança `CnabFileTypeNotRecognizedException` quando o cabe�
 ### Adicionado
 
 - `fileType`, que diz se o arquivo aberto é remessa ou retorno (`CnabFileType`).
-- Leitura do arquivo de retorno de todos os bancos, CNAB 240 e CNAB 400, por enquanto só com o `codigo_de_ocorrencia`.
+- Leitura do arquivo de retorno de todos os bancos, CNAB 240 e CNAB 400, por enquanto com o `codigo_de_ocorrencia` e, só no Banco do Brasil, o `valor_pago`.
 - Códigos de ocorrência do retorno: `getOcorrencia` diz o que aconteceu com o boleto, em grupos iguais para todos os bancos, e `getOcorrenciaDescription` traz a descrição do banco.
 - Juros: `juros` e `codigo_de_juros`, traduzido por `getTipoDeJuros`. A data é um campo extra, em `CNAB_DATA_DE_JUROS_FIELDS`.
 - Multa: `multa` e `codigo_de_multa`, traduzido por `getTipoDeMulta`. A data é um campo extra, em `CNAB_DATA_DE_MULTA_FIELDS`.
