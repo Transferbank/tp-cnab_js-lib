@@ -16,7 +16,7 @@ export class CodigoDeOcorrenciaBoletoField extends CnabField<string> {
 
   protected performValidation(): CnabValidationResult {
     const value = this.value
-    const isValid = value != null && value.length == 2 && isDigitsOnly(value)
+    const isValid = value != null && value.length === 2 && isDigitsOnly(value)
     const errors = []
 
     if (!isValid) {
