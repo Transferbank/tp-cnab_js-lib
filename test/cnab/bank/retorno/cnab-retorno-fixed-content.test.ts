@@ -3,7 +3,7 @@ import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFile } from '@cnab/type/cnab-file'
 import { CnabFileType } from '@cnab/type/cnab-file-type'
 import { CnabFixedContent } from '@cnab/type/cnab-fixed-content'
-import { CNAB400_RETORNO_FIXED_CONTENT } from '@cnab/bank/cnab-retorno-fixed-content'
+import { CNAB400_RETORNO_FIXED_CONTENT } from '@cnab/bank/retorno/cnab-retorno-fixed-content'
 import { writeAtRange } from '@cnab/utils/value-formatter'
 
 const banks: CnabBank[] = [
