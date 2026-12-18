@@ -34,7 +34,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
   it.each([
     ['blank', '  '],
     ['non numeric', 'A6']
-  ])('given a %s occurrence code in segment T when validating then reports an invalid format', (_: string, code: string): void => {
+  ])('given a segment T line with %s code when validating then returns field error', (_: string, code: string): void => {
     // Given
     const range = getFieldRange(CodigoDeOcorrenciaBoletoField)
     const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, code)
