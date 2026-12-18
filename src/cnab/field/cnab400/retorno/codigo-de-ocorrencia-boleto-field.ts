@@ -11,7 +11,7 @@ export class CodigoDeOcorrenciaBoletoField extends OcorrenciaCodeBoletoField {
   }
 
   protected isWritable(value: unknown): value is string {
-    return typeof value == 'string'
+    return typeof value === 'string'
   }
 
   protected formatValue(value: string | null, length: number): string {

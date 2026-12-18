@@ -21,7 +21,7 @@ export abstract class IdentificacaoBoletoField extends CnabField<string> {
   }
 
   protected isWritable(value: unknown): value is string {
-    return typeof value == 'string'
+    return typeof value === 'string'
   }
 
   protected formatValue(value: string | null, length: number): string {

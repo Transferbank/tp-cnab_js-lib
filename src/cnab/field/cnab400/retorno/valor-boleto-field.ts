@@ -10,7 +10,7 @@ export abstract class ValorBoletoField extends ImpliedDecimalBoletoField {
   }
 
   protected isWritable(value: unknown): value is number {
-    return typeof value == 'number' && Number.isFinite(value)
+    return typeof value === 'number' && Number.isFinite(value)
   }
 
   protected formatValue(value: number | null, length: number): string {

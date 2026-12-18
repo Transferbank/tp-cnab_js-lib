@@ -49,7 +49,7 @@ export function formatDateDDMMAA(value: Date): string {
   const day = String(value.getDate()).padStart(2, '0')
   const month = String(value.getMonth() + 1).padStart(2, '0')
   const formatted = `${day}${month}${String(year).slice(-2)}`
-  if (parseDateDDMMAA(formatted)?.getFullYear() != year) {
+  if (parseDateDDMMAA(formatted)?.getFullYear() !== year) {
     throw new RangeError(`ano ${year} não pode ser escrito com 2 dígitos`)
   }
   return formatted

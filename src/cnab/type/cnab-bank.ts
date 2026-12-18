@@ -25,7 +25,7 @@ const BANK_CODES: Record<CnabBank, string> = {
 export namespace CnabBank {
   export function fromCode(code: string): CnabBank | null {
     const banks = Object.keys(BANK_CODES) as CnabBank[]
-    return banks.find((bank: CnabBank): boolean => BANK_CODES[bank] == code) ?? null
+    return banks.find((bank: CnabBank): boolean => BANK_CODES[bank] === code) ?? null
   }
 
   export function toCode(bank: CnabBank): string {
