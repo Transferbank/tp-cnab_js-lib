@@ -2,7 +2,7 @@
 
 O [arquivo de retorno](../../../conceitos.md#remessa-e-retorno) diz o que aconteceu com cada boleto depois que o banco recebeu a remessa.
 
-> **Em desenvolvimento:** por enquanto, a lib lê só o `codigo_de_ocorrencia`. Os outros campos desta página ainda não aparecem em `fields`.
+> **Em desenvolvimento:** por enquanto, a lib lê o `codigo_de_ocorrencia` em todos os bancos e o `valor_pago` só no Banco do Brasil. Os outros campos desta página ainda não aparecem em `fields`.
 
 Os campos estão agrupados pelo que respondem:
 
@@ -22,7 +22,7 @@ Os campos estão agrupados pelo que respondem:
 | `seu_numero`                                   | `string` | identificação | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
 | `uso_da_empresa`                               | `string` | identificação | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
 | `valor_do_titulo`                              | `number` | pagamento     | o valor do boleto                                                                                           |
-| `valor_pago`                                   | `number` | pagamento     | o valor recebido                                                                                            |
+| [`valor_pago`](pagamento/valor-pago.md)        | `number` | pagamento     | o valor recebido                                                                                            |
 
 Só `codigo_de_ocorrencia` é [obrigatório](../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os outros dependem do que aconteceu: um boleto que só foi registrado, por exemplo, não tem valor pago.
 
