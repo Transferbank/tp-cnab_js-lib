@@ -58,7 +58,7 @@ describe('cnab-file retorno', (): void => {
       const valoresPagos: unknown[] = []
       for (const boleto of boletos) {
         const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
-        if (ocorrencia != CnabOcorrencia.ENTRADA_CONFIRMADA) {
+        if (ocorrencia !== CnabOcorrencia.ENTRADA_CONFIRMADA) {
           valoresPagos.push(boleto.fields.valor_pago)
         }
       }
