@@ -4,7 +4,7 @@ import { cnab240RetornoLineStub, getFieldRange, replaceLineRange } from '@test/t
 import { CodigoDeOcorrenciaBoletoField } from '@cnab/field/cnab240/retorno/codigo-de-ocorrencia-boleto-field'
 
 describe('CodigoDeOcorrenciaBoletoField', (): void => {
-  it('given a segment T line when reading then returns the code as written', (): void => {
+  it('given segment T when reading the field then returns the occurrence code', (): void => {
     // Given
     const codigoDeLiquidacao = '06'
     const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), [16, 17], codigoDeLiquidacao)
@@ -20,7 +20,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
     expect(field.value).toBe(codigoDeLiquidacao)
   })
 
-  it('given a segment U line when checking then does not read the field', (): void => {
+  it('given segment U when reading the field then ignores the occurrence code', (): void => {
     // Given
     const field = new CodigoDeOcorrenciaBoletoField(cnab240RetornoLineStub('3', 'U'), 1)
 
@@ -34,7 +34,7 @@ describe('CodigoDeOcorrenciaBoletoField', (): void => {
   it.each([
     ['blank', '  '],
     ['non numeric', 'A6']
-  ])('given a segment T line with %s code when validating then returns field error', (_: string, code: string): void => {
+  ])('given a %s occurrence code in segment T when validating then reports an invalid format', (_: string, code: string): void => {
     // Given
     const range = getFieldRange(CodigoDeOcorrenciaBoletoField)
     const segmentoT = replaceLineRange(cnab240RetornoLineStub('3', 'T'), range, code)
