@@ -8,7 +8,7 @@ import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
 import { CnabFixedContent } from '@cnab/type/cnab-fixed-content'
 import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { CNAB_RETORNO_BANK_SCHEMAS } from '@cnab/bank/cnab-retorno-bank-schemas'
-import { CNAB400_RETORNO_FIXED_CONTENT } from '@cnab/bank/cnab-retorno-fixed-content'
+import { CNAB400_RETORNO_FIXED_CONTENT } from '@cnab/bank/retorno/cnab-retorno-fixed-content'
 import {
   CnabInvalidFileException,
   CnabMinimumLinesNotReachedException,
