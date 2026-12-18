@@ -29,7 +29,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, segme
   })
 })
 
-describe('ValorBoletoField', (): void => {
+describe('ValorPagoBoletoField', (): void => {
   it('given a line of another segment when checking then does not read the field', (): void => {
     // Given
     const field = new ValorPagoBoletoField(cnab240RetornoLineStub('3', 'T'), 1)
