@@ -38,11 +38,12 @@ const lines = allLines.filter(line => line.length > 0)
 const cnabFile = openCnabFileFromLines(lines)
 ```
 
-Ao abrir, a lib descobre o banco, o [formato](../conceitos.md#formato-e-layout) e a quantidade de [boletos](../conceitos.md#boleto) pelo próprio conteúdo do arquivo:
+Ao abrir, a lib descobre o banco, o [formato](../conceitos.md#formato-e-layout), o [tipo do arquivo](../conceitos.md#remessa-e-retorno) e a quantidade de [boletos](../conceitos.md#boleto) pelo próprio conteúdo do arquivo:
 
 ```ts
 cnabFile.bank // ex: CnabBank.BRADESCO
 cnabFile.format // ex: CnabFormat.CNAB240
+cnabFile.fileType // CnabFileType.REMESSA ou CnabFileType.RETORNO
 cnabFile.boletoCount // ex: 3
 ```
 
@@ -50,8 +51,9 @@ A abertura lança uma exceção quando:
 
 - o arquivo tem menos de 3 linhas;
 - o formato não é reconhecido;
+- o cabeçalho não diz se o arquivo é remessa ou retorno;
 - o banco não é reconhecido;
-- a lib ainda não lê aquele formato para aquele banco.
+- a lib ainda não lê aquele banco, formato ou tipo de arquivo, como acontece com o retorno.
 
 As exceções estão no guia [Validando arquivos](02-validando-arquivos.md).
 

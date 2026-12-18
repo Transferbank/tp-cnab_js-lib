@@ -1,3 +1,29 @@
 # Campos do retorno
 
-Os campos do retorno serão documentados aqui com as próximas implementações.
+O [arquivo de retorno](../../../conceitos.md#remessa-e-retorno) diz o que aconteceu com cada boleto depois que o banco recebeu a remessa.
+
+> **Em desenvolvimento:** a lib ainda não lê o retorno de nenhum banco. Esta página mostra os campos que ele vai trazer, nos dois formatos.
+
+Os campos estão agrupados pelo que respondem:
+
+- **Ocorrência:** o que aconteceu com o boleto e quando;
+- **Pagamento:** quanto foi recebido e quando o dinheiro entra na conta;
+- **Identificação:** de qual boleto da remessa o retorno fala.
+
+## Todos os campos
+
+| Campo                  | Tipo     | Grupo         | O que traz                                                                                                  |
+| ---------------------- | -------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `codigo_de_ocorrencia` | `string` | ocorrência    | o que aconteceu, como registro aceito ou recusado, pagamento ou baixa                                       |
+| `data_de_credito`      | `Date`   | pagamento     | quando o dinheiro entra na conta da empresa                                                                 |
+| `data_de_ocorrencia`   | `Date`   | ocorrência    | quando aconteceu                                                                                            |
+| `juros_multa`          | `number` | pagamento     | os juros e a multa recebidos, num valor só                                                                  |
+| `nosso_numero`         | `string` | identificação | o [nosso número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa) do boleto, como na remessa |
+| `seu_numero`           | `string` | identificação | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
+| `uso_da_empresa`       | `string` | identificação | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
+| `valor_do_titulo`      | `number` | pagamento     | o valor do boleto                                                                                           |
+| `valor_pago`           | `number` | pagamento     | o valor recebido                                                                                            |
+
+Só `codigo_de_ocorrencia` é [obrigatório](../../../conceitos.md#campo-opcional-e-campo-obrigatório). Os outros dependem do que aconteceu: um boleto que só foi registrado, por exemplo, não tem valor pago.
+
+Em quais bancos e formatos cada campo existe entra aqui quando a leitura de cada um ficar pronta.
