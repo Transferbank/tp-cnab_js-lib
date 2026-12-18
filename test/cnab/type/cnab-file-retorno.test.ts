@@ -7,6 +7,18 @@ import { readExampleLines, resPath } from '@test/test-utils'
 
 describe('cnab-file retorno', (): void => {
   it.each([
+    ['bradesco/cnab240/retorno/bradesco_cnab_240.txt', 3],
+    ['bradesco/cnab400/retorno/bradesco_cnab_400.RET', 37],
+    ['caixa/cnab240/retorno/caixa_cnab_240.txt', 3],
+    ['caixa/cnab400/retorno/caixa_cnab_400.RET', 10],
+    ['itau/cnab240/retorno/itau_cnab_240.txt', 4],
+    ['itau/cnab400/retorno/ITAU_cnab_400.RET', 319],
+    ['santander/cnab240/retorno/santander_cnab_240.txt', 3],
+    ['santander/cnab400/retorno/santander_cnab_400.RET', 128],
+    ['sicredi/cnab240/retorno/sicredi_cnab_240.txt', 3],
+    ['sicredi/cnab400/retorno/sicredi_cnab_400.RET', 3],
+    ['sicoob/cnab240/retorno/sicoob_cnab_240.txt', 3],
+    ['sicoob/cnab400/retorno/sicoob_cnab_400.RET', 10],
     ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', 3],
     ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', 113]
   ])(
