@@ -115,7 +115,7 @@ export class CnabSchema {
   }
 
   private lineExtraFields(lineSchema: CnabLineSchema, extraFields?: CnabFieldClass[]): CnabFieldClass[] {
-    return this.scopedExtraFields(extraFields).filter((field: CnabFieldClass) => field.fieldType == lineSchema.fieldType)
+    return this.scopedExtraFields(extraFields).filter((field: CnabFieldClass) => field.fieldType === lineSchema.fieldType)
   }
 
   private lineFields(lineSchema: CnabLineSchema, extraFields?: CnabFieldClass[]): CnabFieldClass[] {
