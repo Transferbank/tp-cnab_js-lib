@@ -7,7 +7,7 @@ export class DocumentoSacadoBoletoField extends Cnab400DocumentoSacadoBoletoFiel
   protected readonly recordType = '7'
 
   protected performValidation(): CnabValidationResult {
-    if (this.extractRangeFromLine(218, 220) == '00') {
+    if (this.extractRangeFromLine(218, 220) === '00') {
       return { isValid: true, errors: [] }
     }
 

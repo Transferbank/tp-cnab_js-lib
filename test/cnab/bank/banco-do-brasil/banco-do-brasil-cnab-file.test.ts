@@ -104,7 +104,7 @@ describe('banco do brasil cnab-file', (): void => {
     it('given the same e-mail in both segments when reading then keeps it only once', (): void => {
       // Given
       const rawLines = readExampleLines(path.join(resPath(), 'banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt'))
-      const segmentoYIndex = rawLines.findIndex((line: string) => line[13] == 'Y')
+      const segmentoYIndex = rawLines.findIndex((line: string) => line[13] === 'Y')
       rawLines[segmentoYIndex] = replaceLineRange(rawLines[segmentoYIndex], [20, 69], 'financeiro@exemplo.com')
 
       // When
@@ -673,10 +673,10 @@ describe('banco do brasil cnab-file', (): void => {
   })
 
   it.each([
-    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'an especie outside the table', (line: string): boolean => line[7] == '3' && line[13] == 'P', [107, 108], '99'],
-    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'a blank especie', (line: string): boolean => line[7] == '3' && line[13] == 'P', [107, 108], '  '],
-    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'an especie outside the table', (line: string): boolean => line[0] == '7', [148, 149], '99'],
-    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'a blank especie', (line: string): boolean => line[0] == '7', [148, 149], '  ']
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'an especie outside the table', (line: string): boolean => line[7] === '3' && line[13] === 'P', [107, 108], '99'],
+    ['banco-do-brasil/cnab240/remessa/banco_do_brasil_cnab_240.txt', 'a blank especie', (line: string): boolean => line[7] === '3' && line[13] === 'P', [107, 108], '  '],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'an especie outside the table', (line: string): boolean => line[0] === '7', [148, 149], '99'],
+    ['banco-do-brasil/cnab400/remessa/banco_do_brasil_cnab_400.REM', 'a blank especie', (line: string): boolean => line[0] === '7', [148, 149], '  ']
   ] as Array<[string, string, (line: string) => boolean, [number, number], string]>)('given document file %s with %s when validating then rejects the file because of the especie do titulo', (examplePath: string, _: string, isEspecieLine: (line: string) => boolean, range: [number, number], especie: string): void => {
     // Given
     const lines = readExampleLines(path.join(resPath(), examplePath))

@@ -14,7 +14,7 @@ export class ValorDeDesconto2BoletoField extends Cnab400ValorDeDesconto2BoletoFi
   protected extractRawValue(): string {
     const dataDeDesconto2Range = new DataDeDesconto2BoletoField(this.rawLine, this.lineNumber).range
     const dataDeDesconto2 = blankIfZeros(this.extractRange(dataDeDesconto2Range))
-    if (dataDeDesconto2 == '') {
+    if (dataDeDesconto2 === '') {
       return this.WITHOUT_VALOR
     }
     return super.extractRawValue()

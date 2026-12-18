@@ -11,6 +11,6 @@ export class MultaBoletoField extends Cnab400MultaBoletoField {
   readonly range: [number, number] = this.isValorMonetario() ? this.valorMonetarioRange : this.percentualRange
 
   private isValorMonetario(): boolean {
-    return this.extractRangeFromLine(this.codigoRange[0] - 1, this.codigoRange[1]) == 'A'
+    return this.extractRangeFromLine(this.codigoRange[0] - 1, this.codigoRange[1]) === 'A'
   }
 }

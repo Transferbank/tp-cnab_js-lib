@@ -6,7 +6,7 @@ import { MultaBoletoField } from '@cnab/bank/sicredi/cnab/cnab400/field/remessa/
 
 describe('MultaBoletoField', (): void => {
   const detailLines = readExampleLines(path.join(resPath(), 'sicredi/cnab400/remessa/sicredi_cnab_400.REM'))
-    .filter((line: string) => line[0] == '1')
+    .filter((line: string) => line[0] === '1')
 
   it.each([
     ['a percentual multa', '', [93, 96], 'ABCD'],
