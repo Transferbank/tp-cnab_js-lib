@@ -21,7 +21,7 @@ describe('cnab-ocorrencia-tables', (): void => {
     }
 
     // When
-    const repeatedCodes = codes.filter((code, index) => codes.indexOf(code) != index)
+    const repeatedCodes = codes.filter((code, index) => codes.indexOf(code) !== index)
     const malformedCodes = codes.filter(code => !isValidOcorrenciaCode(code))
 
     // Then
