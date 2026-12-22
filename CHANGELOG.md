@@ -12,7 +12,7 @@ Mudanças da `@fx55/cnab-lib-ts` por versão. As versões seguem o [versionament
 - a espécie do título está em branco ou não existe na tabela do banco;
 - no CNAB 240, falta o cabeçalho ou o fechamento do arquivo (erro `CnabInvalidRecordTypeError`), ou o cabeçalho do primeiro lote tem o tamanho errado.
 
-Campos próprios não leem mais as linhas de cabeçalho e fechamento do arquivo nem, no CNAB 240, as do lote.
+Campos próprios de boleto não leem mais as linhas de cabeçalho e fechamento do arquivo nem, no CNAB 240, as do lote.
 
 A abertura do arquivo lança `CnabFileTypeNotRecognizedException` quando o cabeçalho não diz se ele é remessa ou retorno.
 
@@ -26,6 +26,7 @@ A abertura do arquivo lança `CnabFileTypeNotRecognizedException` quando o cabe�
 - Espécie do título: `especie_do_titulo`, traduzida por `getEspecieDoTitulo`.
 - Primeiro desconto: `valor_de_desconto_1`, `data_de_desconto_1` e `codigo_de_desconto_1`, traduzido por `getTipoDeDesconto`. O segundo e o terceiro são campos extras, em `CNAB_DESCONTOS_2_E_3_FIELDS`.
 - `code` em `CnabGenericFieldError` (`CnabFieldErrorCode`), para identificar o motivo sem depender da mensagem.
+- `header` e `trailer` no resultado de `read()`, com os campos próprios do cabeçalho e do fechamento do arquivo.
 - `validateInGroup`, `readInGroup` e `readFieldInGroup`, para campos próprios que dependem de outras linhas do boleto.
 
 ### Corrigido
