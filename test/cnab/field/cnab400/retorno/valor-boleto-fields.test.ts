@@ -1,11 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-<<<<<<< HEAD
 import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
-=======
-import { CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
-import { cnab400RetornoLine, replaceLineRange } from '@test/test-utils'
->>>>>>> 19e5b9405 (test: cnab400RetornoLine em test-utils e um teste de leitura por campo do lote de validação CNAB400)
 import { ValorTituloBoletoField } from '@cnab/field/cnab400/retorno/valor-titulo-boleto-field'
 import { ValorPagoBoletoField } from '@cnab/field/cnab400/retorno/valor-pago-boleto-field'
 import { JurosMultaBoletoField } from '@cnab/field/cnab400/retorno/juros-multa-boleto-field'

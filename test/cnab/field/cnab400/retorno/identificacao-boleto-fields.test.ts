@@ -1,10 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-<<<<<<< HEAD
 import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
-=======
-import { cnab400RetornoLine, replaceLineRange } from '@test/test-utils'
->>>>>>> 111e9f02e (test: arquivo de teste dos campos de identificação do CNAB400 com nome em português)
 import { UsoDaEmpresaBoletoField } from '@cnab/field/cnab400/retorno/uso-da-empresa-boleto-field'
 import { NossoNumeroBoletoField } from '@cnab/field/cnab400/retorno/nosso-numero-boleto-field'
 import { SeuNumeroBoletoField } from '@cnab/field/cnab400/retorno/seu-numero-boleto-field'
