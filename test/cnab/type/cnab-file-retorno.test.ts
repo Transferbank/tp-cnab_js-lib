@@ -74,10 +74,21 @@ describe('cnab-file retorno', (): void => {
   )
 
   it.each([
+    ['bradesco/cnab240/retorno/bradesco_cnab_240.txt', [100, 255, undefined]],
+    ['bradesco/cnab400/retorno/bradesco_cnab_400.RET', [21421.98, 2346.27, undefined]],
+    ['caixa/cnab240/retorno/caixa_cnab_240.txt', [1234.5, 2525, undefined]],
+    ['caixa/cnab400/retorno/caixa_cnab_400.RET', [150, 230.5, undefined]],
+    ['itau/cnab400/retorno/ITAU_cnab_400.RET', [6762.31, 6764.56, undefined]],
+    ['santander/cnab240/retorno/santander_cnab_240.txt', [1234.5, 2525, undefined]],
+    ['santander/cnab400/retorno/santander_cnab_400.RET', [368.11, 371.8, undefined]],
+    ['sicredi/cnab240/retorno/sicredi_cnab_240.txt', [1234.5, 2525, undefined]],
+    ['sicredi/cnab400/retorno/sicredi_cnab_400.RET', [375.48, 1275, undefined]],
+    ['sicoob/cnab240/retorno/sicoob_cnab_240.txt', [10000, 2525, undefined]],
+    ['sicoob/cnab400/retorno/sicoob_cnab_400.RET', [150, 232.81, undefined]],
     ['banco-do-brasil/cnab240/retorno/banco_do_brasil_cnab_240.txt', [1234.5, 252.5, undefined]],
     ['banco-do-brasil/cnab400/retorno/banco_do_brasil_cnab_400.RET', [2309.66, 8825.14, undefined]]
   ])(
-    'given retorno file %s when reading then returns the valor pago of the liquidações and none for the baixa',
+    'given retorno file %s when reading then returns the valor pago of the liquidações and none for the entradas and the baixa',
     (examplePath: string, expectedValoresPagos: Array<number | undefined>): void => {
       // Given
       const cnabFile = CnabFile.fromLines(readExampleLines(path.join(resPath(), examplePath)))
@@ -85,15 +96,19 @@ describe('cnab-file retorno', (): void => {
       // When
       const boletos = cnabFile.read().boletos
       const valoresPagos: unknown[] = []
+      const valoresPagosDasEntradas: unknown[] = []
       for (const boleto of boletos) {
         const ocorrencia = getOcorrencia(cnabFile.bank, cnabFile.format, boleto.fields.codigo_de_ocorrencia as string)
-        if (ocorrencia !== CnabOcorrencia.ENTRADA_CONFIRMADA) {
+        if (ocorrencia === CnabOcorrencia.ENTRADA_CONFIRMADA) {
+          valoresPagosDasEntradas.push(boleto.fields.valor_pago)
+        } else {
           valoresPagos.push(boleto.fields.valor_pago)
         }
       }
 
       // Then
       expect(valoresPagos).toEqual(expectedValoresPagos)
+      expect(new Set(valoresPagosDasEntradas)).toEqual(new Set([undefined]))
     }
   )
 

@@ -30,3 +30,7 @@ export function findOcorrencia(table: CnabOcorrenciaTable, code: string): CnabOc
   }
   return null
 }
+
+export function isLiquidacao(table: CnabOcorrenciaTable, code: string): boolean {
+  return findOcorrencia(table, code)?.ocorrencia === CnabOcorrencia.LIQUIDACAO
+}
