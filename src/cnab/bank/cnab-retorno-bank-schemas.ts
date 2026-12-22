@@ -12,7 +12,10 @@ import * as RetornoFields240 from '@cnab/field/cnab240/retorno/fields'
 import * as RetornoFields400 from '@cnab/field/cnab400/retorno/fields'
 
 import * as BancoDoBrasilRetornoFields400 from '@cnab/bank/banco-do-brasil/cnab/cnab400/field/retorno/fields'
+import * as CaixaRetornoFields240 from '@cnab/bank/caixa/cnab/cnab240/field/retorno/fields'
+import * as ItauRetornoFields240 from '@cnab/bank/itau/cnab/cnab240/field/retorno/fields'
 import * as ItauRetornoFields400 from '@cnab/bank/itau/cnab/cnab400/field/retorno/fields'
+import * as SantanderRetornoFields240 from '@cnab/bank/santander/cnab/cnab240/field/retorno/fields'
 import * as SicoobRetornoFields240 from '@cnab/bank/sicoob/cnab/cnab240/field/retorno/fields'
 
 function registerCnabSchemas(): CnabSchema[] {
@@ -38,7 +41,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           RetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          RetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -62,7 +66,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.CodigoDeOcorrenciaBoletoField,
           RetornoFields400.ValorPagoBoletoField,
           RetornoFields400.JurosMultaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -87,7 +92,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           RetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          CaixaRetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -112,7 +118,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.ValorPagoBoletoField,
           RetornoFields400.JurosPagosBoletoField,
           RetornoFields400.MultaPagaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -135,7 +142,8 @@ function registerCnabSchemas(): CnabSchema[] {
         fieldType: CnabFieldType.BOLETO,
         fields: [
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          ItauRetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -159,7 +167,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.CodigoDeOcorrenciaBoletoField,
           ItauRetornoFields400.ValorPagoBoletoField,
           ItauRetornoFields400.JurosMultaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -184,7 +193,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           RetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          SantanderRetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -208,7 +218,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.CodigoDeOcorrenciaBoletoField,
           RetornoFields400.ValorPagoBoletoField,
           RetornoFields400.JurosMultaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -233,7 +244,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           RetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          RetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -258,7 +270,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.ValorPagoBoletoField,
           RetornoFields400.JurosPagosBoletoField,
           RetornoFields400.MultaPagaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -283,7 +296,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           SicoobRetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          RetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -307,7 +321,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields400.CodigoDeOcorrenciaBoletoField,
           RetornoFields400.ValorPagoBoletoField,
           RetornoFields400.JurosMultaBoletoField,
-          RetornoFields400.DataDeOcorrenciaBoletoField
+          RetornoFields400.DataDeOcorrenciaBoletoField,
+          RetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),
@@ -332,7 +347,8 @@ function registerCnabSchemas(): CnabSchema[] {
           RetornoFields240.CodigoDeOcorrenciaBoletoField,
           RetornoFields240.ValorPagoBoletoField,
           RetornoFields240.JurosMultaBoletoField,
-          RetornoFields240.DataDeOcorrenciaBoletoField
+          RetornoFields240.DataDeOcorrenciaBoletoField,
+          RetornoFields240.SeuNumeroBoletoField
         ],
       },
     }),
@@ -356,7 +372,8 @@ function registerCnabSchemas(): CnabSchema[] {
           BancoDoBrasilRetornoFields400.CodigoDeOcorrenciaBoletoField,
           BancoDoBrasilRetornoFields400.ValorPagoBoletoField,
           BancoDoBrasilRetornoFields400.JurosMultaBoletoField,
-          BancoDoBrasilRetornoFields400.DataDeOcorrenciaBoletoField
+          BancoDoBrasilRetornoFields400.DataDeOcorrenciaBoletoField,
+          BancoDoBrasilRetornoFields400.SeuNumeroBoletoField
         ],
       },
     }),

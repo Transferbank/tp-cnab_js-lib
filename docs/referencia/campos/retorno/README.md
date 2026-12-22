@@ -8,7 +8,7 @@ Os campos estão agrupados pelo que respondem:
 
 - **[Ocorrência](ocorrencia/README.md):** o que aconteceu com o boleto e quando;
 - **Pagamento:** quanto foi recebido e quando o dinheiro entra na conta;
-- **Identificação:** de qual boleto da remessa o retorno fala.
+- **[Identificação](identificacao.md):** de qual boleto da remessa o retorno fala.
 
 ## Todos os campos
 
@@ -23,7 +23,7 @@ Os campos estão agrupados pelo que respondem:
 | [`juros_pagos`](pagamento/juros-pagos-e-multa-paga.md) | `number` | pagamento     | 2 de 14  | os juros recebidos, separados da multa                                                                      |
 | [`multa_paga`](pagamento/juros-pagos-e-multa-paga.md)  | `number` | pagamento     | 2 de 14  | a multa recebida, separada dos juros                                                                        |
 | `nosso_numero`                                         | `string` | identificação | em breve | o [nosso número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa) do boleto, como na remessa |
-| `seu_numero`                                           | `string` | identificação | em breve | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
+| [`seu_numero`](identificacao.md)                       | `string` | identificação | 14 de 14 | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
 | `uso_da_empresa`                                       | `string` | identificação | em breve | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
 | `valor_do_titulo`                                      | `number` | pagamento     | em breve | o valor do boleto                                                                                           |
 | [`valor_pago`](pagamento/valor-pago.md)                | `number` | pagamento     | 13 de 14 | o valor recebido                                                                                            |

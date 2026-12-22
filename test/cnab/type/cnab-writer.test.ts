@@ -14,51 +14,23 @@ function cnabStub(...boletos: Array<Record<string, unknown>>): Cnab {
 }
 
 describe('CnabWriter', (): void => {
+  const commonFields = {
+    codigo_de_ocorrencia: '06',
+    data_de_ocorrencia: new Date(2026, 5, 3),
+    seu_numero: 'NF82697-02',
+    valor_pago: 102.5
+  }
+  const withJurosMulta = { ...commonFields, juros_multa: 2.5 }
+  const withJurosAndMultaSeparados = { ...commonFields, juros_pagos: 2.5, multa_paga: 1.5 }
+
   const everyFieldByBank: Array<[CnabBank, Record<string, unknown>]> = [
-    [CnabBank.BANCODOBRASIL, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_multa: 2.5
-    }],
-    [CnabBank.BRADESCO, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_multa: 2.5
-    }],
-    [CnabBank.CAIXA, {
-      codigo_de_ocorrencia: '21',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_pagos: 2.5,
-      multa_paga: 1.5
-    }],
-    [CnabBank.ITAU, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_multa: 2.5
-    }],
-    [CnabBank.SANTANDER, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_multa: 2.5
-    }],
-    [CnabBank.SICOOB, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_multa: 2.5
-    }],
-    [CnabBank.SICREDI, {
-      codigo_de_ocorrencia: '06',
-      data_de_ocorrencia: new Date(2026, 5, 3),
-      valor_pago: 102.5,
-      juros_pagos: 2.5,
-      multa_paga: 1.5
-    }]
+    [CnabBank.BANCODOBRASIL, withJurosMulta],
+    [CnabBank.BRADESCO, withJurosMulta],
+    [CnabBank.CAIXA, { ...withJurosAndMultaSeparados, codigo_de_ocorrencia: '21' }],
+    [CnabBank.ITAU, withJurosMulta],
+    [CnabBank.SANTANDER, withJurosMulta],
+    [CnabBank.SICOOB, withJurosMulta],
+    [CnabBank.SICREDI, withJurosAndMultaSeparados]
   ]
 
   it.each(everyFieldByBank)('given boletos of %s with every field of the layout when writing then the file is read back with the same boletos', (bank: CnabBank, fields: Record<string, unknown>): void => {
