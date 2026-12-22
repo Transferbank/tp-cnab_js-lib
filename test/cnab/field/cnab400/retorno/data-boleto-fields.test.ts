@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
+import { cnab400RetornoLineStub, getFieldRange, replaceLineRange } from '@test/test-utils'
 import { DataDeOcorrenciaBoletoField } from '@cnab/field/cnab400/retorno/data-de-ocorrencia-boleto-field'
 import { DataDeCreditoBoletoField } from '@cnab/field/cnab400/retorno/data-de-credito-boleto-field'
 
@@ -37,5 +37,18 @@ describe('DataBoletoField', (): void => {
 
     // Then
     expect(shouldValidate).toBe(false)
+  })
+
+  it('given a date when writing then fills only the range of the field', (): void => {
+    // Given
+    const registroDetalhe = cnab400RetornoLineStub('1')
+    const range = getFieldRange(DataDeCreditoBoletoField)
+    const field = new DataDeCreditoBoletoField(registroDetalhe, 1)
+
+    // When
+    const line = field.write(registroDetalhe, new Date(2026, 5, 3))
+
+    // Then
+    expect(line).toBe(replaceLineRange(registroDetalhe, range, '030626'))
   })
 })

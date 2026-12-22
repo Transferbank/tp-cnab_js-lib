@@ -14,10 +14,10 @@ A lib foi criada para tirar esse peso de quem integra. Ela conhece os manuais de
 
 ## Arquivos suportados
 
-| Arquivo | Leitura e validação | Escrita |
-| ------- | :-----------------: | :-----: |
-| Remessa |         ✅          |   ❌    |
-| Retorno | em desenvolvimento  |   ❌    |
+| Arquivo | Leitura e validação |      Escrita       |
+| ------- | :-----------------: | :----------------: |
+| Remessa |         ✅          |         ❌         |
+| Retorno | em desenvolvimento  |   só o CNAB 400    |
 
 ## Bancos suportados
 
@@ -74,6 +74,7 @@ for (const boleto of cnabFile.read().boletos) {
   3. [Lendo arquivos](docs/guia/03-lendo-arquivos.md): o que a leitura devolve e como os valores chegam.
   4. [Campos extras](docs/guia/04-campos-extras.md): ler campos além dos lidos por padrão.
   5. [Escrevendo campos](docs/guia/05-escrevendo-campos.md): ler um dado que a lib não oferece.
+  6. [Gerando um arquivo de retorno](docs/guia/06-gerando-um-arquivo-de-retorno.md): escrever um retorno CNAB 400.
 - [Referência dos campos](docs/referencia/campos/README.md): cada campo, com as regras por banco e formato.
 
 Os manuais dos bancos, usados como fonte das regras, ficam em `src/cnab/bank/<banco>/cnab/<formato>/docs`.

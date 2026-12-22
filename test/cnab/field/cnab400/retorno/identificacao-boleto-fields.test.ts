@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals'
 import { CnabFieldClass } from '@cnab/type/cnab-field'
-import { cnab400RetornoLineStub, replaceLineRange } from '@test/test-utils'
+import { cnab400RetornoLineStub, getFieldRange, replaceLineRange } from '@test/test-utils'
 import { UsoDaEmpresaBoletoField } from '@cnab/field/cnab400/retorno/uso-da-empresa-boleto-field'
 import { NossoNumeroBoletoField } from '@cnab/field/cnab400/retorno/nosso-numero-boleto-field'
 import { SeuNumeroBoletoField } from '@cnab/field/cnab400/retorno/seu-numero-boleto-field'
@@ -38,5 +38,35 @@ describe('IdentificacaoBoletoField', (): void => {
 
     // Then
     expect(shouldValidate).toBe(false)
+  })
+
+  it('given a text when writing then fills only the range of the field', (): void => {
+    // Given
+    const registroDetalhe = cnab400RetornoLineStub('1')
+    const range = getFieldRange(SeuNumeroBoletoField)
+    const field = new SeuNumeroBoletoField(registroDetalhe, 1)
+
+    // When
+    const line = field.write(registroDetalhe, 'NF82697-02')
+
+    // Then
+    expect(line).toBe(replaceLineRange(registroDetalhe, range, 'NF82697-02'))
+  })
+})
+
+describe('NossoNumeroBoletoField', (): void => {
+  it.each([
+    ['shorter than the field', '10014', '00010014'],
+    ['absent', null, '        ']
+  ])('given a nosso número %s when writing then pads it with zeros only when it is informed', (_: string, value: string | null, expected: string): void => {
+    // Given
+    const registroDetalhe = cnab400RetornoLineStub('1')
+    const field = new NossoNumeroBoletoField(registroDetalhe, 1)
+
+    // When
+    const line = field.write(registroDetalhe, value)
+
+    // Then
+    expect(line).toBe(replaceLineRange(registroDetalhe, getFieldRange(NossoNumeroBoletoField), expected))
   })
 })
