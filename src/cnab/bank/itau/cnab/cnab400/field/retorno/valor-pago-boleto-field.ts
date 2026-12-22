@@ -17,7 +17,7 @@ export class ValorPagoBoletoField extends Cnab400ValorPagoBoletoField {
 
   protected extractRawValue(): string {
     const valorLancado = super.extractRawValue()
-    if (valorLancado == '') {
+    if (valorLancado === '') {
       return ''
     }
     return sumRawAmounts([valorLancado, this.extractRange(TARIFA_DE_COBRANCA_RANGE)])

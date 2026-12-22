@@ -8,7 +8,7 @@ export function parseImpliedDecimal(rawValue: string, decimals: number): number 
 export function sumRawAmounts(rawAmounts: string[]): string {
   let total = 0
   for (const rawAmount of rawAmounts) {
-    if (rawAmount == '') {
+    if (rawAmount === '') {
       continue
     }
     if (!isDigitsOnly(rawAmount)) {
@@ -16,5 +16,5 @@ export function sumRawAmounts(rawAmounts: string[]): string {
     }
     total += parseInt(rawAmount, 10)
   }
-  return total == 0 ? '' : String(total)
+  return total === 0 ? '' : String(total)
 }
