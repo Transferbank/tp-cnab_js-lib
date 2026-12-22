@@ -6,6 +6,7 @@ Estes campos dizem de qual boleto da remessa o retorno fala. O que cada um ident
 
 | Campo            | Tipo     | O que traz                            | Validação |
 | ---------------- | -------- | ------------------------------------- | --------- |
+| `nosso_numero`   | `string` | o número do boleto no banco           | nenhuma   |
 | `seu_numero`     | `string` | o seu número informado na remessa     | nenhuma   |
 | `uso_da_empresa` | `string` | o uso da empresa informado na remessa | nenhuma   |
 
@@ -15,8 +16,21 @@ Chegam como [texto](../../../guia/03-lendo-arquivos.md#números-que-são-texto),
 
 O texto sai em maiúsculas e sem acentos. Um texto maior que o campo é recusado, e não cortado:
 
+- `nosso_numero`: depende do banco, e aceita só dígitos. Sai alinhado à direita: um número menor é completado com zeros à esquerda, e um vazio deixa a posição em branco;
 - `seu_numero`: até 10 caracteres;
 - `uso_da_empresa`: até 25 caracteres.
+
+O tamanho do `nosso_numero` em cada banco:
+
+| Banco           | Dígitos | Observação                                                 |
+| --------------- | ------- | ---------------------------------------------------------- |
+| Banco do Brasil | 17      |                                                            |
+| Bradesco        | 12      | o último pode ser a letra `P`                              |
+| Caixa           | 17      |                                                            |
+| Itaú            | 8       |                                                            |
+| Santander       | 8       |                                                            |
+| Sicoob          | 12      |                                                            |
+| Sicredi         | 9       | os 9 dígitos ficam à esquerda do campo, com brancos depois |
 
 ## Regras por banco
 
