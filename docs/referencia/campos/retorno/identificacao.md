@@ -4,19 +4,24 @@ Estes campos dizem de qual boleto da remessa o retorno fala. O que cada um ident
 
 ## Campos
 
-| Campo        | Tipo     | O que traz                        | Validação |
-| ------------ | -------- | --------------------------------- | --------- |
-| `seu_numero` | `string` | o seu número informado na remessa | nenhuma   |
+| Campo            | Tipo     | O que traz                            | Validação |
+| ---------------- | -------- | ------------------------------------- | --------- |
+| `seu_numero`     | `string` | o seu número informado na remessa     | nenhuma   |
+| `uso_da_empresa` | `string` | o uso da empresa informado na remessa | nenhuma   |
 
 Chegam como [texto](../../../guia/03-lendo-arquivos.md#números-que-são-texto), com os zeros à esquerda. São [opcionais](../../../conceitos.md#campo-opcional-e-campo-obrigatório): vazios ou só com zeros no arquivo, não aparecem em `fields`.
 
 ## Ao gerar um arquivo
 
-O texto sai em maiúsculas e sem acentos. O seu número tem até 10 caracteres: um maior é recusado, e não cortado.
+O texto sai em maiúsculas e sem acentos. Um texto maior que o campo é recusado, e não cortado:
+
+- `seu_numero`: até 10 caracteres;
+- `uso_da_empresa`: até 25 caracteres.
 
 ## Regras por banco
 
-- **Banco do Brasil 400:** na cobrança compartilhada (carteiras 16 e 18), o campo começa com o número do convênio de origem do crédito, e não com o seu número.
+- **Banco do Brasil 400:** na cobrança compartilhada (carteiras 16 e 18), o `seu_numero` começa com o número do convênio de origem do crédito, e não com o seu número.
+- **Sicredi 400:** não tem o `uso_da_empresa`.
 
 ## Fontes
 

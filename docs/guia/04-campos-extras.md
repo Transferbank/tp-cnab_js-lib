@@ -28,7 +28,9 @@ cnab.boletos[0].fields.ddd_do_sacado // ex: '11'
 cnab.boletos[0].fields.celular_do_sacado // ex: '900000000'
 ```
 
-A mesma lista serve para qualquer arquivo. Cada uma traz os campos de todos os bancos e formatos que têm o dado, e a lib usa só os do arquivo aberto.
+A mesma lista serve para a remessa de qualquer banco. Cada uma traz os campos de todos os bancos e formatos que têm o dado, e a lib usa só os do arquivo aberto.
+
+Não use estas listas num [arquivo de retorno](../conceitos.md#remessa-e-retorno): as posições são outras, e os valores saem errados, sem nenhum erro.
 
 ## Campos disponíveis
 

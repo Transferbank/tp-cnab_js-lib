@@ -82,7 +82,7 @@ As tabelas de cada banco e as regras do campo estão na referência: [Espécie d
 
 São três formas de identificar um boleto. "Nosso" e "seu" são do ponto de vista do banco:
 
-| Nome               | O que identifica                                                                     | Campo            | Leitura                                             |
+| Nome               | O que identifica                                                                     | Campo            | Leitura na remessa                                  |
 | ------------------ | ------------------------------------------------------------------------------------ | ---------------- | --------------------------------------------------- |
 | **Nosso número**   | o boleto no banco                                                                    | `nosso_numero`   | por padrão                                          |
 | **Seu número**     | o documento cobrado, no controle da empresa, como o número de uma nota fiscal        | `seu_numero`     | [campo extra](#campo-lido-por-padrão-e-campo-extra) |
@@ -92,7 +92,9 @@ Para identificar um boleto, use o nosso número. O seu número e o uso da empres
 
 Nos manuais, o uso da empresa também aparece como "número de controle do participante" ou "identificação do título na empresa".
 
-As regras dos três campos estão na referência: [Identificação do título](referencia/campos/remessa/titulo/identificacao.md).
+No retorno, o seu número e o uso da empresa são lidos por padrão.
+
+As regras de cada campo estão na referência: [na remessa](referencia/campos/remessa/titulo/identificacao.md) e [no retorno](referencia/campos/retorno/identificacao.md).
 
 ## Descontos
 

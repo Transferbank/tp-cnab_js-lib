@@ -24,7 +24,7 @@ Os campos estão agrupados pelo que respondem:
 | [`multa_paga`](pagamento/juros-pagos-e-multa-paga.md)  | `number` | pagamento     | 2 de 14  | a multa recebida, separada dos juros                                                                        |
 | `nosso_numero`                                         | `string` | identificação | em breve | o [nosso número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa) do boleto, como na remessa |
 | [`seu_numero`](identificacao.md)                       | `string` | identificação | 14 de 14 | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
-| `uso_da_empresa`                                       | `string` | identificação | em breve | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
+| [`uso_da_empresa`](identificacao.md)                   | `string` | identificação | 13 de 14 | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |
 | `valor_do_titulo`                                      | `number` | pagamento     | em breve | o valor do boleto                                                                                           |
 | [`valor_pago`](pagamento/valor-pago.md)                | `number` | pagamento     | 13 de 14 | o valor recebido                                                                                            |
 
