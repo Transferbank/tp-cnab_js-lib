@@ -19,7 +19,7 @@ Os campos estão agrupados pelo que respondem:
 | [`codigo_de_ocorrencia`](ocorrencia/codigo.md) | `string` | ocorrência    | 14 de 14 | o que aconteceu, como registro aceito ou recusado, pagamento ou baixa                                       |
 | `data_de_credito`                              | `Date`   | pagamento     | em breve | quando o dinheiro entra na conta da empresa                                                                 |
 | `data_de_ocorrencia`                           | `Date`   | ocorrência    | em breve | quando aconteceu                                                                                            |
-| [`juros_multa`](pagamento/juros-multa.md)      | `number` | pagamento     | 2 de 14  | os juros e a multa recebidos, num valor só                                                                  |
+| [`juros_multa`](pagamento/juros-multa.md)      | `number` | pagamento     | 11 de 14 | os juros e a multa recebidos, num valor só                                                                  |
 | `nosso_numero`                                 | `string` | identificação | em breve | o [nosso número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa) do boleto, como na remessa |
 | `seu_numero`                                   | `string` | identificação | em breve | o [seu número](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa             |
 | `uso_da_empresa`                               | `string` | identificação | em breve | o [uso da empresa](../../../conceitos.md#nosso-número-seu-número-e-uso-da-empresa), como na remessa         |

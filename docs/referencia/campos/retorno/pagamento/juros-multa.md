@@ -14,9 +14,11 @@ O valor chega como [número com casas decimais](../../../../guia/03-lendo-arquiv
 
 ## Regras por banco
 
-Por enquanto, a lib lê o campo só no Banco do Brasil, nos dois formatos.
-
-- **Banco do Brasil 400:** o manual fala só em juros de mora, sem dizer se a multa vem junto.
+- **Banco do Brasil, Bradesco, Santander e Sicoob 400:** o manual fala só em juros de mora, sem dizer se a multa vem junto.
+- **Bradesco 400:** se um boleto com abatimento é pago depois do vencimento, o campo traz só o que os juros passam do abatimento.
+- **Itaú 400:** só é lido quando o boleto foi pago, porque o banco já preenche esse valor no registro do boleto. Essa regra vem do que o banco envia na prática, e não do manual.
+- **Itaú 240:** a lib ainda não lê o campo. O manual não diz se o valor também vem preenchido antes do pagamento.
+- **Caixa 400 e Sicredi 400:** a lib ainda não lê os juros e a multa, que esses bancos mandam em valores separados.
 
 ## Fontes
 
