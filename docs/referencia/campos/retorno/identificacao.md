@@ -16,7 +16,7 @@ Chegam como [texto](../../../guia/03-lendo-arquivos.md#números-que-são-texto),
 
 O texto sai em maiúsculas e sem acentos. Um texto maior que o campo é recusado, e não cortado:
 
-- `nosso_numero`: depende do banco, e aceita só dígitos. Sai alinhado à direita: um número menor é completado com zeros à esquerda;
+- `nosso_numero`: depende do banco, e aceita só dígitos. Sai alinhado à direita: um número menor é completado com zeros à esquerda, e um vazio deixa a posição em branco;
 - `seu_numero`: até 10 caracteres;
 - `uso_da_empresa`: até 25 caracteres.
 
