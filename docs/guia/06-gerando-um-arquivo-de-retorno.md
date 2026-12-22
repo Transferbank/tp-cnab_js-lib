@@ -11,8 +11,18 @@ import { Cnab, CnabBank, CnabBoleto, CnabFileType, CnabFormat, CnabWriter } from
 
 const cnab = new Cnab({
   boletos: [
-    new CnabBoleto({ fields: { codigo_de_ocorrencia: '02' } }), // boleto registrado
-    new CnabBoleto({ fields: { codigo_de_ocorrencia: '06', valor_pago: 102.5 } }) // boleto pago
+    new CnabBoleto({
+      fields: {
+        codigo_de_ocorrencia: '02' // boleto registrado
+      }
+    }),
+    new CnabBoleto({
+      fields: {
+        codigo_de_ocorrencia: '06', // boleto pago
+        data_de_ocorrencia: new Date(2026, 5, 3), // 03/06/2026
+        valor_pago: 102.5
+      }
+    })
   ]
 })
 
@@ -31,9 +41,18 @@ writeFileSync('retorno.ret', lines.join('\r\n'), 'latin1')
 
 ## O que informar
 
-Os campos são os mesmos da leitura do retorno daquele banco, com os mesmos nomes e tipos (veja [Campos do retorno](../referencia/campos/retorno/README.md)). O `codigo_de_ocorrencia` é obrigatório, e os outros ficam vazios no arquivo se você não os informar. Informar um [campo extra](../conceitos.md#campo-lido-por-padrão-e-campo-extra) ou um [campo próprio](05-escrevendo-campos.md) é um erro.
+Os campos têm os mesmos nomes e tipos da leitura. O link leva à página de cada um. Quando o campo pede um cuidado na hora de escrever, ele está lá, em "Ao gerar um arquivo":
 
-O [código de ocorrência](../referencia/campos/retorno/ocorrencia/codigo.md) muda de banco para banco: um boleto pago é `06` no Banco do Brasil e `21` na Caixa. Os códigos de cada banco estão no manual dele e, separados por grupo, em `src/cnab/bank/<banco>/cnab/cnab400/retorno/ocorrencia-table.ts`, no repositório da lib.
+| Campo                                                                               | Tipo     | Obrigatório | Bancos                       |
+| ----------------------------------------------------------------------------------- | -------- | ----------- | ---------------------------- |
+| [`codigo_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/codigo.md)         | `string` | sim         | todos                        |
+| [`data_de_ocorrencia`](../referencia/campos/retorno/ocorrencia/data.md)             | `Date`   | não         | todos                        |
+| [`juros_multa`](../referencia/campos/retorno/pagamento/juros-multa.md)              | `number` | não         | todos, menos Caixa e Sicredi |
+| [`juros_pagos`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md) | `number` | não         | Caixa e Sicredi              |
+| [`multa_paga`](../referencia/campos/retorno/pagamento/juros-pagos-e-multa-paga.md)  | `number` | não         | Caixa e Sicredi              |
+| [`valor_pago`](../referencia/campos/retorno/pagamento/valor-pago.md)                | `number` | não         | todos                        |
+
+Um campo que não é obrigatório fica vazio no arquivo se você não o informar. Informar um campo que o banco não tem, um [campo extra](../conceitos.md#campo-lido-por-padrão-e-campo-extra) ou um [campo próprio](05-escrevendo-campos.md) é um erro.
 
 O que é igual em todo arquivo do banco, como o tipo do registro, o nome do banco e o número de cada linha, a lib preenche.
 
