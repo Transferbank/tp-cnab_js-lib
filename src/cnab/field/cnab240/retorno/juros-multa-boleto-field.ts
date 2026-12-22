@@ -1,7 +1,7 @@
-import { ValorBoletoField } from '@cnab/field/cnab240/retorno/valor-boleto-field'
+import { ImpliedDecimalBoletoField } from '@cnab/field/implied-decimal-boleto-field'
 import { Cnab240LineTypeChecker } from '@cnab/utils/line-type-checker'
 
-export class JurosMultaBoletoField extends ValorBoletoField {
+export class JurosMultaBoletoField extends ImpliedDecimalBoletoField {
   readonly fieldKey = 'juros_multa'
   readonly range: [number, number] = [18, 32]
 

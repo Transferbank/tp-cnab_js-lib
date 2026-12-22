@@ -29,7 +29,7 @@ describe.each(cases)('%s', (_: string, FieldClass: CnabFieldClass<number>, segme
   })
 })
 
-describe('ValorBoletoField', (): void => {
+describe('ValorPagoBoletoField', (): void => {
   it('given a header record when reading then ignores the field', (): void => {
     // Given
     const field = new ValorPagoBoletoField(cnab240RetornoLineStub('3', 'T'), 1)
