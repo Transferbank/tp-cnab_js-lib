@@ -11,7 +11,7 @@ class OcorrenciaCodeBoletoFieldStub extends OcorrenciaCodeBoletoField {
 }
 
 describe('OcorrenciaCodeBoletoField', (): void => {
-  it('given a code with a letter when validating then accepts it', (): void => {
+  it('given a código de ocorrência with a letter when validating the field then accepts it', (): void => {
     // Given
     const field = new OcorrenciaCodeBoletoFieldStub('A4', 1)
 
@@ -25,7 +25,7 @@ describe('OcorrenciaCodeBoletoField', (): void => {
   it.each([
     ['blank', '  '],
     ['with an invalid character', '6#']
-  ])('given a code %s when validating then refuses it as an invalid format', (_: string, code: string): void => {
+  ])('given a código de ocorrência %s when validating the field then returns field error', (_: string, code: string): void => {
     // Given
     const field = new OcorrenciaCodeBoletoFieldStub(code, 1)
 

@@ -13,7 +13,7 @@ for (const [bank, tablesByFormat] of Object.entries(CNAB_OCORRENCIA_TABLES)) {
 }
 
 describe('cnab-ocorrencia-tables', (): void => {
-  it.each(tables)('given the ocorrencia table of %s cnab%s when listing its codes then each one is well formed and belongs to a single group', (_bank: string, _format: string, table: CnabOcorrenciaTable): void => {
+  it.each(tables)('given the ocorrencia table of %s CNAB %s when listing its codes then each one is well formed and belongs to a single group', (_bank: string, _format: string, table: CnabOcorrenciaTable): void => {
     // Given
     const codes: string[] = []
     for (const descriptionByCode of Object.values(table)) {
