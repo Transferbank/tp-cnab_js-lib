@@ -7,6 +7,7 @@ import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFieldErrorCode } from '@cnab/type/cnab-validation-error'
 import { CnabWriter } from '@cnab/type/cnab-writer'
 import { CNAB_RETORNO_BANK_SCHEMAS } from '@cnab/bank/cnab-retorno-bank-schemas'
+import { CNAB_RETORNO_WRITE_EXAMPLES } from '@cnab/bank/retorno/cnab-retorno-write-examples'
 import { CnabMinimumLinesNotReachedException, CnabWriteNotSupportedException } from '@cnab/exception/cnab-exception'
 
 function cnabStub(...boletos: Array<Record<string, unknown>>): Cnab {
@@ -98,6 +99,59 @@ describe('CnabWriter', (): void => {
 
     // Then
     expect(write).toThrow(CnabWriteNotSupportedException)
+  })
+
+  it('given the Banco do Brasil when asking for the template then lists every field of the layout with its type and an example', (): void => {
+    // When
+    const template = CnabWriter.template(CnabBank.BANCODOBRASIL, CnabFormat.CNAB400, CnabFileType.RETORNO)
+
+    // Then
+    expect(template).toBe([
+      'const cnab = new Cnab({',
+      '  boletos: [',
+      '    new CnabBoleto({',
+      '      fields: {',
+      "        codigo_de_ocorrencia: '06', // string, obrigatório",
+      '        valor_pago: 102.5, // number',
+      '        juros_multa: 2.5, // number',
+      '        data_de_ocorrencia: new Date(2026, 5, 3), // Date',
+      "        seu_numero: 'NF1001', // string",
+      "        uso_da_empresa: 'PEDIDO-1001', // string",
+      "        nosso_numero: '12345' // string",
+      '      }',
+      '    })',
+      '  ]',
+      '})'
+    ].join('\n'))
+  })
+
+  it.each(everyFieldByBank)('given the layout of %s when writing the examples of the template then every field has an example and the file is accepted', (bank: CnabBank): void => {
+    // Given
+    const layoutKeys: string[] = []
+    const fields: Record<string, unknown> = {}
+    for (const fieldClass of CNAB_RETORNO_BANK_SCHEMAS[bank][CnabFormat.CNAB400].boleto.fields) {
+      const fieldKey = new fieldClass('', 0).fieldKey
+      layoutKeys.push(fieldKey)
+      fields[fieldKey] = CNAB_RETORNO_WRITE_EXAMPLES[fieldKey]
+    }
+
+    // When
+    const lines = CnabWriter.write(cnabStub(fields), bank, CnabFormat.CNAB400, CnabFileType.RETORNO)
+
+    // Then
+    expect(Object.keys(CNAB_RETORNO_WRITE_EXAMPLES)).toEqual(expect.arrayContaining(layoutKeys))
+    expect(lines).toHaveLength(3)
+  })
+
+  it.each([
+    [CnabFormat.CNAB240, CnabFileType.RETORNO],
+    [CnabFormat.CNAB400, CnabFileType.REMESSA]
+  ])('given the CNAB %s %s, which the lib does not write, when asking for the template then refuses it', (format: CnabFormat, fileType: CnabFileType): void => {
+    // When
+    const template = (): string => CnabWriter.template(CnabBank.BRADESCO, format, fileType)
+
+    // Then
+    expect(template).toThrow(CnabWriteNotSupportedException)
   })
 
   it('given no boletos when writing then refuses it', (): void => {

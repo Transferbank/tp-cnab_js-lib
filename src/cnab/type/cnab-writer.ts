@@ -2,13 +2,14 @@ import { Cnab, CnabBoleto } from '@cnab/type/cnab'
 import { CnabBank } from '@cnab/type/cnab-bank'
 import { CnabFormat } from '@cnab/type/cnab-format'
 import { CnabFileType } from '@cnab/type/cnab-file-type'
-import { CnabField } from '@cnab/type/cnab-field'
+import { CnabField, CnabFieldClass } from '@cnab/type/cnab-field'
 import { CnabFieldType } from '@cnab/type/cnab-field-type'
 import { CnabLineSchema } from '@cnab/type/cnab-line-schema'
 import { CnabFixedContent } from '@cnab/type/cnab-fixed-content'
 import { CnabFieldErrorCode, CnabGenericFieldError } from '@cnab/type/cnab-validation-error'
 import { CNAB_RETORNO_BANK_SCHEMAS } from '@cnab/bank/cnab-retorno-bank-schemas'
 import { CNAB400_RETORNO_FIXED_CONTENT } from '@cnab/bank/retorno/cnab-retorno-fixed-content'
+import { CNAB_RETORNO_WRITE_EXAMPLES, CnabWriteExample } from '@cnab/bank/retorno/cnab-retorno-write-examples'
 import {
   CnabInvalidFileException,
   CnabMinimumLinesNotReachedException,
@@ -27,10 +28,33 @@ const LINE_NAMES: Record<CnabFieldType, string> = {
 }
 
 export class CnabWriter {
+  static template(bank: CnabBank, format: CnabFormat, fileType: CnabFileType): string {
+    CnabWriter.checkSupported(format, fileType)
+
+    const schema = CNAB_RETORNO_BANK_SCHEMAS[bank][format]
+    const emptyLine = CnabWriter.writeLine(schema.boleto, CNAB400_RETORNO_FIXED_CONTENT[bank].boleto, {}, 1)
+    const lastIndex = schema.boleto.fields.length - 1
+    const fieldLines: string[] = []
+    schema.boleto.fields.forEach((fieldClass: CnabFieldClass, index: number): void => {
+      const separator = index === lastIndex ? '' : ','
+      fieldLines.push(CnabWriter.templateFieldLine(new fieldClass(emptyLine, 1), separator))
+    })
+
+    return [
+      'const cnab = new Cnab({',
+      '  boletos: [',
+      '    new CnabBoleto({',
+      '      fields: {',
+      ...fieldLines,
+      '      }',
+      '    })',
+      '  ]',
+      '})'
+    ].join('\n')
+  }
+
   static write(cnab: Cnab, bank: CnabBank, format: CnabFormat, fileType: CnabFileType): string[] {
-    if (format !== CnabFormat.CNAB400 || fileType !== CnabFileType.RETORNO) {
-      throw new CnabWriteNotSupportedException(format, fileType)
-    }
+    CnabWriter.checkSupported(format, fileType)
     if (cnab.boletos.length === 0) {
       throw new CnabMinimumLinesNotReachedException()
     }
@@ -96,6 +120,37 @@ export class CnabWriter {
       return `"${value}"`
     }
     return String(value)
+  }
+
+  private static checkSupported(format: CnabFormat, fileType: CnabFileType): void {
+    if (format !== CnabFormat.CNAB400 || fileType !== CnabFileType.RETORNO) {
+      throw new CnabWriteNotSupportedException(format, fileType)
+    }
+  }
+
+  private static templateFieldLine(field: CnabField<unknown>, separator: string): string {
+    const example = CNAB_RETORNO_WRITE_EXAMPLES[field.fieldKey]
+    if (example === undefined) {
+      throw new RangeError(`Campo ${field.fieldKey} sem exemplo de escrita`)
+    }
+
+    const required = field.shouldValidate() && !field.validate().isValid
+    const comment = required ? `${CnabWriter.exampleType(example)}, obrigatório` : CnabWriter.exampleType(example)
+    return `        ${field.fieldKey}: ${CnabWriter.exampleCode(example)}${separator} // ${comment}`
+  }
+
+  private static exampleType(example: CnabWriteExample): string {
+    return example instanceof Date ? 'Date' : typeof example
+  }
+
+  private static exampleCode(example: CnabWriteExample): string {
+    if (example instanceof Date) {
+      return `new Date(${example.getFullYear()}, ${example.getMonth()}, ${example.getDate()})`
+    }
+    if (typeof example === 'string') {
+      return `'${example}'`
+    }
+    return String(example)
   }
 
   private static writeLine(
