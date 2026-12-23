@@ -61,6 +61,40 @@ O que é igual em todo arquivo do banco, como o tipo do registro, o nome do banc
 
 > **Em desenvolvimento:** por enquanto, o arquivo sai sem o valor do boleto, sem a data de crédito e sem os dados da empresa e as datas no cabeçalho. A lib consegue ler o arquivo, mas outro sistema pode recusá-lo.
 
+## Os campos do seu banco
+
+`CnabWriter.template()` devolve um `Cnab` pronto para copiar, com um boleto que traz todos os campos que a lib escreve para o banco, um valor de exemplo e o tipo de cada um:
+
+```ts
+console.log(CnabWriter.template(CnabBank.BANCODOBRASIL, CnabFormat.CNAB400, CnabFileType.RETORNO))
+```
+
+```ts
+const cnab = new Cnab({
+  boletos: [
+    new CnabBoleto({
+      fields: {
+        codigo_de_ocorrencia: '06', // string, obrigatório
+        valor_pago: 102.5, // number
+        juros_multa: 2.5, // number
+        data_de_ocorrencia: new Date(2026, 5, 3), // Date
+        seu_numero: 'NF1001', // string
+        uso_da_empresa: 'PEDIDO-1001', // string
+        nosso_numero: '12345' // string
+      }
+    })
+  ]
+})
+```
+
+Para usar o template:
+
+- troque os valores de exemplo pelos do boleto;
+- apague os campos que não vai informar;
+- repita o `new CnabBoleto` para cada boleto do arquivo.
+
+O template existe só para CNAB 400 de retorno, como a escrita. Para CNAB 240 ou remessa, `template()` lança `CnabWriteNotSupportedException`.
+
 ## Quando a escrita é recusada
 
 A lib confere o arquivo pronto com as mesmas regras da leitura e nunca ajusta um valor para caber: se algo está errado, ela lança uma exceção e não devolve nenhuma linha.
